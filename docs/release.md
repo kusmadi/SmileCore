@@ -14,9 +14,11 @@ sampai `1.0.0` ditetapkan.
 | Akun Packagist | Akun Packagist + akses ke organisasi `smilecore` |
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
-Saat ini repositori kerja belum berupa Git, dan paket belum dipublikasikan. Karena itu
-`composer create-project smilecore/app` masih gagal dengan "Could not find package".
-Bagian 3–4 di bawah menutup celah itu.
+Sejak 14 Desember 2026 repositori kerja sudah berupa Git lokal (branch `main`, satu commit
+awal, tag `1.0.0-rc`), tetapi **belum ada remote** dan paket belum dipublikasikan. Karena
+itu `composer create-project smilecore/app` dari Packagist masih gagal dengan "Could not
+find package"; pemasangan hanya bisa diuji dari repositori `path` lokal (§4). Bagian 3–4 di
+bawah menutup celah itu.
 
 ## 2. Arsip rilis (repositori privat)
 
@@ -116,13 +118,32 @@ karakter heksadesimal.
 
 ## 5. Checklist rilis
 
-- [ ] `make check` lulus (PHPUnit, PHPStan, PHP-CS-Fixer) dan `make e2e` lulus.
-- [ ] `bash tools/check-openapi.sh` sinkron.
-- [ ] `npm --prefix docs run docs:check` lulus.
-- [ ] Versi di delapan `composer.json`, `docs/openapi.json`, dan `CHANGELOG.md` sama.
-- [ ] `php tools/build-release.php` sukses dan `SHA256SUMS` cocok.
-- [ ] `php tools/build-app-template.php` sukses; `composer create-project` dari repositori
-      lokal berhasil dan proyek baru menjalankan `php smile route:list`.
-- [ ] Tag Git dibuat setelah CI hijau.
-- [ ] `composer create-project` di atas diuji pada mesin bersih.
-- [ ] `UPGRADING.md` diperbarui untuk perubahan yang memutus kompatibilitas.
+Diperiksa 14 Desember 2026. `[x]` berarti sudah dijalankan pada mesin pengembangan ini.
+
+- [x] `make check` lulus: `470 tests, 4861 assertions, 4 skipped`, PHPStan `[OK] No errors`,
+      PHP-CS-Fixer bersih. `make e2e` lulus: 3 passed (Chromium, 2,0 menit). Empat test
+      queue di-skip karena XAMPP memakai MariaDB 10.4.28; di 10.6/8.0 tidak ada skip versi.
+- [x] `bash tools/check-openapi.sh` sinkron (`public/openapi.json` dan `docs/openapi.json`).
+- [x] `npm --prefix docs run docs:check` lulus.
+- [x] Versi `1.0.0-rc` sama di tujuh `composer.json` paket, `docs/openapi.json`,
+      `packages/framework/src/Foundation/Version.php` (`Version::CURRENT`),
+      `packages/theme-aurora/package.json`, dan `CHANGELOG.md`. Root `composer.json` tidak
+      memakai `version`, dan `packages/appskeleton/composer.json` masih placeholder
+      `{{SMILECORE_VERSION}}` sampai `build-app-template.php` dijalankan.
+- [x] `php tools/build-release.php` sukses (7 arsip) dan `shasum -a 256 -c SHA256SUMS` OK.
+- [x] `php tools/build-app-template.php` sukses; `composer create-project` dari repositori
+      `path` lokal berhasil dan proyek baru menjalankan `php smile route:list` serta
+      `php smile version` (`SmileCore 1.0.0-rc`). `.env` ada di direktori proyek,
+      `APP_NAME="sekolah demo"`, `APP_KEY` 64 karakter heksadesimal.
+- [ ] Tag Git dibuat setelah CI hijau. Tag `1.0.0-rc` sudah ada **secara lokal**, tetapi
+      workflow GitHub Actions belum pernah dijalankan (belum ada remote), jadi syarat
+      "setelah CI hijau" belum terpenuhi.
+- [ ] `composer create-project` diuji pada mesin bersih. Baru diuji di mesin ini dengan
+      `COMPOSER_HOME` sementara.
+- [x] `UPGRADING.md` punya bagian `0.1.0 → 1.0.0-rc` yang sesuai: rename
+      `smilecore/bake` → `smilecore/smile`, `db:backup`, `schedule:run`/`route:cache` tidak
+      tersedia, dan `Version::CURRENT` = `1.0.0-rc`. Tidak ada kelas atau method publik yang
+      dihapus, jadi tidak ada langkah tambahan.
+
+Setelah checklist selesai, publikasi ke Packagist tetap butuh persetujuan pemilik proyek
+(§4). Jangan push atau publikasikan dari sesi otomatis.
