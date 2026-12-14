@@ -1,0 +1,12 @@
+parameters:
+    level: 8
+    paths:
+        - packages/framework/src
+        - packages/smile/src
+        - packages/auth/src
+        - packages/cli/src
+        - packages/landing-studio/src
+    excludePaths:
+        analyse:
+            - packages/*/resources
+    treatPhpDocTypesAsCertain: false

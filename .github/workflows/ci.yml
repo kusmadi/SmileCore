@@ -1,0 +1,181 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    name: Static analysis and OpenAPI (PHP 8.5)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_mysql, fileinfo, intl, curl, dom, xml, tokenizer
+          tools: composer:v2
+          coverage: none
+
+      - name: Root composer.json is valid
+        run: composer validate --no-check-publish --no-interaction
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Create test database
+        run: mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS smilecore_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+
+      - name: PHP-CS-Fixer
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
+      - name: OpenAPI is in sync
+        run: bash tools/check-openapi.sh
+
+      - name: Example lock is installable from smilecore constraints
+        working-directory: examples/DataSiswa
+        run: composer install --dry-run --no-interaction --no-progress
+
+      - name: Example composer.json is valid
+        working-directory: examples/DataSiswa
+        run: composer validate --no-check-publish --no-interaction
+
+  php:
+    name: PHP ${{ matrix.php }} · ${{ matrix.database }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+        database: ['mysql:8.0', 'mariadb:10.6']
+        include:
+          # PHP 8.6 (rilis 19 November 2026) SENGAJA dipertahankan sebagai job
+          # eksperimental, bukan baseline (ADR-0018):
+          # - Sudah diverifikasi, bukan asumsi: semua constraint `php` di repo
+          #   hanya ">=8.4.1" tanpa batas atas, jadi 8.6 memang sah dipasang
+          #   pengguna. Bukti: `composer why-not php 8.6.0` menjawab tidak ada
+          #   paket terpasang yang bergantung
+          #   pada `php` di versi selain 8.6.0, dan sapuan composer/semver atas
+          #   81 paket composer.lock + 10 composer.json tidak menemukan
+          #   require/conflict yang menolak 8.6.0. Job ini menangkap
+          #   deprecation atau API yang dihapus sebelum 8.6 naik jadi
+          #   baseline/kanonis.
+          # - Biayanya satu kombinasi PHPUnit dan `continue-on-error` membuat
+          #   kegagalannya tidak pernah memblokir merge.
+          # - 8.5 tetap kanonis untuk PHPStan/PHP-CS-Fixer, jadi job ini tidak
+          #   memaksa perkakas yang runtime 8.6-nya belum didukung.
+          # Tinjau ulang: promosikan jadi blocking saat 8.6 masuk baseline (ADR
+          # baru); hapus bila merah terus sementara 8.4/8.5 hijau, karena itu
+          # berarti framework butuh perubahan besar, bukan sekadar penyesuaian.
+          - php: '8.6'
+            database: 'mysql:8.0'
+            experimental: true
+    continue-on-error: ${{ matrix.experimental || false }}
+
+    services:
+      mysql:
+        image: ${{ matrix.database }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_mysql, fileinfo, intl, curl, dom, xml, tokenizer
+          tools: composer:v2
+          coverage: none
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Create test database
+        run: mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS smilecore_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+
+      - name: PHPUnit
+        run: SMILE_TEST_DB_PASSWORD=root vendor/bin/phpunit --colors=never
+
+  e2e:
+    name: Browser E2E (Playwright, PHP 8.5 · MySQL 8.0)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_mysql, fileinfo, intl, curl, dom, xml, tokenizer
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - run: npm ci --prefix tests/e2e
+
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests/e2e
+
+      - name: Run Playwright against loopback fixture
+        run: npm --prefix tests/e2e test
+        env:
+          CI: 'true'
+          E2E_DB_HOST: 127.0.0.1
+          E2E_DB_PORT: '3306'
+          E2E_DB_DATABASE: smilecore_e2e
+          E2E_DB_USERNAME: root
+          E2E_DB_PASSWORD: root
+          E2E_PORT: '8123'
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            tests/e2e/playwright-report
+            tests/e2e/test-results
+          retention-days: 7

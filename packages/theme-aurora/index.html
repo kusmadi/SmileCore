@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Aurora UI — demo SmileCore</title>
+    <script>
+      // Terapkan tema sebelum paint pertama supaya tidak ada kedipan putih.
+      (function () {
+        try {
+          var mode = localStorage.getItem('smilecore.theme') || 'system';
+          var dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+          var accent = localStorage.getItem('smilecore.accent');
+          if (accent) document.documentElement.style.setProperty('--sc-color-accent', accent);
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body style="margin: 0">
+    <div id="app"></div>
+    <script type="module" src="/demo/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+{
+    "name": "smilecore/auth",
+    "description": "SmileCore authentication (session, reset) and RBAC installer.",
+    "type": "library",
+    "license": "MIT",
+    "version": "1.0.0-rc",
+    "require": {
+        "php": ">=8.4.1",
+        "smilecore/framework": "1.0.0-rc"
+    },
+    "suggest": {
+        "smilecore/cli": "Untuk perintah auth:install dan make:role"
+    },
+    "autoload": {
+        "psr-4": {
+            "SmileCore\\Auth\\": "src/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

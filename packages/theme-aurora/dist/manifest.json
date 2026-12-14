@@ -1,0 +1,39 @@
+{
+  "name": "@smilecore/aurora",
+  "version": "1.0.0-rc",
+  "generatedBy": "scripts/verify-dist.mjs",
+  "budget": {
+    "cssGzip": 30720,
+    "jsGzip": 81920
+  },
+  "totals": {
+    "cssGzipBytes": 8342,
+    "jsGzipBytes": 54397
+  },
+  "files": [
+    {
+      "path": "aurora.css",
+      "bytes": 38916,
+      "gzipBytes": 6830,
+      "sha256": "87575186188248773c7a9f18b807a2de0f39f0d8b908900a8a45e0fbcc10a3e9"
+    },
+    {
+      "path": "aurora.js",
+      "bytes": 197546,
+      "gzipBytes": 54397,
+      "sha256": "d59ab6de50e3d15aca68f3ad1ceb29bc5043e5ebcccea5c70db757f2d54d60ad"
+    },
+    {
+      "path": "tokens.css",
+      "bytes": 5552,
+      "gzipBytes": 1512,
+      "sha256": "ed245570004d271a8bcf306379c1a5518e3a7470c87715c778637b54a89166d4"
+    },
+    {
+      "path": "aurora.tokens.json",
+      "bytes": 4096,
+      "gzipBytes": 1032,
+      "sha256": "0afe7a5aba5ae7af3c2ad4767d70d80b0df5a701dac7a7e9326e3a53a2523ff8"
+    }
+  ]
+}

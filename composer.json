@@ -1,0 +1,96 @@
+{
+    "name": "smilecore/smilecore",
+    "description": "SmileCore — monorepo development workspace (not a distributable package).",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4.1",
+        "smilecore/framework": "1.0.0-rc",
+        "smilecore/cli": "1.0.0-rc",
+        "smilecore/auth": "1.0.0-rc",
+        "smilecore/theme-aurora": "1.0.0-rc",
+        "smilecore/ui-generator": "1.0.0-rc",
+        "smilecore/landing-studio": "1.0.0-rc"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "packages/framework",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/cli",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/smile",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/auth",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/ui-generator",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/landing-studio",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/theme-aurora",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "autoload-dev": {
+        "psr-4": {
+            "SmileCore\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "format": "php-cs-fixer fix",
+        "format:check": "php-cs-fixer fix --dry-run --diff",
+        "check": [
+            "@format:check",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": false
+        },
+        "process-timeout": 900
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

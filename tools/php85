@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Jalankan PHP 8.5 (XAMPP) tanpa mengekspor PATH manual.
+#
+#   ./tools/php85 -v
+#   ./tools/php85 "$(command -v composer)" install
+#   ./tools/php85 vendor/bin/phpunit
+#
+# Override binary: SMILE_PHP85=/path/ke/php atau PHP85=/path/ke/php.
+set -euo pipefail
+
+for candidate in "${SMILE_PHP85:-}" "${PHP85:-}" \
+    /Applications/XAMPP/xamppfiles/php85/bin/php \
+    "$HOME/xamppfiles/php85/bin/php"; do
+    if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+        exec "$candidate" "$@"
+    fi
+done
+
+if command -v php85 >/dev/null 2>&1; then
+    exec php85 "$@"
+fi
+
+echo "tools/php85: PHP 8.5 tidak ditemukan. Set SMILE_PHP85=/path/ke/php (XAMPP macOS: /Applications/XAMPP/xamppfiles/php85/bin/php)." >&2
+exit 127

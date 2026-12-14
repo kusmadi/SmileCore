@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.xampp.mariadb</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/tools/xampp-php85/autostart-mariadb.sh</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>/Applications/XAMPP/xamppfiles/logs/launchd-mariadb.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Applications/XAMPP/xamppfiles/logs/launchd-mariadb.err.log</string>
+</dict>
+</plist>

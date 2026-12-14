@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Jalankan PHP 8.4 (XAMPP php84, binary statis 8.4.23) tanpa mengekspor PATH manual.
+#
+#   ./tools/php84 -v
+#   ./tools/php84 "$(command -v composer)" install
+#   ./tools/php84 vendor/bin/phpunit
+#
+# Override binary: SMILE_PHP84=/path/ke/php atau PHP84=/path/ke/php.
+set -euo pipefail
+
+# Pakai php.ini milik XAMPP php84 bila ada (memory_limit, timezone, dsb.).
+if [ -z "${PHPRC:-}" ] && [ -d /Applications/XAMPP/xamppfiles/php84/etc ]; then
+    export PHPRC=/Applications/XAMPP/xamppfiles/php84/etc
+fi
+
+for candidate in "${SMILE_PHP84:-}" "${PHP84:-}" \
+    /Applications/XAMPP/xamppfiles/php84/bin/php; do
+    if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+        exec "$candidate" "$@"
+    fi
+done
+
+if command -v php84 >/dev/null 2>&1; then
+    exec php84 "$@"
+fi
+
+echo "tools/php84: PHP 8.4 tidak ditemukan. Set SMILE_PHP84=/path/ke/php (XAMPP macOS: /Applications/XAMPP/xamppfiles/php84/bin/php)." >&2
+exit 127

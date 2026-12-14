@@ -1,0 +1,124 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "SmileCore API — Students",
+        "version": "1.0.0-rc"
+    },
+    "paths": {
+        "/api/v1/students": {
+            "get": {
+                "summary": "Daftar Students",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar Students"
+                    }
+                }
+            },
+            "post": {
+                "summary": "Buat Students",
+                "responses": {
+                    "201": {
+                        "description": "Dibuat"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    }
+                }
+            }
+        },
+        "/api/v1/students/{id}": {
+            "get": {
+                "summary": "Detail Students",
+                "responses": {
+                    "200": {
+                        "description": "Detail"
+                    },
+                    "404": {
+                        "description": "Tidak ditemukan"
+                    }
+                }
+            },
+            "post": {
+                "summary": "Perbarui Students",
+                "responses": {
+                    "200": {
+                        "description": "Diperbarui"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    }
+                }
+            },
+            "delete": {
+                "summary": "Hapus Students",
+                "responses": {
+                    "204": {
+                        "description": "Dihapus"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Student": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "nis": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "gender": {
+                        "type": "string",
+                        "enum": [
+                            "L",
+                            "P"
+                        ]
+                    },
+                    "class_room": {
+                        "type": "string"
+                    },
+                    "birth_date": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "inactive",
+                            "graduated"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

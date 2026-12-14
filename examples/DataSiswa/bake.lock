@@ -1,0 +1,15 @@
+{
+    "app/Controllers/StudentController.php": "6a490458f14469345e3d546952b3361182f5d7edd6c7ae4d82ded8de6fe2c31f",
+    "app/Http/Api/V1/StudentController.php": "fc91f5cfd9a2118aceb7c656acdb41cbcfc8a6e7fda8e8166bbf5e50d0cf5e2d",
+    "app/Http/Api/V1/StudentResource.php": "fa91f9b98619218b332add227766d4569e09feccfe8d403d9553b4ed99385b09",
+    "app/Models/Student.php": "8640bef51e836e4b0d1cc9bc9cb582d55e33cff81ee5d4d11bf01b1dc92aae5f",
+    "app/Services/StudentService.php": "17dd5d8f57db43b05e78e2c06c133441bdb901788b86e198cb17c21eaabc5ad9",
+    "database/factories/StudentFactory.php": "23a7ccda74abcd9d73d912482be00149b5943b66aa51dbc329cb47cb65057516",
+    "database/migrations/2026_11_28_222041_create_students_table.php": "79cb82c7c05ecb085e82390e5278f4b65b9751645631f3de1d507d02b2a32fd6",
+    "docs/openapi/students.json": "c2e339a48030acf199b17f9e4e4aeb4392fdd5dcad7fd2a1f6660488f123c8cc",
+    "resources/views/students/_form.php": "ed65cf67f07ea3c61e6be71a6cd8bb3bea2a5c3df93202b983e080ceb38a8fa4",
+    "resources/views/students/create.php": "9600fbfc7714a725d74b388d407e1db38fee25ec0e5caa5bde6f9b41ae5c3101",
+    "resources/views/students/edit.php": "7c35491166b7aed9ddc61b481ce7620926cc328735d8f660ddca5fbffde6b707",
+    "resources/views/students/index.php": "10956927d7803220351c07271eeb5fc2ff9943f76332c0ee084609b5983c7f11",
+    "resources/views/students/show.php": "b631d74324d863aaf4bc7cb854f4d106e9b7e1aef0011f1bc5c1698c82b18554"
+}

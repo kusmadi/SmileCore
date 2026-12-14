@@ -1,0 +1,20 @@
+{
+    "name": "smilecore/theme-aurora",
+    "description": "SmileCore Aurora UI design system: tokens, prebuilt assets, Svelte 5 components.",
+    "type": "library",
+    "license": "MIT",
+    "version": "1.0.0-rc",
+    "require": {
+        "php": ">=8.4.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "SmileCore\\Theme\\Aurora\\": "src/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

@@ -1,0 +1,24 @@
+{
+    "name": "smilecore/landing-studio",
+    "description": "SmileCore section-based landing page builder and static publisher.",
+    "type": "library",
+    "license": "MIT",
+    "version": "1.0.0-rc",
+    "require": {
+        "php": ">=8.4.1",
+        "smilecore/framework": "1.0.0-rc"
+    },
+    "suggest": {
+        "smilecore/cli": "Untuk perintah landing:build, landing:publish, dan landing:export"
+    },
+    "autoload": {
+        "psr-4": {
+            "SmileCore\\LandingStudio\\": "src/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

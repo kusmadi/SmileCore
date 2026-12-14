@@ -1,0 +1,28 @@
+/* Demo memakai Tailwind untuk tata letak halaman; komponen Aurora tidak
+   bergantung padanya (dist/aurora.css sudah lengkap tanpa preflight). */
+@import 'tailwindcss';
+
+@source '../src/**/*.svelte';
+@source './**/*.svelte';
+
+body {
+  background: var(--sc-color-bg);
+}
+
+.demo-grid {
+  display: grid;
+  gap: var(--sc-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.demo-split {
+  display: grid;
+  gap: var(--sc-space-4);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+@media (max-width: 72rem) {
+  .demo-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

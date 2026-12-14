@@ -1,0 +1,79 @@
+{
+    "name": "smilecodes/datasiswa",
+    "description": "DataSiswa — contoh aplikasi di atas SmileCore",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.4.1",
+        "smilecore/cli": "1.0.0-rc",
+        "smilecore/framework": "1.0.0-rc",
+        "smilecore/theme-aurora": "1.0.0-rc"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/auth",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/smile",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/cli",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/framework",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/landing-studio",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/theme-aurora",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/ui-generator",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "scripts": {
+        "serve": "php -S 127.0.0.1:8000 -t public"
+    },
+    "config": {
+        "sort-packages": true,
+        "optimize-autoloader": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

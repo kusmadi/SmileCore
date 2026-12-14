@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor Landing — {{siteName}}</title>
+  <link rel="stylesheet" href="/assets/editor.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <strong>{{siteName}}</strong>
+      <span class="mode">Editor lokal</span>
+    </div>
+    <label class="page-picker">
+      <span>Halaman</span>
+      <select id="page-select"></select>
+    </label>
+    <div class="devices" role="group" aria-label="Ukuran pratinjau">
+      <button type="button" data-width="100%" class="active" title="Desktop">Desktop</button>
+      <button type="button" data-width="768" title="Tablet">Tablet</button>
+      <button type="button" data-width="390" title="Mobile">Mobile</button>
+    </div>
+    <div class="actions">
+      <span id="status" class="status" role="status">Siap</span>
+      <button type="button" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button>
+      <button type="button" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">&#8631;</button>
+      <a id="open-preview" href="/preview/" target="_blank" rel="noopener">Preview</a>
+      <button type="button" id="save" class="save">Simpan</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel left" aria-label="Section navigator">
+      <div class="panel-head">
+        <strong>Section</strong>
+        <button type="button" id="show-theme" class="link">Tema</button>
+      </div>
+      <ol id="section-list" class="section-list"></ol>
+      <div class="add-row">
+        <label class="sr-only" for="add-type">Tipe section</label>
+        <select id="add-type"></select>
+        <button type="button" id="add-section">Tambah</button>
+      </div>
+      <div class="panel-foot">
+        <button type="button" id="show-page" class="secondary">Pengaturan halaman</button>
+        <button type="button" id="add-page" class="secondary">Tambah halaman</button>
+      </div>
+    </aside>
+
+    <section class="canvas">
+      <div class="frame" id="frame">
+        <iframe id="preview" title="Pratinjau halaman" src="/preview/"></iframe>
+      </div>
+      <p class="hint">Perubahan tersimpan otomatis ke <code>landing/site.json</code> dan dibangun ulang.</p>
+    </section>
+
+    <aside class="panel right" aria-label="Properties panel">
+      <div id="properties"></div>
+    </aside>
+  </main>
+
+  <script>window.LANDING_EDITOR = {{config}};</script>
+  <script src="/assets/editor.js"></script>
+</body>
+</html>
