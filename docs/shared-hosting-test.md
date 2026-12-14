@@ -141,6 +141,7 @@ di `docs/architecture/audits/`.
 | `migrate:status` → `migrate --force` → ulang | lulus | Awal `pending`; 1 migration dijalankan; status `ran` batch 1; ulang → `Tidak ada migration baru.`; `route:list` boot OK |
 | Request log: baris, IP, tanpa query, 404, 500 | lulus setelah perbaikan | Satu baris per request; IP visitor benar (`82.158.130.242`); `grep -c '?'` = 0; homepage 200, `/students` 200, halaman hilang `status=404`; `request_id` sama dengan header `X-Request-ID`; file via URL → 404 |
 | HSTS, cookie `Secure`, redirect HTTP | lulus | `Strict-Transport-Security: max-age=31536000; includeSubDomains`; `Set-Cookie: smile_session=...; Secure; HttpOnly; SameSite=Lax`; `http://` → 301 `https://`; sertifikat Let's Encrypt `CN=smilecore.caklogik.my.id` valid |
+| Apache + `.htaccess` (lokal, 14 Desember 2026) | lulus | Apache 2.4.56 + mod_php 8.5.13; rincian di §8 |
 | Cloudflare/proxy (`TRUSTED_PROXIES`) | tidak diuji dengan Cloudflare | Di depan aplikasi ada CDN Hostinger (`hcdn`); IP visitor tetap benar tanpa `TRUSTED_PROXIES`. Header `Content-Security-Policy: upgrade-insecure-requests` ditambahkan `hcdn` |
 
 Catatan hasil:
@@ -188,3 +189,68 @@ Yang masih terbuka:
 - Matriks MariaDB 10.6+ hanya terbukti pada satu versi server: `12.3.4-MariaDB-log`. Versi lain
   belum diuji. Temuan log sudah ditutup, jadi gate ADR-0016 tidak lagi menunggu keputusan soal
   log; yang tersisa adalah uji VPS (Nginx + PHP-FPM) dan sel matriks database lain.
+- Jalur Apache + `.htaccess` sudah diuji di mesin lokal (§8), bukan di akun shared hosting
+  Apache. Handler PHP cPanel/EasyApache dan Let's Encrypt di Apache belum diuji.
+
+## 8. Apache + `.htaccess` (lokal, 14 Desember 2026)
+
+Shared hosting yang sudah diuji memakai LiteSpeed. Bagian ini menguji jalur **Apache murni**
+yang membaca `.htaccess`, karena hosting Indonesia lain masih memakai Apache (cPanel
+EasyApache). Tidak ada akun shared hosting Apache di sesi ini, jadi pengujian dijalankan pada
+Apache lokal. Ini membuktikan `.htaccess` proyek bekerja di Apache, bukan membuktikan
+konfigurasi panel hosting tertentu.
+
+### 8.1 Lingkungan
+
+| Item | Nilai |
+|---|---|
+| Web server | Apache 2.4.56 (XAMPP), MPM prefork statis, PHP sebagai modul (`mod_php`) |
+| PHP | 8.5.13 lewat `modules/libphp85.so` (`Server:` header memuat `PHP/8.5.13`) |
+| Instance | Instance Apache terpisah dengan config sendiri di `/tmp/apache-test/httpd.conf`, `Listen 127.0.0.1:8080` dan `127.0.0.1:8443`; instance XAMPP pengguna di port 80 tidak diubah |
+| Aplikasi | Salinan `examples/DataSiswa` dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=http://127.0.0.1:8080`; database `smilecore_data_siswa` |
+| Docroot | `.../app/public`, dengan `AllowOverride All` |
+| HTTPS | Sertifikat self-signed `CN=localhost` di port 8443, bukan CA sungguhan |
+
+Modul Apache yang dimuat: `mod_rewrite`, `mod_headers`, `mod_ssl`, `mod_authz_core`,
+`mod_dir`, `mod_mime`, `mod_unixd`, `mod_log_config`.
+
+### 8.2 Hasil
+
+| Pemeriksaan | Hasil | Catatan |
+|---|---|---|
+| Routing lewat `.htaccess` | lulus | `/` 200, `/students` 200, `/students/create` 200, `/api/v1/students` 200 JSON; `/tidak-ada` 404 halaman aplikasi |
+| Kontrol tanpa `.htaccess` | terbukti perlu | `.htaccess` dihapus → `/students` jadi 404 halaman Apache (`Not Found`), bukan aplikasi; dikembalikan → 200 |
+| Direktif `mod_headers` di `.htaccess` | lulus | `Header set X-Htaccess-Test "ok"` muncul di respons; `AllowOverride All` benar-benar dihormati |
+| Aturan redirect HTTPS (§4) | lulus | `RewriteCond %{HTTPS} !=on` menghasilkan `301 Moved Permanently` |
+| File sensitif | lulus | `/storage/logs/app.log`, `/.env`, `/composer.json` → 404 |
+| Header keamanan | lulus | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, CSP dengan nonce, `X-Request-ID` |
+| HTTPS: HSTS dan cookie | lulus | `Strict-Transport-Security: max-age=31536000; includeSubDomains`; `Set-Cookie: ...; Secure; HttpOnly; SameSite=Lax` |
+| CSRF | lulus | `POST /students` tanpa token → 403; dengan token dari form → 422 (validasi, artinya CSRF lolos) |
+| Error produksi | lulus | Respons galat tanpa trace/exception/line; `APP_ENV=production` dipakai |
+| `doctor` (production) | `9 OK, 1 WARN, 0 FAIL` | WARN: ekstensi `intl` tidak ada di XAMPP |
+| `migrate --force` dua kali | lulus | Status `ran` batch 1; ulang → `Tidak ada migration baru.` |
+| Request log | lulus | 4 baris, `GET /students status=200`, `GET /tidak-ada status=404`, `POST /students status=403`, `request_id` sama dengan header; `grep -c '?'` = 0; `/storage/logs/request.log` via URL → 404 |
+
+Contoh isi `storage/logs/request.log` dari Apache:
+
+```
+[2026-12-14 03:33:03] request_id=apachelog001 ip=127.0.0.1 GET /students status=200 ms=17.3
+[2026-12-14 03:33:04] request_id=apachelog003 ip=127.0.0.1 GET /tidak-ada status=404 ms=3.2
+[2026-12-14 03:33:30] request_id=75d17e0dcfa74584 ip=127.0.0.1 POST /students status=403 ms=2.0
+```
+
+### 8.3 Batas
+
+- **Bukan shared hosting.** Ini Apache lokal dengan `mod_php`; hosting nyata memakai PHP-FPM
+  atau LSAPI, dan panel menambahkan handler sendiri.
+- Handler PHP panel Apache (mis. `AddHandler application/x-httpd-ea-php84 .php` dari
+  EasyApache) **belum diuji**. Handler LiteSpeed sudah diuji di §5.
+- Sertifikat self-signed, jadi validitas CA, AutoSSL, dan redirect HTTP→HTTPS di depan
+  aplikasi belum terbukti di Apache.
+- Aplikasi berjalan sebagai user pemilik file, bukan user `nobody`/`www-data` seperti
+  hosting. Permission `storage/` dan log belum diuji dalam skenario itu.
+- `storage/logs/request.log` dibuat `0644` (umask mesin ini). Di hosting, `chmod 640` tetap
+  wajib seperti §3.
+- Catatan kecil: meminta `/index.php` langsung menjawab 404 aplikasi, karena router memakai
+  `REQUEST_URI` apa adanya. Jalur yang didukung adalah URL tanpa `index.php`.
+- Uji beban, Cloudflare, dan `TRUSTED_PROXIES` tidak termasuk.
