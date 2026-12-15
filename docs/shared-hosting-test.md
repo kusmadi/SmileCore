@@ -198,7 +198,8 @@ Shared hosting yang sudah diuji memakai LiteSpeed. Bagian ini menguji jalur **Ap
 yang membaca `.htaccess`, karena hosting Indonesia lain masih memakai Apache (cPanel
 EasyApache). Tidak ada akun shared hosting Apache di sesi ini, jadi pengujian dijalankan pada
 Apache lokal. Ini membuktikan `.htaccess` proyek bekerja di Apache, bukan membuktikan
-konfigurasi panel hosting tertentu.
+konfigurasi panel hosting tertentu. Uji kedua (15 Desember 2026) memakai PHP 8.4 lewat
+PHP-FPM dengan blok handler cPanel EasyApache di `.htaccess` (§8.3).
 
 ### 8.1 Lingkungan
 
@@ -239,12 +240,60 @@ Contoh isi `storage/logs/request.log` dari Apache:
 [2026-12-14 03:33:30] request_id=75d17e0dcfa74584 ip=127.0.0.1 POST /students status=403 ms=2.0
 ```
 
-### 8.3 Batas
+### 8.3 Handler PHP cPanel EasyApache (PHP-FPM, 15 Desember 2026)
 
-- **Bukan shared hosting.** Ini Apache lokal dengan `mod_php`; hosting nyata memakai PHP-FPM
-  atau LSAPI, dan panel menambahkan handler sendiri.
-- Handler PHP panel Apache (mis. `AddHandler application/x-httpd-ea-php84 .php` dari
-  EasyApache) **belum diuji**. Handler LiteSpeed sudah diuji di §5.
+Uji ini memakai blok handler yang ditulis cPanel di `.htaccess`:
+
+```apache
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the "ea-php84" package as the default "PHP" programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php84 .php
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
+```
+
+| Item | Nilai |
+|---|---|
+| Web server | Apache 2.4.56 (XAMPP), MPM prefork, PHP dijalankan lewat PHP-FPM (`mod_proxy_fcgi`), bukan `mod_php` |
+| PHP | 8.4.23 (build FPM statis static-php-cli); respons memuat `X-Powered-By: PHP/8.4.23` |
+| Handler | Blok `AddHandler application/x-httpd-ea-php84 .php` ada di `.htaccess` aplikasi; `.php` diteruskan ke soket FPM lewat `SetHandler "proxy:unix:...|fcgi://localhost"` di config vhost, pola config PHP-FPM cPanel EasyApache |
+| Instance | Instance Apache terpisah di `/tmp/apache-ea/httpd.conf`, `127.0.0.1:8080` dan `127.0.0.1:8443`; instance XAMPP pengguna di port 80 tidak diubah |
+| Aplikasi | Salinan `examples/DataSiswa` dengan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=http://127.0.0.1:8080`; database `smilecore_data_siswa`; `RequestLog` ditambahkan di config salinan untuk uji log |
+| Docroot | `.../app/public`, dengan `AllowOverride All` |
+
+| Pemeriksaan | Hasil | Catatan |
+|---|---|---|
+| Handler PHP 8.4 | lulus | `/students` → 200 dengan `X-Powered-By: PHP/8.4.23`; PHP dieksekusi, bukan disajikan sebagai teks; blok `AddHandler` di `.htaccess` tidak menimbulkan 500 |
+| Routing lewat `.htaccess` | lulus | `/` 200, `/students` 200, `/students/create` 200, `/api/v1/students` 200 JSON; `/tidak-ada` 404 halaman aplikasi |
+| File sensitif | lulus | `/.env`, `/composer.json`, `/storage/logs/app.log`, `/storage/logs/request.log` → 404 |
+| Header keamanan | lulus | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, CSP dengan nonce, `X-Request-ID` |
+| HTTPS: HSTS dan cookie | lulus | `Strict-Transport-Security: max-age=31536000; includeSubDomains`; cookie sesi `Secure; HttpOnly; SameSite=Lax` |
+| CSRF | lulus | `POST /students` tanpa token → 403; dengan token dari form → 422 (validasi, CSRF lolos) |
+| Error produksi | lulus | Respons 403/422/404 tanpa trace, exception, atau baris `.php` |
+| `doctor` (production) | `9 OK, 1 WARN, 0 FAIL` | WARN: ekstensi `intl` tidak ada di PHP CLI XAMPP 8.4 yang menjalankan `doctor`; FPM statis uji memuat `intl` |
+| Request log | lulus | 5 baris (200, 404, 403, 200, 422), `request_id` sama dengan header `X-Request-ID`; `grep -c '?'` = 0; file dibuat `0644` |
+
+Contoh isi `storage/logs/request.log` dari Apache + PHP-FPM 8.4:
+
+```
+[2026-12-15 12:17:37] request_id=eaphp84test01 ip=127.0.0.1 GET /students status=200 ms=14.5
+[2026-12-15 12:17:37] request_id=1f88f89a969d3672 ip=127.0.0.1 GET /tidak-ada status=404 ms=1.7
+[2026-12-15 12:17:37] request_id=b74d117a8d80c1dc ip=127.0.0.1 POST /students status=403 ms=1.3
+[2026-12-15 12:17:37] request_id=c0057911464691de ip=127.0.0.1 GET /students/create status=200 ms=5.4
+[2026-12-15 12:17:38] request_id=78f36f949f106a06 ip=127.0.0.1 POST /students status=422 ms=4.6
+```
+
+### 8.4 Batas
+
+- **Bukan shared hosting.** Ini Apache lokal dengan `mod_php` atau PHP-FPM statis; hosting
+  nyata memakai PHP-FPM, LSAPI, atau handler panel lain, dan panel menambahkan handler sendiri.
+- **Bukan panel cPanel.** Proses PHP-FPM dijalankan mesin ini, bukan pool FPM cPanel. Modul
+  XAMPP tidak mengenal nama handler `application/x-httpd-ea-php84`; di uji §8.3, `.php`
+  diteruskan ke PHP-FPM lewat `SetHandler` di config vhost seperti config FPM cPanel, sehingga
+  yang terbukti adalah blok `AddHandler` cPanel di `.htaccess` tidak mengganggu dan jalur PHP
+  8.4 FPM berjalan normal. Handler CGI, DSO, FCGId, suPHP, dan LSAPI cPanel tidak diuji.
+  Handler LiteSpeed sudah diuji di §5.
 - Sertifikat self-signed, jadi validitas CA, AutoSSL, dan redirect HTTP→HTTPS di depan
   aplikasi belum terbukti di Apache.
 - Aplikasi berjalan sebagai user pemilik file, bukan user `nobody`/`www-data` seperti
