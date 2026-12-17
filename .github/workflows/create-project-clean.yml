@@ -1,6 +1,5 @@
 name: Clean create-project
 
-# Draf: ganti nama menjadi create-project-clean.yml setelah pemilik menyetujui.
 # Job ini menguji `composer create-project smilecore/app` di runner baru dengan
 # repositori `path` lokal (paket belum ada di Packagist).
 
