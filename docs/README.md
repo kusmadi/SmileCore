@@ -50,7 +50,7 @@ Untuk programmer yang memasang, memperluas, dan mengoperasikan SmileCore.
 | [Event, Queue, Notifikasi](integration.md) | Event, driver queue, channel notifikasi, webhook |
 | [Security & Performance](security.md) | Middleware, CSP/CORS, rate limit, upload, audit, benchmark |
 | [Testing](testing.md) | Suite PHPUnit, database test, OpenAPI, dokumentasi, Aurora, E2E, CI |
-| [Deployment](deployment.md) | Shared hosting, VPS, `.env`, permission, cron, backup, checklist |
+| [Deployment](deployment.md) | Shared hosting, `.env`, permission, cron, backup, checklist |
 | [Rilis & publikasi](release.md) | Arsip paket, checksum, publikasi Packagist, `create-project` |
 | [Blueprint](architecture/blueprint.md) | Arsitektur dan aturan pengembangan |
 | [Keputusan](architecture/decisions.md) | Register D1–D21 |

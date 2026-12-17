@@ -180,15 +180,14 @@ lewat web server produksi (LiteSpeed di belakang CDN Hostinger).
 Yang masih terbuka:
 
 - Cacat log untuk respons galat sudah diperbaiki (`Kernel::dispatchSafely()`) dan diuji di server.
-  Sisa jalur yang belum diuji: exception yang dilempar middleware global (mis. `StartSession`)
-  masih dirender di luar pipeline, jadi `request_id` respons bisa berbeda dari baris log saat
-  middleware itu sendiri gagal. Jalur normal (200, 404, 403) sudah benar.
+  Jalur exception middleware global (mis. `StartSession`) kini memakai `request_id` yang sama
+  untuk respons dan log (`RequestId::assign()` dipanggil `Kernel::handle()`), diuji otomatis di
+  `HttpKernelTest`, tetapi belum diuji ulang di server.
 - Rotasi log lewat cron belum dijalankan, dan permission `640` belum diuji ulang setelah rotasi.
 - Cloudflare tidak dipakai di server ini, jadi jalur `TRUSTED_PROXIES`/`proxy:cloudflare` belum
   terbukti di produksi. IP visitor sudah benar di belakang `hcdn` tanpa `TRUSTED_PROXIES`.
 - Matriks MariaDB 10.6+ hanya terbukti pada satu versi server: `12.3.4-MariaDB-log`. Versi lain
-  belum diuji. Temuan log sudah ditutup, jadi gate ADR-0016 tidak lagi menunggu keputusan soal
-  log; yang tersisa adalah uji VPS (Nginx + PHP-FPM) dan sel matriks database lain.
+  belum diuji.
 - Jalur Apache + `.htaccess` sudah diuji di mesin lokal (§8), bukan di akun shared hosting
   Apache. Handler PHP cPanel/EasyApache dan Let's Encrypt di Apache belum diuji.
 

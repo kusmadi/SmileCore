@@ -16,6 +16,7 @@ use SmileCore\Http\Middleware\SecurityHeaders;
 use SmileCore\Http\Middleware\StartSession;
 use SmileCore\Http\Middleware\VerifyCsrfToken;
 use SmileCore\Tests\Support\Http\TestGuestbookController;
+use SmileCore\Tests\Support\Http\ThrowingMiddleware;
 use SmileCore\Tests\Support\TempProject;
 
 final class HttpKernelTest extends TestCase
@@ -203,6 +204,34 @@ final class HttpKernelTest extends TestCase
 
         self::assertStringContainsString('GET /tidak-ada status=404', $line);
         self::assertStringContainsString('request_id=' . $requestId, $line);
+    }
+
+    public function testGlobalMiddlewareErrorKeepsTheSameRequestIdInResponseAndLogs(): void
+    {
+        $base = $this->project();
+        TempProject::writeConfig($base, 'http', [
+            'middleware' => [RequestId::class, RequestLog::class, ThrowingMiddleware::class],
+            'routes' => ['routes/web.php'],
+        ]);
+
+        $app = Application::create($base);
+        $app->register(new HttpServiceProvider($app));
+        $app->boot();
+        $kernel = $app->container()->get(Kernel::class);
+
+        $response = $kernel->handle(
+            (new ServerRequest('GET', '/'))->withHeader(RequestId::HEADER, 'trace-12345678'),
+        );
+
+        self::assertSame(500, $response->getStatusCode());
+        self::assertSame('trace-12345678', $response->getHeaderLine(RequestId::HEADER));
+
+        $requestLog = trim((string) file_get_contents($base . '/storage/logs/request.log'));
+        $errorLog = trim((string) file_get_contents($base . '/storage/logs/app.log'));
+
+        self::assertStringContainsString('status=500', $requestLog);
+        self::assertStringContainsString('request_id=trace-12345678', $requestLog);
+        self::assertStringContainsString('request_id=trace-12345678', $errorLog);
     }
 
     public function testSecurityHeadersArePresent(): void

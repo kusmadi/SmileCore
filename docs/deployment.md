@@ -1,6 +1,6 @@
 # Deployment
 
-Panduan men-deploy aplikasi SmileCore ke **shared hosting** (target utama) dan **VPS**.
+Panduan men-deploy aplikasi SmileCore ke **shared hosting**.
 Produksi tidak membutuhkan Node: aset dibangun di mesin developer/CI dan hasilnya ikut
 diunggah.
 
@@ -50,7 +50,7 @@ Jalankan di mesin developer/CI, bukan di server:
 
 ```bash
 composer install --no-dev --optimize-autoloader
-php smile config:cache          # opsional; lihat §5
+php smile config:cache          # opsional; lihat §4
 ```
 
 - Aset frontend (Aurora/admin/landing) dibangun di sini lalu diunggah ke
@@ -124,7 +124,7 @@ Command berhenti tanpa mengubah file bila unduhan gagal atau ada baris yang buka
 valid. Jalankan berkala lewat cron, mis. tiap hari pukul 04.00:
 
 ```cron
-0 4 * * * cd /var/www/aplikasi && php smile proxy:cloudflare --write && php smile config:cache
+0 4 * * * cd /home/USER/smilecore && php smile proxy:cloudflare --write && php smile config:cache
 ```
 
 Tanpa config cache, cukup `--write`; file dibaca saat request. Setelah mengubah `.env`,
@@ -227,59 +227,20 @@ Alternatif non-interaktif: set `MYSQL_PWD` di environment, seperti yang dipakai
 `db:backup`. Uji restore secara berkala di database staging; backup yang belum pernah
 direstore belum terbukti.
 
-## 4. VPS (Nginx + PHP-FPM)
-
-1. Pasang PHP-FPM (8.5), MySQL/MariaDB, Nginx, dan Composer.
-2. Letakkan proyek di `/var/www/smilecore`; document root `/var/www/smilecore/public`.
-3. Jalankan `composer install --no-dev -o`, `php smile migrate --force`,
-   `php smile config:cache`, lalu `php smile doctor`.
-4. Permission: pemilik `www-data` (atau user PHP-FPM) untuk `storage/` dan
-   `bootstrap/cache/`; kode read-only untuk user web.
-5. Aktifkan OPcache di PHP-FPM. OPcache + `config:cache` adalah mekanisme cache produksi;
-   tidak ada `route:cache`.
-6. Worker queue lewat systemd (bukan cron) bila memakai `queue:work` terus-menerus:
-
-   ```ini
-   # /etc/systemd/system/smilecore-queue.service
-   [Unit]
-   Description=SmileCore queue worker
-   After=network.target mysql.service
-
-   [Service]
-   User=www-data
-   WorkingDirectory=/var/www/smilecore
-   ExecStart=/usr/bin/php /var/www/smilecore/smile queue:work --max-jobs=1000
-   Restart=always
-   RestartSec=5
-
-   [Install]
-   WantedBy=multi-user.target
-   ```
-
-   ```bash
-   systemctl daemon-reload
-   systemctl enable --now smilecore-queue
-   ```
-
-   Untuk model cron, pakai perintah yang sama seperti shared hosting.
-7. TLS dengan Certbot/Let's Encrypt; HSTS hanya dikirim pada request HTTPS dan diatur di
-   `config/security.php` (`security.hsts`).
-8. Logrotate untuk `storage/logs/*.log`; rotasi juga berlaku untuk audit log dan backup.
-
-## 5. Setelah deploy (checklist)
+## 4. Setelah deploy (checklist)
 
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` terisi, `.env` `0600`.
 - [ ] Document root hanya `public/`; `.env`/`storage`/`vendor` tidak dapat diakses URL.
 - [ ] `php smile doctor` tanpa FAIL; `migrate --force` sukses.
 - [ ] `config:cache` dijalankan setelah konfigurasi final.
-- [ ] Cron `queue:work --max-jobs=100` atau systemd worker aktif.
+- [ ] Cron `queue:work --max-jobs=100` aktif.
 - [ ] HTTPS aktif; cookie sesi `Secure`; HSTS sesuai kebijakan.
 - [ ] Backup harian berjalan dan satu restore sudah diuji.
 - [ ] Log dan audit log berotasi; permission file sensitif `0600`.
 - [ ] Reset password memakai mailer produksi, bukan transport file bawaan.
 - [ ] Smoke test: login, CRUD utama, endpoint API, dan halaman publik.
 
-## 6. Troubleshooting
+## 5. Troubleshooting
 
 | Gejala | Periksa |
 |---|---|
@@ -292,14 +253,16 @@ direstore belum terbukti.
 | Queue tidak jalan | Cron tidak aktif, `QUEUE_CONNECTION=database` belum dimigrasi, atau log queue |
 | Migration ditolak | Jalankan `php smile migrate --force` untuk `APP_ENV` selain `local` |
 
-## 7. Batasan yang diketahui
+## 6. Batasan yang diketahui
 
 - Tidak ada deployment zero-downtime bawaan; unggah rilis lalu jalankan migration.
 - Tidak ada `schedule:run` atau `route:cache`; gunakan cron + `queue:work` dan
   OPcache + `config:cache`.
+- Rotasi log (`storage/logs/*.log`, audit log, dan backup) masih tanggung jawab operator
+  lewat cron.
 - Shared hosting sudah diuji pada 12 Desember 2026 di `https://smilecore.caklogik.my.id`
   (PHP 8.4.28 LiteSpeed, MariaDB 12.3.4): `doctor` 10 OK, `migrate --force`, HTTPS/HSTS,
   cookie `Secure`, dan request log lulus. Hasil ada di
-  [Uji shared hosting](shared-hosting-test.md). VPS nyata (Nginx + PHP-FPM) belum diuji.
+  [Uji shared hosting](shared-hosting-test.md).
 - `storage:link` belum tersedia; aset Aurora disalin oleh `Aurora::publish()`/generator,
   dan upload ditulis langsung ke `public/storage` sesuai `config/storage.php`.

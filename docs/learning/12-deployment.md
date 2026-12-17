@@ -1,20 +1,13 @@
 # 12 — Deployment
 
-**Yang dipelajari:** mengunggah aplikasi ke shared hosting dan VPS dengan aman.
+**Yang dipelajari:** mengunggah aplikasi ke shared hosting dengan aman.
 
 **Prasyarat:** modul 02 dan 11.
 
-## 1. Dua jenis server
+## 1. Server shared hosting
 
-| | Shared hosting | VPS |
-|---|---|---|
-| Yang disediakan | PHP, MySQL, folder `public_html` | server kosong; kamu memasang semuanya |
-| Kontrol | terbatas | penuh |
-| Cocok untuk | aplikasi sekolah kecil | aplikasi besar, worker antrean |
-| Yang perlu kamu atur | document root, `.htaccess`, database | web server, PHP-FPM, database, HTTPS |
-
-SmileCore dirancang agar jalur shared hosting tetap bisa dipakai. Jangan memilih VPS hanya
-karena “lebih keren”; pilih sesuai kebutuhan.
+Shared hosting menyediakan PHP, MySQL, dan folder `public_html`. Kamu mengatur document
+root, `.htaccess`, database, dan HTTPS lewat panel hosting.
 
 ## 2. Struktur folder di shared hosting
 
@@ -90,32 +83,10 @@ Jangan menjalankan `migrate:rollback` di produksi tanpa backup.
 - Matikan directory listing.
 - Batasi ukuran upload sesuai `config/security.php`.
 
-Bila memakai Nginx (VPS), atur `root` ke `public/` dan `try_files $uri $uri/ /index.php?$query_string`.
+Bila hosting memakai Nginx, atur `root` ke `public/` dan
+`try_files $uri $uri/ /index.php?$query_string`.
 
-## 5. VPS
-
-1. Pasang PHP 8.3+ dengan ekstensi yang diminta `php smile doctor`, MySQL/MariaDB, dan
-   web server.
-2. Buat pengguna sistem khusus aplikasi (jangan jalan sebagai `root`).
-3. Pasang kode di `/var/www/aplikasi`, document root ke `public/`.
-4. Atur permission `storage/` dan `bootstrap/cache/` untuk pengguna web.
-5. Pasang HTTPS (mis. Certbot) dan perbarui otomatis.
-6. Jalankan migration dan cache.
-7. Bila memakai antrean database, jalankan worker lewat cron/supervisor:
-   `php smile queue:work`.
-
-## 6. Migrasi dari shared hosting ke VPS
-
-Karena kode dan konfigurasi sama, yang berubah adalah lingkungan:
-
-1. Siapkan VPS dan database baru.
-2. Unggah kode dan `.env` baru (jangan salin `.env` lama mentah-mentah; sesuaikan).
-3. Impor backup database.
-4. Jalankan `php smile migrate`.
-5. Uji di domain sementara sebelum memindahkan domain.
-6. Pindahkan domain, pantau log, lalu matikan hosting lama setelah stabil.
-
-## 7. Daftar periksa sebelum rilis
+## 5. Daftar periksa sebelum rilis
 
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`.
 - [ ] `APP_KEY` terisi dan berbeda dari komputer latihan.
@@ -127,7 +98,7 @@ Karena kode dan konfigurasi sama, yang berubah adalah lingkungan:
 - [ ] Log tidak memuat password/token.
 - [ ] Halaman error menampilkan pesan aman, bukan stack trace.
 
-## 8. Latihan
+## 6. Latihan
 
 1. Jalankan `php smile doctor` di proyekmu dan catat peringatannya.
 2. Buat `.env.production.example` (tanpa rahasia) untuk temanmu.

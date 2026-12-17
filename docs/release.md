@@ -2,8 +2,7 @@
 
 Panduan ini menjelaskan cara membuat arsip rilis setiap paket `smilecore/*` dan cara
 membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc` sampai
-`1.0.0` ditetapkan. SmileCore berfokus pada shared hosting dan tidak punya VPS; uji VPS
-belum diverifikasi dan **bukan** syarat rilis. Syarat rilis ada di §6.
+`1.0.0` ditetapkan. SmileCore berfokus pada shared hosting. Syarat rilis ada di §6.
 
 ## 1. Prasyarat
 
@@ -14,10 +13,11 @@ belum diverifikasi dan **bukan** syarat rilis. Syarat rilis ada di §6.
 | Akun Packagist | Akun Packagist + akses ke organisasi `smilecore` |
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
-Sejak 14 Desember 2026 repositori kerja sudah berupa Git lokal (branch `main`, beberapa
-commit lokal, tag `1.0.0-rc`), tetapi **belum ada remote** dan paket belum dipublikasikan. Karena
-itu `composer create-project smilecore/app` dari Packagist masih gagal dengan "Could not
-find package"; pemasangan hanya bisa diuji dari repositori `path` lokal (§4). Bagian 3–4 di
+Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git`, branch
+`main` sudah di-push (CI hijau di `b0882d9`), dan tag `1.0.0-rc` sudah dipindah ke commit
+itu secara lokal. Tag belum di-push dan paket belum dipublikasikan ke Packagist. Karena itu
+`composer create-project smilecore/app` dari Packagist masih gagal dengan "Could not find
+package"; pemasangan hanya bisa diuji dari repositori `path` lokal (§4). Bagian 3–4 di
 bawah menutup celah itu.
 
 ## 2. Arsip rilis (repositori privat)
@@ -140,11 +140,12 @@ Diperiksa 14–17 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       `composer update --dry-run` dengan `COMPOSER_HOME` sementara lulus (exit 0);
       ketujuh paket `smilecore/*` terbaca dari path relatif. `install --dry-run` memberi
       peringatan lock file belum sesuai `composer.json`, tetapi tidak mengubah file.
-- [ ] Tag Git dibuat setelah CI hijau. Tag `1.0.0-rc` sudah ada **secara lokal**, tetapi
-      workflow GitHub Actions belum pernah dijalankan (belum ada remote), jadi syarat
-      "setelah CI hijau" belum terpenuhi.
+- [x] CI GitHub Actions hijau di commit `b0882d9` (17 Desember 2026): workflow CI (7 job,
+      termasuk E2E dan PHP 8.4/8.5 di MySQL/MariaDB) dan Docs lulus. Tag `1.0.0-rc` sudah
+      dipindah ke `b0882d9` secara lokal, tetapi **belum di-push** ke remote.
 - [ ] `composer create-project` diuji pada mesin bersih. Baru diuji di mesin ini dengan
-      `COMPOSER_HOME` sementara.
+      `COMPOSER_HOME` sementara; draf job CI ada di
+      `.github/workflows/create-project-clean.yml.draft` dan belum diaktifkan.
 - [x] `UPGRADING.md` punya bagian `0.1.0 → 1.0.0-rc` yang sesuai: rename
       `smilecore/bake` → `smilecore/smile`, `db:backup`, `schedule:run`/`route:cache` tidak
       tersedia, dan `Version::CURRENT` = `1.0.0-rc`. Tidak ada kelas atau method publik yang
@@ -160,6 +161,5 @@ Syarat rilis SmileCore:
 2. `composer create-project smilecore/app` lulus di mesin bersih (§4).
 3. Pemilik proyek menyetujui publikasi ke Packagist (§4).
 
-Uji VPS (Nginx + PHP-FPM) belum diverifikasi dan **bukan** syarat rilis. SmileCore
-berfokus pada shared hosting dan tidak punya VPS; uji VPS hanya catatan kompatibilitas
-yang belum diuji. Job PHP 8.6 bersifat eksperimental dan tidak memblokir rilis.
+SmileCore berfokus pada shared hosting. Job PHP 8.6 bersifat eksperimental dan tidak
+memblokir rilis.

@@ -14,7 +14,7 @@ SmileCore dibangun sebagai **monorepo berisi package Composer** dengan satu inti
 Tiga keputusan yang membentuk seluruh blueprint:
 
 1. **Inti sekecil mungkin, sisanya opsional.** Framework wajib berjalan dengan PHP + PDO saja. Setiap dependency non-esensial adalah `suggest`/package terpisah, bukan `require` di inti.
-2. **Shared hosting adalah target kelas satu, VPS adalah jalur upgrade.** Tidak ada daemon, Redis, Node.js runtime, atau WebSocket yang diwajibkan. Semua kapabilitas VPS bersifat adapter.
+2. **Shared hosting adalah target utama.** Tidak ada daemon, Redis, Node.js runtime, atau WebSocket yang diwajibkan. Semua kapabilitas opsional bersifat adapter.
 3. **Generator (Bake/UI/Auth/Landing) menghasilkan kode aplikasi biasa, bukan sihir runtime.** Kode hasil generate harus bisa dibaca, diubah developer, dan tetap jalan setelah framework di-upgrade.
 
 **Baseline teknis (ringkas):** PHP ≥ 8.4.1 (CI 8.4 dan 8.5; 8.6 job eksperimental *forward compatibility*; ADR-0018), MariaDB 10.6+/MySQL 8.0+, Composer 2, PSR-4/PSR-3/PSR-7/PSR-11/PSR-15, Svelte 5 + TypeScript + Vite + Tailwind sebagai *first-party adapter* (bukan kewajiban).
@@ -132,8 +132,6 @@ Aturan: `framework` **tidak** bergantung pada package lain di ekosistem. `smile`
 | Mode | Yang berjalan | Wajib? |
 |---|---|---|
 | Shared hosting klasik | PHP-FPM/Apache + MariaDB + cron | Ya (target utama) |
-| VPS kecil | PHP-FPM + Nginx + MariaDB + cron + (opsional) Redis | Jalur upgrade |
-| VPS dengan worker | + queue worker persisten, scheduler | Opsional |
 | Static frontend hasil build | Nginx/Apache menyajikan `public/assets` | Opsional |
 
 Tidak ada Node.js, Docker, atau daemon yang diwajibkan pada runtime produksi.
@@ -343,8 +341,8 @@ Sumber jadwal dukungan: php.net/supported-versions.php (per 28 Nov 2026).
 | `gd`/`imagick` | Re-encode gambar upload | Upload gambar ditolak bila tidak ada (`doctor` memberi tahu) |
 | `zip` | Export/import, packaging | Fitur terkait dinonaktifkan |
 | `curl` | Storage S3, notifikasi webhook | Adapter terkait nonaktif |
-| `pcntl` | Graceful shutdown worker (VPS) | Worker jalan tanpa signal handling |
-| `redis` (ext) atau `predis` | Cache/queue VPS | Default file/database |
+| `pcntl` | Graceful shutdown worker CLI | Worker jalan tanpa signal handling |
+| `redis` (ext) atau `predis` | Cache/queue opsional | Default file/database |
 
 `php smile doctor` melaporkan tabel di atas dengan status **OK / WARN / FAIL** dan exit code non-zero bila ada FAIL.
 
@@ -836,11 +834,7 @@ Daftar §13.1 no. 1–12 adalah **acceptance gate** PHASE 5–6. CI menolak `mar
 | Build aset | Dilakukan lokal/CI, hasil `public/assets` ikut deploy — **tanpa Node di server** |
 | Deploy | Upload/rsync + `composer install --no-dev -o` + `smile migrate --force` + `smile doctor` |
 
-### 15.2 VPS
-
-PHP-FPM + Nginx, MariaDB, opsional Redis (cache/queue), worker `queue:work` via systemd/supervisor, `queue:work --once` via cron, OPcache + `config:cache` (tidak ada route cache atau scheduler bawaan), logrotate, backup DB harian dengan `smile db:backup`.
-
-### 15.3 Prosedur rilis framework
+### 15.2 Prosedur rilis framework
 
 1. `CHANGELOG.md` + `UPGRADING.md` diperbarui.
 2. CI lengkap hijau + benchmark tercatat.
@@ -848,7 +842,7 @@ PHP-FPM + Nginx, MariaDB, opsional Redis (cache/queue), worker `queue:work` via 
 4. `smile upgrade:check` di aplikasi contoh (SuperSMA-like) lulus.
 5. Rollback plan: aplikasi dapat pin versi sebelumnya karena tidak ada perubahan destruktif pada tabel inti tanpa migration opsional.
 
-### 15.4 Backup & restore
+### 15.3 Backup & restore
 
 `smile db:backup` (wrapper `mysqldump`, aman untuk shared hosting) + panduan backup storage; alur dump → drop → restore diuji otomatis di `tests/Integration/DbBackupCommandTest.php`.
 
@@ -889,7 +883,7 @@ Fase mengikuti prompt induk; kolom "bukti" adalah syarat masuk fase berikutnya.
 | 9 | API & integrasi | OpenAPI, versioning, queue/event/notification adapter; test dua klien |
 | 10 | Landing Studio | Generate → edit → build statis → publish → rollback |
 | 11 | Educational mode | Docs developer + siswa; 10 tutorial tervalidasi |
-| 12 | Release candidate `1.0.0-rc` (bukan `1.0.0`) | Uji shared hosting nyata + VPS; security & performance report; **gate ADR-0016 lulus sebelum `1.0.0` final** |
+| 12 | Release candidate `1.0.0-rc` (bukan `1.0.0`) | Uji shared hosting nyata; security & performance report; **gate ADR-0016 lulus sebelum `1.0.0` final** |
 | 13 | Integrasi SuperSMA | SuperSMA jalan di atas SmileCore tanpa patch inti |
 | 14 | Studio & marketplace | Ditunda sampai fondasi stabil |
 

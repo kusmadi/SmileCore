@@ -88,15 +88,14 @@ SmileCore harus memiliki identitas dan implementasi sendiri. Pelajari konsep dar
 9. Developer Friendly.
 10. Educational Friendly.
 11. Shared Hosting First.
-12. VPS Ready.
-13. Frontend Agnostic.
-14. API First.
-15. Zero Mandatory AI Cost.
-16. Open Architecture.
-17. Backward Compatibility.
-18. Documentation First.
-19. Automated Testing.
-20. Maintainable for Long-Term Development.
+12. Frontend Agnostic.
+13. API First.
+14. Zero Mandatory AI Cost.
+15. Open Architecture.
+16. Backward Compatibility.
+17. Documentation First.
+18. Automated Testing.
+19. Maintainable for Long-Term Development.
 
 ---
 
@@ -1063,7 +1062,6 @@ Lakukan benchmark:
 - CPU.
 - Concurrent requests.
 - Shared hosting.
-- VPS.
 
 Jangan membuat klaim performa sebelum pengujian.
 
@@ -1110,7 +1108,7 @@ Sediakan database queue sebagai opsi awal.
 
 Dukung cron-based processing untuk shared hosting.
 
-Redis menjadi adapter opsional untuk VPS.
+Redis menjadi adapter opsional.
 
 Jangan mewajibkan daemon atau worker persisten pada shared hosting.
 
@@ -1968,7 +1966,7 @@ Arsitektur CLI, Bake, Aurora UI, dan Landing Studio harus dirancang agar dapat d
 
 ---
 
-# BAGIAN XX — SHARED HOSTING DAN VPS
+# BAGIAN XX — SHARED HOSTING
 
 ## 60. Shared Hosting First
 
@@ -2005,23 +2003,9 @@ Sediakan:
 - Apache configuration.
 - Nginx configuration.
 - cPanel deployment.
-- VPS deployment.
 - Environment setup.
 - Backup guide.
 - Upgrade guide.
-
-## 61. VPS Ready
-
-Ketika pindah ke VPS, SmileCore harus dapat memanfaatkan:
-- Redis.
-- Queue workers.
-- Background workers.
-- Scheduler.
-- WebSocket adapter.
-- Object storage.
-- Advanced caching.
-
-Semua tetap opsional.
 
 Jangan memaksa migrasi arsitektur hanya karena infrastruktur berubah.
 
@@ -2454,7 +2438,6 @@ Siswa dapat mengikuti tutorial dan membangun aplikasi sederhana.
 - Compatibility test.
 - Performance test.
 - Shared hosting test.
-- VPS test.
 - Documentation review.
 - Release notes.
 - Versioning: `1.0.0-rc` maksimal pada fase ini.
@@ -2503,15 +2486,14 @@ Jangan memulai phase ini sebelum fondasi utama stabil.
 15. Jangan mewajibkan layanan berbayar.
 16. Jangan menjadikan AI API berbayar sebagai dependency.
 17. Utamakan shared hosting compatibility.
-18. Siapkan migrasi VPS.
-19. Jangan menimpa kode developer tanpa konfirmasi.
-20. Jangan mengubah public API secara sembarangan.
-21. Dokumentasikan seluruh keputusan penting.
-22. Jelaskan trade-off teknologi.
-23. Ukur performa, jangan menebak.
-24. Utamakan aksesibilitas.
-25. Jangan mengorbankan keamanan demi kemudahan.
-26. Jangan mengorbankan performa demi efek visual.
+18. Jangan menimpa kode developer tanpa konfirmasi.
+19. Jangan mengubah public API secara sembarangan.
+20. Dokumentasikan seluruh keputusan penting.
+21. Jelaskan trade-off teknologi.
+22. Ukur performa, jangan menebak.
+23. Utamakan aksesibilitas.
+24. Jangan mengorbankan keamanan demi kemudahan.
+25. Jangan mengorbankan performa demi efek visual.
 27. Pastikan generator menghasilkan kode yang dapat dijalankan.
 28. Pastikan seluruh command yang ditampilkan benar-benar berfungsi.
 29. Laporkan fitur yang belum selesai secara transparan.
@@ -2570,7 +2552,6 @@ SmileCore dianggap berhasil apabila:
 - Lulus security test yang ditentukan.
 - Memiliki benchmark.
 - Dapat berjalan pada shared hosting yang memenuhi syarat.
-- Dapat berjalan di VPS.
 - Memiliki upgrade mechanism.
 - Memiliki versioning.
 - Tidak bergantung pada layanan AI berbayar.

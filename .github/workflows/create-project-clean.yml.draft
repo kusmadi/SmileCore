@@ -1,0 +1,82 @@
+name: Clean create-project
+
+# Draf: ganti nama menjadi create-project-clean.yml setelah pemilik menyetujui.
+# Job ini menguji `composer create-project smilecore/app` di runner baru dengan
+# repositori `path` lokal (paket belum ada di Packagist).
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - '1.*'
+
+permissions:
+  contents: read
+
+jobs:
+  create-project:
+    name: create-project on fresh runner (PHP 8.4 · MySQL 8.0)
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, fileinfo, intl, curl, dom, xml, tokenizer
+          tools: composer:v2
+          coverage: none
+
+      - name: Create test database
+        run: mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS smilecore_clean CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+
+      - name: Build app template
+        run: php tools/build-app-template.php --output="$RUNNER_TEMP/smilesrc/app-template"
+
+      - name: Configure temporary Composer home with path repositories
+        run: |
+          export COMPOSER_HOME="$RUNNER_TEMP/composer-home"
+          mkdir -p "$COMPOSER_HOME"
+          composer config --global repositories.app --json \
+            "{\"type\":\"path\",\"url\":\"$RUNNER_TEMP/smilesrc/app-template\",\"options\":{\"symlink\":false}}"
+          for p in framework cli auth smile ui-generator landing-studio theme-aurora; do
+            composer config --global repositories.$p --json \
+              "{\"type\":\"path\",\"url\":\"$GITHUB_WORKSPACE/packages/$p\",\"options\":{\"symlink\":false}}"
+          done
+
+      - name: Run composer create-project
+        run: |
+          export COMPOSER_HOME="$RUNNER_TEMP/composer-home"
+          cd "$RUNNER_TEMP/smilesrc"
+          composer create-project smilecore/app sekolah-demo 1.0.0-rc --stability=RC --no-interaction --prefer-dist
+
+      - name: Verify generated project
+        run: |
+          cd "$RUNNER_TEMP/smilesrc/sekolah-demo"
+          test -f .env
+          test "$(stat -c '%a' .env)" = "600"
+          grep -q '^APP_NAME="sekolah demo"$' .env
+          sed -i 's/^DB_DATABASE=.*/DB_DATABASE=smilecore_clean/' .env
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=root/' .env
+          KEY="$(sed -n 's/^APP_KEY=//p' .env | tr -d '\"')"
+          test "${#KEY}" -eq 64
+          printf '%s' "$KEY" | grep -Eq '^[0-9a-f]+$'
+          php smile version | grep -q 'SmileCore 1.0.0-rc'
+          php smile doctor
+          php smile migrate
+          php smile migrate:status
+          php smile route:list
