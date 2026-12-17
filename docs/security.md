@@ -227,6 +227,14 @@ Yang dijamin:
   `security.max_body_bytes` (default 10 MB).
 - Gambar diperiksa dengan `getimagesizefromstring()` dan batas `max_image_pixels`
   (default 40 juta piksel) untuk mencegah decompression bomb.
+- Bila `storage.uploads.reencode_images` true (default skeleton), gambar JPEG/PNG/WebP/GIF
+  di-decode dan di-encode ulang dengan GD. Ini membuang metadata dan payload tambahan di
+  belakang data gambar. Server membutuhkan ekstensi `gd`; tanpa itu upload gambar ditolak
+  dengan pesan pemrosesan gambar tidak tersedia.
+- Pemindaian antivirus opsional lewat ClamAV (`storage.uploads.clamav.enabled`, `command`
+  default `/usr/bin/clamdscan`, `timeout` 10 detik). Scan berjalan pada byte final sebelum
+  file disimpan; exit `1` (terinfeksi) ditolak dengan HTTP 422, exit lain dianggap gagal
+  upload. Nonaktif secara default agar shared hosting tanpa ClamAV tetap berjalan.
 - Path divalidasi per segmen: `..`, path absolut, backslash, dan null byte ditolak
   (`InvalidPathException`).
 - Disk default `private` berada di `storage/app/private` (di luar `public/`), file ditulis 0640.
@@ -235,8 +243,8 @@ Yang dijamin:
 Untuk mengirim file private ke pengguna, gunakan `Response::file($path, $downloadName)` dari
 controller setelah memeriksa otorisasi — jangan menaruh dokumen rahasia di disk `public`.
 
-Belum ada: adapter S3-compatible, re-encode gambar, dan pemindaian antivirus. Driver storage
-selain `local` ditolak dengan pesan konfigurasi yang jelas.
+Belum ada: adapter S3-compatible. Driver storage selain `local` ditolak dengan pesan
+konfigurasi yang jelas.
 
 ## 6. Audit log
 
@@ -403,7 +411,7 @@ setiap request mengompilasi ulang seluruh framework.
 | Session fixation | Regenerasi ID saat login (PHASE 5) |
 | Session hijacking | Baris `auth_sessions` per login; mencabut satu perangkat lewat `/account/sessions` menolak sesi itu pada request berikutnya |
 | Privilege escalation | Mass assignment fillable-only + RBAC `is_system` (PHASE 5) |
-| Upload attacks | MIME dari isi file, ekstensi dari MIME, nama acak, batas ukuran/piksel |
+| Upload attacks | MIME dari isi file, ekstensi dari MIME, nama acak, batas ukuran/piksel, re-encode gambar, pemindai ClamAV opsional |
 | Path traversal | `Disk` menolak `..`/absolut/backslash/null byte; key cache di-hash |
 | Mass assignment | `Model` hanya mengisi `$fillable` |
 | Open redirect | `Authenticate` hanya redirect ke path lokal |
@@ -412,8 +420,9 @@ setiap request mengompilasi ulang seluruh framework.
 
 ## 11. Batasan PHASE 6
 
-- Belum ada: scheduler (`schedule:run`; `queue:work` sudah tersedia sejak PHASE 9),
-  adapter S3, re-encode gambar, antivirus.
+- Belum ada: scheduler (`schedule:run`; `queue:work` sudah tersedia sejak PHASE 9) dan
+  adapter S3-compatible. Re-encode gambar dan pemindaian antivirus ClamAV tersedia sebagai
+  opsi konfigurasi upload.
 - Rate limit dan `login_attempts.ip` memakai alamat visitor dari `ClientIp::from()`
   (lihat §1.1), bukan `REMOTE_ADDR`; daftarkan proxy tepercaya agar alamatnya benar.
 - `config:cache` tidak mendeteksi perubahan `.env`; deployment harus menjalankannya ulang.

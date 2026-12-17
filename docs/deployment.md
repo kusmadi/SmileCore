@@ -10,7 +10,7 @@ diunggah.
 |---|---|
 | PHP | ≥ 8.4.1 (ADR-0018; CI menguji 8.4 dan 8.5, PHP 8.6 eksperimental) |
 | Ekstensi wajib | `pdo`, `pdo_mysql`, `mbstring`, `json`, `openssl`, `fileinfo`, `session`, `hash`, `filter`, `ctype`, `tokenizer` |
-| Ekstensi opsional | `intl`, `gd`, `zip`, `curl`, `pcntl` (fitur terkait nonaktif tanpa ini) |
+| Ekstensi opsional | `intl`, `zip`, `curl`, `pcntl` (fitur terkait nonaktif tanpa ini); `gd` wajib untuk upload gambar karena re-encode gambar aktif secara default di skeleton |
 | Database | MySQL 8.0+ / MariaDB 10.6+, satu database + user khusus aplikasi |
 | Composer | Hanya untuk build/deploy; tidak harus ada di server bila `vendor/` diunggah |
 | Node | Tidak diperlukan di server |
@@ -201,6 +201,18 @@ Hanya queue yang dijalankan lewat cron; tidak ada scheduler `schedule:run`:
 `--stop-when-empty`. `--once` hanya memproses satu job per run, jadi pakai `--max-jobs`
 untuk cron. Jangan menjalankan worker daemon di shared hosting.
 
+Rotasi log lewat cron harian (semua `storage/logs/*.log`, arsip maksimal 7):
+
+```cron
+15 3 * * * cd /home/USER/smilecore && php smile log:rotate --days=14 --max-bytes=10485760 --keep=7 >/dev/null 2>&1
+```
+
+Backup database harian dengan retensi otomatis (simpan 14 file terbaru):
+
+```cron
+30 3 * * * cd /home/USER/smilecore && php smile db:backup --keep=14 >/dev/null 2>&1
+```
+
 ### 3.6 Uji setelah deploy
 
 Setelah upload dan `.env` siap, jalankan prosedur verifikasi 20 menit dari Terminal cPanel:
@@ -258,8 +270,8 @@ direstore belum terbukti.
 - Tidak ada deployment zero-downtime bawaan; unggah rilis lalu jalankan migration.
 - Tidak ada `schedule:run` atau `route:cache`; gunakan cron + `queue:work` dan
   OPcache + `config:cache`.
-- Rotasi log (`storage/logs/*.log`, audit log, dan backup) masih tanggung jawab operator
-  lewat cron.
+- Rotasi log memakai `php smile log:rotate` dan retensi backup memakai
+  `php smile db:backup --keep=N`, keduanya dijalankan lewat cron (§3.5).
 - Shared hosting sudah diuji pada 12 Desember 2026 di `https://smilecore.caklogik.my.id`
   (PHP 8.4.28 LiteSpeed, MariaDB 12.3.4): `doctor` 10 OK, `migrate --force`, HTTPS/HSTS,
   cookie `Secure`, dan request log lulus. Hasil ada di

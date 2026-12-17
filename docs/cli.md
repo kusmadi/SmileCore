@@ -6,7 +6,7 @@ diagnostik. CLI hanya lapisan konsol — framework dan package fitur tetap beker
 package ini.
 
 Command hanya didaftarkan bila sudah diimplementasikan dan diuji, jadi `smile list` tidak
-pernah menampilkan command palsu. Saat ini ada 50 command SmileCore (53 baris
+pernah menampilkan command palsu. Saat ini ada 51 command SmileCore (54 baris
 `smile list --raw`, termasuk `completion`, `help`, dan `list` bawaan Symfony Console).
 
 ## Menjalankan
@@ -41,7 +41,7 @@ seperti `migrate` atau `queue:work`.
 | Email | `mail:test` |
 | Jaringan | `proxy:cloudflare` |
 | Landing Studio | `landing:build`, `landing:preview`, `landing:export`, `landing:publish`, `landing:versions`, `landing:rollback` |
-| Cache & config | `cache:clear`, `config:cache`, `config:clear` |
+| Cache & config | `cache:clear`, `config:cache`, `config:clear`, `log:rotate` |
 | Queue | `queue:work`, `queue:failed`, `queue:retry` |
 
 Setiap command punya `--help`; sebagian menyertakan contoh pemakaian dan exit code.
@@ -119,12 +119,15 @@ config cache aktif. Penjelasan keamanan ada di [Security §1.1](security.md).
 php smile db:backup                                  # storage/backups/<database>-<waktu>.sql
 php smile db:backup --output=storage/backups/malam-ini.sql
 php smile db:backup --mysqldump=/usr/bin/mysqldump
+php smile db:backup --keep=14                       # simpan 14 backup <database>-*.sql terbaru
 ```
 
 Command memakai `mysqldump` (`--single-transaction --quick --skip-lock-tables`) dan
 mengirim password lewat environment `MYSQL_PWD`, bukan argumen. File backup diberi
-permission `0600`; direktori default dibuat `0700`. File yang sudah ada tidak ditimpa
-kecuali `--force` (exit `7`). Bila `mysqldump` tidak ditemukan, command berhenti dengan
+permission `0600`; direktori default dibuat `0700`. `--keep=N` menghapus file
+`<database>-*.sql` lama di direktori output setelah backup berhasil, menyisakan N file
+esesuai waktu modifikasi terbaru. File yang sudah ada tidak ditimpa kecuali `--force`
+(exit `7`). Bila `mysqldump` tidak ditemukan, command berhenti dengan
 exit `8`; kegagalan dump menghasilkan exit `4` dan file parsial dihapus.
 
 Restore tidak dijalankan oleh command ini — gunakan client MySQL di server tujuan. Dump
@@ -136,6 +139,20 @@ mysql --host=127.0.0.1 --user=USER -p --default-character-set=utf8mb4 DATABASE <
 ```
 
 Alur dump → drop → restore diuji otomatis di `tests/Integration/DbBackupCommandTest.php`.
+
+## Rotasi log
+
+```bash
+php smile log:rotate
+php smile log:rotate --days=14 --max-bytes=10485760 --keep=7
+php smile log:rotate --dry-run
+```
+
+`log:rotate` merotasi semua file `storage/logs/*.log` yang ukurannya mencapai
+`--max-bytes` (default 10 MB) atau umurnya melewati `--days` (default 14 hari). Arsip lama
+digeser menjadi `.1`, `.2`, dan seterusnya, maksimal `--keep` arsip (default 7); arsip di
+luar batas dihapus. File aktif baru dibuat kosong dan arsip diberi permission `0640`.
+Jalankan lewat cron harian agar log aplikasi, request, audit, dan email tidak menumpuk.
 
 ## Perilaku aman
 
@@ -162,7 +179,7 @@ SMILE_TEST_DB_PASSWORD=root vendor/bin/phpunit tests/Unit/Cli tests/Integration
 ```
 
 Test integrasi mencakup `smile new`, `auth:install`, `bake crud`, `make:*`, `config:*`,
-`version`, `serve`, `migrate`, `db:backup` (termasuk restore), dan `queue:work`.
+`version`, `serve`, `migrate`, `db:backup` (termasuk restore), `log:rotate`, dan `queue:work`.
 
 - [Bake](bake.md) — generator berbasis schema dan database.
 - [Auth & RBAC](auth.md) — `auth:install` dan command role/permission.

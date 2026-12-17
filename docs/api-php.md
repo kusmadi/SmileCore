@@ -94,7 +94,7 @@ Command konkret di namespace SmileCore\Cli\Command, semuanya `final` dan terdaft
   `Command\LandingExportCommand`, `Command\LandingPublishCommand`,
   `Command\LandingVersionsCommand`, `Command\LandingRollbackCommand`
 - Cache & config: `Command\CacheClearCommand`, `Command\ConfigCacheCommand`,
-  `Command\ConfigClearCommand`
+  `Command\ConfigClearCommand`, `Command\LogRotateCommand`
 - Queue: `Command\QueueWorkCommand`, `Command\QueueFailedCommand`,
   `Command\QueueRetryCommand`
 
@@ -514,6 +514,8 @@ SmileCore\Cli\Command\LandingPublishCommand
 SmileCore\Cli\Command\LandingRollbackCommand
 
 SmileCore\Cli\Command\LandingVersionsCommand
+
+SmileCore\Cli\Command\LogRotateCommand
 
 SmileCore\Cli\Command\MailTestCommand
 
@@ -1464,6 +1466,8 @@ SmileCore\Storage\Exception\InvalidUploadException
   static empty(): self
   static typeNotAllowed(): self
   static invalidImage(): self
+  static imageProcessingUnavailable(): self
+  static virusDetected(): self
 
 SmileCore\Storage\StorageManager
   __construct(array $config, string $basePath): void
@@ -1737,7 +1741,7 @@ exception handler global tidak termasuk, dan command yang berjalan terus (mis. `
 | `cache:clear` | — | — | `0`, `1`, `3` |
 | `config:cache` | — | — | `0`, `3` |
 | `config:clear` | — | — | `0`, `1`, `3` |
-| `db:backup` | — | `--output`, `--mysqldump`, `--force` | `0`, `1`, `2`, `3`, `4`, `7`, `8` |
+| `db:backup` | — | `--output`, `--mysqldump`, `--force`, `--keep` | `0`, `1`, `2`, `3`, `4`, `7`, `8` |
 | `db:seed` | — | `--class` | `0`, `3`, `4` |
 | `db:show` | — | `--json` | `0`, `3`, `4` |
 | `doctor` | — | `--json` | `0`, `3`, `8` |
@@ -1747,6 +1751,7 @@ exception handler global tidak termasuk, dan command yang berjalan terus (mis. `
 | `landing:publish` | — | `--output`, `--message`, `--base-url`, `--force` | `0`, `2`, `3`, `5`, `6`, `7` |
 | `landing:rollback` | `id` | `--output` | `0`, `2`, `3`, `6` |
 | `landing:versions` | — | `--limit` | `0`, `2`, `3` |
+| `log:rotate` | — | `--days`, `--max-bytes`, `--keep`, `--dry-run` | `0`, `1`, `2`, `3` |
 | `mail:test` | `email` | — | `0`, `1`, `2`, `3`, `8` |
 | `make:admin` | — | `--title`, `--theme`, `--aurora-path`, `--dry-run`, `--force` | `0`, `2`, `3`, `7`, `8` |
 | `make:controller` | `name` | — | `0`, `1`, `2`, `3`, `7` |

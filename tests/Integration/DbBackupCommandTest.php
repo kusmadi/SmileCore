@@ -103,6 +103,47 @@ final class DbBackupCommandTest extends DatabaseTestCase
         self::assertStringContainsString('Backup ditulis: storage/backups/', $tester->getDisplay());
     }
 
+    public function testKeepPrunesOlderBackupsForTheSameDatabase(): void
+    {
+        $database = (string) self::databaseConfig()['database'];
+        $directory = $this->project . '/storage/backups';
+
+        if (!is_dir($directory)) {
+            mkdir($directory, 0700, true);
+        }
+
+        $oldest = $directory . '/' . $database . '-20200101-000000.sql';
+        $newer = $directory . '/' . $database . '-20200102-000000.sql';
+        $newestOld = $directory . '/' . $database . '-20200103-000000.sql';
+        file_put_contents($oldest, 'old-1');
+        file_put_contents($newer, 'old-2');
+        file_put_contents($newestOld, 'old-3');
+        touch($oldest, 1_600_000_000);
+        touch($newer, 1_600_000_100);
+        touch($newestOld, 1_600_000_200);
+
+        $tester = new CommandTester(new DbBackupCommand());
+        $exitCode = $tester->execute([
+            '--mysqldump' => (string) $this->mysqldump,
+            '--keep' => '2',
+        ]);
+
+        self::assertSame(0, $exitCode, $tester->getDisplay());
+        self::assertStringContainsString('Retensi backup: 2 file lama dihapus', $tester->getDisplay());
+        self::assertFileDoesNotExist($oldest);
+        self::assertFileDoesNotExist($newer);
+        self::assertFileExists($newestOld);
+        self::assertCount(2, glob($directory . '/' . $database . '-*.sql') ?: []);
+    }
+
+    public function testRejectsInvalidKeepOption(): void
+    {
+        $tester = new CommandTester(new DbBackupCommand());
+
+        self::assertSame(2, $tester->execute(['--keep' => '0']));
+        self::assertStringContainsString('bilangan bulat >= 1', $tester->getDisplay());
+    }
+
     public function testExistingFileIsNotOverwrittenWithoutForce(): void
     {
         $target = $this->project . '/storage/backups/existing.sql';

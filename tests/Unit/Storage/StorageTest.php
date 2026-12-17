@@ -107,6 +107,60 @@ final class StorageTest extends TestCase
         $upload->store($this->file(base64_decode(self::PNG, true) ?: '', 'bomb.png', 'image/png'));
     }
 
+    public function testReencodeImageStripsTrailingPayloadWhenGdIsAvailable(): void
+    {
+        if (!function_exists('imagecreatefromstring') || !function_exists('imagepng')) {
+            self::markTestSkipped('Ekstensi gd tidak tersedia.');
+        }
+
+        $payload = base64_decode(self::PNG, true) ?: '';
+        $malicious = $payload . "<?php echo 'payload'; ?>";
+        $upload = $this->upload(['reencode_images' => true]);
+
+        $file = $upload->store($this->file($malicious, 'photo.png', 'image/png'));
+        $stored = (string) file_get_contents($this->base . '/storage/app/private/' . $file->path);
+
+        self::assertStringStartsWith("\x89PNG\r\n\x1a\n", $stored);
+        self::assertStringNotContainsString('payload', $stored);
+        self::assertNotSame($malicious, $stored);
+        self::assertIsArray(getimagesizefromstring($stored));
+    }
+
+    public function testClamavScannerAcceptsCleanUploadAndRejectsInfectedUpload(): void
+    {
+        $clean = $this->base . '/clamav-clean.sh';
+        $infected = $this->base . '/clamav-infected.sh';
+        file_put_contents($clean, "#!/bin/sh\nexit 0\n");
+        file_put_contents($infected, "#!/bin/sh\nexit 1\n");
+        chmod($clean, 0755);
+        chmod($infected, 0755);
+
+        $bytes = base64_decode(self::PNG, true) ?: '';
+        $accepted = $this->upload(['clamav' => ['enabled' => true, 'command' => $clean]])
+            ->store($this->file($bytes, 'clean.png', 'image/png'));
+
+        self::assertFileExists($this->base . '/storage/app/private/' . $accepted->path);
+
+        $this->expectException(InvalidUploadException::class);
+        $this->expectExceptionMessage('antivirus');
+
+        $this->upload(['clamav' => ['enabled' => true, 'command' => $infected]])
+            ->store($this->file($bytes, 'infected.png', 'image/png'));
+    }
+
+    public function testClamavScannerErrorRejectsUpload(): void
+    {
+        $broken = $this->base . '/clamav-broken.sh';
+        file_put_contents($broken, "#!/bin/sh\nexit 2\n");
+        chmod($broken, 0755);
+
+        $this->expectException(InvalidUploadException::class);
+        $this->expectExceptionMessage('Upload gagal');
+
+        $this->upload(['clamav' => ['enabled' => true, 'command' => $broken]])
+            ->store($this->file(base64_decode(self::PNG, true) ?: '', 'photo.png', 'image/png'));
+    }
+
     public function testRejectsPhpUploadError(): void
     {
         $upload = $this->upload();

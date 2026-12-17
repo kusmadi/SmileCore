@@ -36,5 +36,14 @@ return [
         ],
         // Batas piksel gambar untuk mencegah decompression bomb.
         'max_image_pixels' => 40_000_000,
+        // Re-encode gambar lewat GD untuk membuang metadata dan payload tambahan.
+        // Matikan hanya bila hosting tidak punya ekstensi gd; upload gambar lalu ditolak.
+        'reencode_images' => true,
+        // Pemindai antivirus opsional (ClamAV/clamdscan). Nonaktif secara default.
+        'clamav' => [
+            'enabled' => false,
+            'command' => '/usr/bin/clamdscan',
+            'timeout' => 10,
+        ],
     ],
 ];
