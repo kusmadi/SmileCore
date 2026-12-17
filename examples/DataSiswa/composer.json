@@ -12,49 +12,49 @@
     "repositories": [
         {
             "type": "path",
-            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/auth",
+            "url": "../../packages/auth",
             "options": {
                 "symlink": true
             }
         },
         {
             "type": "path",
-            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/smile",
+            "url": "../../packages/smile",
             "options": {
                 "symlink": true
             }
         },
         {
             "type": "path",
-            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/cli",
+            "url": "../../packages/cli",
             "options": {
                 "symlink": true
             }
         },
         {
             "type": "path",
-            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/framework",
+            "url": "../../packages/framework",
             "options": {
                 "symlink": true
             }
         },
         {
             "type": "path",
-            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/landing-studio",
+            "url": "../../packages/landing-studio",
             "options": {
                 "symlink": true
             }
         },
         {
             "type": "path",
-            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/theme-aurora",
+            "url": "../../packages/theme-aurora",
             "options": {
                 "symlink": true
             }
         },
         {
             "type": "path",
-            "url": "/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/packages/ui-generator",
+            "url": "../../packages/ui-generator",
             "options": {
                 "symlink": true
             }
