@@ -38,7 +38,7 @@ Bearer untuk frontend terpisah (`php smile api:token`, middleware `auth.api`).
 mail log/`mail()`, database, webhook bertanda tangan).
 - Migration, seeder, dan factory contoh di `database/`.
 
-## Belum tersedia
+## Fitur lain lewat CLI
 
 Bake, `auth:install`, Aurora UI, panel admin (`make:admin`), Landing Studio, dan queue
 tersedia lewat CLI. Auth belum dipasang di skeleton ini; jalankan `php smile auth:install`.

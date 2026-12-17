@@ -1,6 +1,6 @@
 # SmileCore
 
-Framework PHP milik SmileCodes Teknologi Indonesia: inti kecil, shared hosting first, VPS ready.
+Framework PHP milik SmileCodes Teknologi Indonesia: inti kecil dan shared hosting first. Uji VPS belum diverifikasi dan bukan syarat rilis.
 
 Fokus produknya adalah **super web framework** (posisinya seperti Laravel, tetapi lebih
 advanced): HTTP, routing, database/ORM, auth, keamanan, CLI, generator, dan UI toolkit. SmileCore **bukan aplikasi web, CMS, app builder,
@@ -73,7 +73,7 @@ Semua paket inti sudah berisi implementasi. `packages/appskeleton` adalah templa
 | 9 — API & integrasi: REST berversi, OpenAPI, token API, event, queue database, notifikasi, client Svelte | Selesai |
 | 10 — Landing Studio: template, section, editor, multi-halaman, SEO, publish, versi | Selesai |
 | 11 — Educational Mode: dokumentasi developer & siswa, tutorial, latihan, contoh proyek | Selesai |
-| 12 — Release candidate `1.0.0-rc`: security audit, performance report, compatibility test, deployment/testing docs | Sebagian — dokumentasi dan gate teknis siap (PHPUnit `470 tests`, PHPStan, CS-Fixer, OpenAPI, E2E, `docs:check`); uji shared hosting sudah dijalankan (lihat tabel di bawah). Gate ADR-0016 tinggal menunggu bukti VPS dan job PHP 8.6; sel matriks MariaDB 10.6 diuji 13 Desember 2026 dan sel MySQL 8.0 diuji 14 Desember 2026 (PHP 8.4 dan 8.5) |
+| 12 — Release candidate `1.0.0-rc`: security audit, performance report, compatibility test, deployment/testing docs | Sebagian — dokumentasi dan gate teknis siap (PHPUnit `470 tests`, PHPStan, CS-Fixer, OpenAPI, E2E, `docs:check`); uji shared hosting sudah dijalankan (lihat tabel di bawah). Syarat rilis yang tersisa: CI hijau, uji `create-project` di mesin bersih, dan persetujuan publikasi. Uji VPS belum diverifikasi dan bukan syarat rilis; job PHP 8.6 bersifat eksperimental. Sel matriks MariaDB 10.6 diuji 13 Desember 2026 dan sel MySQL 8.0 diuji 14 Desember 2026 (PHP 8.4 dan 8.5) |
 
 ## Gate teknis (13 Desember 2026)
 
@@ -89,7 +89,7 @@ Semua paket inti sudah berisi implementasi. `packages/appskeleton` adalah templa
 | PHPUnit di MySQL 8.0.46 (5 Desember 2026, sebelum perbaikan klien) | queue suite `6 tests, 27 assertions`, 0 error, 1 skipped (test pesan versi); suite penuh 3 failure di `DbBackupCommandTest` karena klien `mysqldump` MariaDB 10.4 di `PATH`. Row ini hanya riwayat; run 14 Desember memakai klien 8.0.46 dan lulus |
 | E2E Playwright (12 Desember 2026) | `3 passed` (1,1 menit, Chromium) |
 | Shared hosting nyata — Hostinger/hPanel, `https://smilecore.caklogik.my.id` (12 Desember 2026) | PHP 8.4.28 (CLI dan web, SAPI `litespeed`), MariaDB `12.3.4-MariaDB-log`, `smile doctor` **10 OK, 0 WARN, 0 FAIL**; `migrate --force` jalan, `/`, `/students`, `/api/v1/students` → 200, 404 tampil; HTTPS Let's Encrypt valid, HTTP → 301, HSTS `max-age=31536000; includeSubDomains`, cookie sesi `Secure; HttpOnly; SameSite=Lax`; request log mencatat status dan `X-Request-ID` yang sama |
-| VPS nyata (Nginx + PHP-FPM) | **belum dijalankan** |
+| VPS nyata (Nginx + PHP-FPM) | **belum diverifikasi — bukan syarat rilis** | SmileCore berfokus pada shared hosting dan tidak punya VPS; baris ini hanya catatan kompatibilitas yang belum diuji |
 
 Run 4 Desember 2026 sempat mencatat `339 tests, 3739 assertions, 4 error, 2 failure`
 (`SKIP LOCKED` di MariaDB 10.4.28, introspeksi JSON MariaDB, isolasi test migrasi);
@@ -105,8 +105,11 @@ PHPUnit di PHP 8.3.32 berhenti di `platform_check.php` sebelum test mulai.
 **Status versi:** versi saat ini `1.0.0-rc` (kandidat). `1.0.0` final **belum ditetapkan**
 dan hanya boleh keluar setelah gate framework
 [ADR-0016](docs/architecture/adr/0016-framework-first.md) (D23) lulus; PHASE 12 maksimal
-`1.0.0-rc` (D18). Bukti shared hosting dan matriks MariaDB 10.6.28 serta MySQL 8.0.46
-(PHP 8.4 dan 8.5) menutup syarat lingkungan yang tersisa selain VPS dan job PHP 8.6. Seluruh package `smilecore/*` (termasuk `theme-aurora`), OpenAPI hasil
+`1.0.0-rc` (D18). Bukti shared hosting, uji Apache + `.htaccess`, dan matriks MariaDB
+10.6.28 serta MySQL 8.0.46 (PHP 8.4 dan 8.5) menutup syarat lingkungan. Uji VPS belum
+diverifikasi dan bukan syarat rilis; job PHP 8.6 bersifat eksperimental. Syarat rilis yang
+tersisa: CI GitHub Actions hijau di commit tag, `composer create-project` diuji di mesin
+bersih, dan persetujuan pemilik untuk publikasi. Seluruh package `smilecore/*` (termasuk `theme-aurora`), OpenAPI hasil
 `bake`/`api:docs`, dan `docs/openapi.json` memakai nomor yang sama. Panduan upgrade ada di
 [`UPGRADING.md`](UPGRADING.md).
 
@@ -404,7 +407,7 @@ Developer docs dan student docs dibangun dari satu sumber Markdown di `docs/` (D
   [`docs/frontend.md`](docs/frontend.md), [`docs/ui-generator.md`](docs/ui-generator.md),
   [`docs/integration.md`](docs/integration.md), [`docs/security.md`](docs/security.md),
   [`docs/testing.md`](docs/testing.md), dan [`docs/deployment.md`](docs/deployment.md)
-  (shared hosting/VPS). Panduan upgrade rilis ada di [`UPGRADING.md`](UPGRADING.md).
+  (shared hosting; jalur VPS belum diverifikasi). Panduan upgrade rilis ada di [`UPGRADING.md`](UPGRADING.md).
 - Siswa: [`docs/learning/README.md`](docs/learning/README.md) — 12 modul, 3 tutorial,
   latihan, dan rubrik. Pengembangan baru dibekukan sampai gate ADR-0016 lulus.
 - Contoh: [`examples/DataSiswa`](examples/DataSiswa/README.md) dan aplikasi Buku Tamu di

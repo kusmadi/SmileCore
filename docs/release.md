@@ -1,9 +1,9 @@
 # Rilis & publikasi paket
 
 Panduan ini menjelaskan cara membuat arsip rilis setiap paket `smilecore/*` dan cara
-membuat `composer create-project smilecore/app` berfungsi. Sebelum rilis, gate framework
-[ADR-0016](architecture/adr/0016-framework-first.md) harus lulus dan versi tetap `1.0.0-rc`
-sampai `1.0.0` ditetapkan.
+membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc` sampai
+`1.0.0` ditetapkan. SmileCore berfokus pada shared hosting dan tidak punya VPS; uji VPS
+belum diverifikasi dan **bukan** syarat rilis. Syarat rilis ada di §6.
 
 ## 1. Prasyarat
 
@@ -14,8 +14,8 @@ sampai `1.0.0` ditetapkan.
 | Akun Packagist | Akun Packagist + akses ke organisasi `smilecore` |
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
-Sejak 14 Desember 2026 repositori kerja sudah berupa Git lokal (branch `main`, satu commit
-awal, tag `1.0.0-rc`), tetapi **belum ada remote** dan paket belum dipublikasikan. Karena
+Sejak 14 Desember 2026 repositori kerja sudah berupa Git lokal (branch `main`, beberapa
+commit lokal, tag `1.0.0-rc`), tetapi **belum ada remote** dan paket belum dipublikasikan. Karena
 itu `composer create-project smilecore/app` dari Packagist masih gagal dengan "Could not
 find package"; pemasangan hanya bisa diuji dari repositori `path` lokal (§4). Bagian 3–4 di
 bawah menutup celah itu.
@@ -144,6 +144,17 @@ Diperiksa 14 Desember 2026. `[x]` berarti sudah dijalankan pada mesin pengembang
       `smilecore/bake` → `smilecore/smile`, `db:backup`, `schedule:run`/`route:cache` tidak
       tersedia, dan `Version::CURRENT` = `1.0.0-rc`. Tidak ada kelas atau method publik yang
       dihapus, jadi tidak ada langkah tambahan.
+- [ ] Publikasi ke Packagist disetujui pemilik proyek (§4). Jangan push atau publikasikan
+      dari sesi otomatis.
 
-Setelah checklist selesai, publikasi ke Packagist tetap butuh persetujuan pemilik proyek
-(§4). Jangan push atau publikasikan dari sesi otomatis.
+## 6. Syarat rilis
+
+Syarat rilis SmileCore:
+
+1. CI GitHub Actions hijau pada commit yang sama dengan tag `1.0.0-rc` (§5).
+2. `composer create-project smilecore/app` lulus di mesin bersih (§4).
+3. Pemilik proyek menyetujui publikasi ke Packagist (§4).
+
+Uji VPS (Nginx + PHP-FPM) belum diverifikasi dan **bukan** syarat rilis. SmileCore
+berfokus pada shared hosting dan tidak punya VPS; uji VPS hanya catatan kompatibilitas
+yang belum diuji. Job PHP 8.6 bersifat eksperimental dan tidak memblokir rilis.
