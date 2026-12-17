@@ -14,8 +14,10 @@ membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
 Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git`, branch
-`main` sudah di-push dan CI hijau di `3e10e05`. Tag `1.0.0-rc` mengikuti commit checklist
-ini dan di-push setelah CI hijau. Paket belum dipublikasikan ke Packagist. Karena itu
+`main` sudah di-push dan CI hijau di `5237045`. Tag `1.0.0-rc` sekarang menunjuk commit
+`e3de7ad` (aktivasi workflow `create-project-clean`) dan sudah di-push ke origin. Workflow
+`.github/workflows/create-project-clean.yml` sudah aktif dan dapat dijalankan lewat
+`workflow_dispatch` atau push tag `1.*`. Paket belum dipublikasikan ke Packagist. Karena itu
 `composer create-project smilecore/app` dari Packagist masih gagal dengan "Could not find
 package"; pemasangan hanya bisa diuji dari repositori `path` lokal (§4). Bagian 3–4 di
 bawah menutup celah itu.
@@ -74,11 +76,28 @@ salah satu paket berbeda. Hasil build:
 
 ## 4. Publikasi ke Packagist
 
-1. Buat satu repositori Git untuk templat dari isi `build/app-template/`, dan satu
-   repositori untuk setiap paket dari isi `packages/<nama>/`.
-   `git subtree split --prefix=packages/framework -b release/framework` mempertahankan
-   riwayat; ulangi untuk setiap paket.
-2. Tag versi tanpa awalan `v` atau dengan `v` yang konsisten, mis. `1.0.0-rc`.
+1. Siapkan repo lokal siap-push tanpa remote, push jaringan, atau publikasi:
+
+```bash
+bash tools/split-packages.sh --version=1.0.0-rc
+bash tools/split-packages.sh --output=/tmp/smilecore-split --version=1.0.0-rc --force
+```
+
+   Skrip menjalankan `git subtree split` untuk tujuh paket `smilecore/*`, membangun
+   templat `smilecore/app`, lalu membuat repo bare `build/split/<paket>.git` dan
+   `build/split/app.git` dengan branch `main` dan tag versi. Riwayat diambil dari `HEAD`;
+   file yang terlacak di folder paket ikut (termasuk `packages/theme-aurora/demo/`),
+   sedangkan `vendor/` dan `node_modules/` tidak ikut.
+2. Buat satu repositori kosong di GitHub untuk setiap paket dan satu untuk `app`, lalu
+   tambah remote dan push branch + tag dari repo bare:
+
+```bash
+git --git-dir=build/split/framework.git remote add origin <URL-repo-framework>
+git --git-dir=build/split/framework.git push --mirror origin
+```
+
+   Ulangi untuk `cli`, `smile`, `auth`, `ui-generator`, `landing-studio`, `theme-aurora`,
+   dan `app`.
 3. Kirim setiap repositori ke Packagist lewat menu **Submit**, lalu aktifkan auto-update
    lewat webhook. Publikasikan paket `smilecore/*` lebih dulu, templat terakhir.
 4. Tunggu Packagist selesai membaca tag, lalu uji pemasangan bersih:
@@ -144,11 +163,12 @@ Diperiksa 14–17 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       workflow CI lulus 7 job (termasuk E2E dan PHP 8.4/8.5 di MySQL/MariaDB). Percobaan
       pertama di `6a8cf05` gagal di langkah `composer install` pada dua job MariaDB karena
       gangguan jaringan; commit kosong `3e10e05` memicu ulang CI dan lulus. Workflow Docs
-      juga lulus. Tag `1.0.0-rc` dipindah ke commit checklist ini dan di-push setelah CI
-      hijau pada commit ini.
+      juga lulus. CI commit checklist `5237045` juga lulus (CI dan Docs). Tag `1.0.0-rc`
+      sekarang menunjuk commit `e3de7ad` dan sudah di-push ke origin.
 - [ ] `composer create-project` diuji pada mesin bersih. Baru diuji di mesin ini dengan
-      `COMPOSER_HOME` sementara; draf job CI ada di
-      `.github/workflows/create-project-clean.yml.draft` dan belum diaktifkan.
+      `COMPOSER_HOME` sementara. Workflow `.github/workflows/create-project-clean.yml`
+      sudah aktif (lewat `workflow_dispatch` atau push tag `1.*`) dan menjalankan uji ini
+      di runner baru, tetapi hasil hijaunya belum diverifikasi.
 - [x] `UPGRADING.md` punya bagian `0.1.0 → 1.0.0-rc` yang sesuai: rename
       `smilecore/bake` → `smilecore/smile`, `db:backup`, `schedule:run`/`route:cache` tidak
       tersedia, dan `Version::CURRENT` = `1.0.0-rc`. Tidak ada kelas atau method publik yang
