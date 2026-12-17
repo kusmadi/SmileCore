@@ -118,7 +118,7 @@ karakter heksadesimal.
 
 ## 5. Checklist rilis
 
-Diperiksa 14 Desember 2026. `[x]` berarti sudah dijalankan pada mesin pengembangan ini.
+Diperiksa 14–17 Desember 2026. `[x]` berarti sudah dijalankan pada mesin pengembangan ini.
 
 - [x] `make check` lulus: `470 tests, 4861 assertions, 4 skipped`, PHPStan `[OK] No errors`,
       PHP-CS-Fixer bersih. `make e2e` lulus: 3 passed (Chromium, 2,0 menit). Empat test
@@ -135,6 +135,11 @@ Diperiksa 14 Desember 2026. `[x]` berarti sudah dijalankan pada mesin pengembang
       `path` lokal berhasil dan proyek baru menjalankan `php smile route:list` serta
       `php smile version` (`SmileCore 1.0.0-rc`). `.env` ada di direktori proyek,
       `APP_NAME="sekolah demo"`, `APP_KEY` 64 karakter heksadesimal.
+- [x] Repositori `path` di `examples/DataSiswa/composer.json` memakai path relatif
+      `../../packages/...` (17 Desember 2026). `composer install --dry-run` dan
+      `composer update --dry-run` dengan `COMPOSER_HOME` sementara lulus (exit 0);
+      ketujuh paket `smilecore/*` terbaca dari path relatif. `install --dry-run` memberi
+      peringatan lock file belum sesuai `composer.json`, tetapi tidak mengubah file.
 - [ ] Tag Git dibuat setelah CI hijau. Tag `1.0.0-rc` sudah ada **secara lokal**, tetapi
       workflow GitHub Actions belum pernah dijalankan (belum ada remote), jadi syarat
       "setelah CI hijau" belum terpenuhi.
