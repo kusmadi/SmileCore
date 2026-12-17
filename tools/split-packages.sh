@@ -132,6 +132,8 @@ git -C "$work" -c user.name="$GIT_NAME" -c user.email="$GIT_EMAIL" \
 git -C "$work" -c user.name="$GIT_NAME" -c user.email="$GIT_EMAIL" \
     tag -a "$VERSION" -m "SmileCore app $VERSION"
 git clone --bare -q "$work" "$OUTPUT/app.git"
+# Clone bare menambahkan remote origin ke direktori kerja sementara; hapus agar siap di-push manual.
+git --git-dir="$OUTPUT/app.git" remote remove origin
 rm -rf "$work"
 echo "OK  app      -> $OUTPUT/app.git"
 

@@ -88,19 +88,64 @@ bash tools/split-packages.sh --output=/tmp/smilecore-split --version=1.0.0-rc --
    `build/split/app.git` dengan branch `main` dan tag versi. Riwayat diambil dari `HEAD`;
    file yang terlacak di folder paket ikut (termasuk `packages/theme-aurora/demo/`),
    sedangkan `vendor/` dan `node_modules/` tidak ikut.
-2. Buat satu repositori kosong di GitHub untuk setiap paket dan satu untuk `app`, lalu
-   tambah remote dan push branch + tag dari repo bare:
+
+   Periksa hasil split sebelum push:
+
+```bash
+bash tools/check-split-packages.sh --version=1.0.0-rc
+```
+
+   Skrip memeriksa branch `main`, tag anotasi `1.0.0-rc`, `composer.json` (nama, versi,
+   lisensi, deskripsi, dependensi `smilecore/*`), `README.md`, tidak adanya remote, dan
+   bahwa templat `app` memakai `type: project`, tanpa `repositories`, serta siap dengan
+   `post-create-project-cmd`.
+2. Buat delapan repositori kosong di GitHub (mis. `kusmadi/smilecore-framework`,
+   `kusmadi/smilecore-cli`, `kusmadi/smilecore-smile`, `kusmadi/smilecore-auth`,
+   `kusmadi/smilecore-ui-generator`, `kusmadi/smilecore-landing-studio`,
+   `kusmadi/smilecore-theme-aurora`, `kusmadi/smilecore-app`). Untuk setiap repo bare,
+   tambah remote dan push branch + tag:
 
 ```bash
 git --git-dir=build/split/framework.git remote add origin <URL-repo-framework>
 git --git-dir=build/split/framework.git push --mirror origin
 ```
 
-   Ulangi untuk `cli`, `smile`, `auth`, `ui-generator`, `landing-studio`, `theme-aurora`,
-   dan `app`.
-3. Kirim setiap repositori ke Packagist lewat menu **Submit**, lalu aktifkan auto-update
-   lewat webhook. Publikasikan paket `smilecore/*` lebih dulu, templat terakhir.
-4. Tunggu Packagist selesai membaca tag, lalu uji pemasangan bersih:
+   Ulangi untuk semua paket dan `app`. Pastikan tag `1.0.0-rc` terlihat di GitHub.
+3. Kirim setiap repositori ke Packagist lewat menu **Submit** dengan urutan dependensi:
+   `framework`, `auth`, `smile`, `landing-studio`, `theme-aurora`, `ui-generator`, `cli`,
+   lalu `app`. Aktifkan auto-update lewat webhook GitHub dan pakai vendor `smilecore`
+   untuk semua paket. Publikasikan paket `smilecore/*` lebih dulu, templat terakhir.
+4. Tunggu Packagist selesai membaca tag, lalu verifikasi dengan checklist di bawah.
+
+### Checklist verifikasi setelah publikasi
+
+- [ ] `bash tools/check-packagist.sh --version=1.0.0-rc` melaporkan `OK` untuk kedelapan
+      paket (`framework`, `auth`, `smile`, `landing-studio`, `theme-aurora`,
+      `ui-generator`, `cli`, `app`).
+- [ ] Halaman Packagist tiap paket menampilkan `1.0.0-rc`; webhook GitHub aktif untuk
+      auto-update; nama paket tetap `smilecore/*` dan `smilecore/app`.
+- [ ] Di mesin bersih (atau runner GitHub baru) dengan `COMPOSER_HOME` baru, tanpa
+      repositori `path`:
+
+```bash
+export COMPOSER_HOME="$(mktemp -d)"
+composer create-project smilecore/app demo-app 1.0.0-rc --stability=RC --no-interaction
+cd demo-app
+php smile version          # SmileCore 1.0.0-rc
+php smile route:list
+php smile doctor
+composer audit
+```
+
+- [ ] Proyek baru punya `.env` mode `0600`, `APP_NAME="demo app"`, `APP_KEY` 64 karakter
+      heksadesimal, direktori `storage/` dan `bootstrap/cache/` siap.
+- [ ] Dengan database MySQL/MariaDB kosong: `php smile migrate` lalu `php smile migrate:status`
+      lulus, dan `php smile serve` menjawab HTTP 200 di `/`.
+- [ ] `composer audit` bersih dan `php smile version` tetap `1.0.0-rc`.
+- [ ] Bila gagal, periksa versi/tag di repo GitHub, status webhook Packagist, dan
+      `composer show smilecore/app --all`; perbaiki lalu ulangi dari langkah 1.
+
+Berikut perintah uji pemasangan bersih sebagai referensi:
 
 ```bash
 composer create-project smilecore/app demo-app 1.0.0-rc
