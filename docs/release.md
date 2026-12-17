@@ -14,8 +14,8 @@ membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
 Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git`, branch
-`main` sudah di-push (CI hijau di `b0882d9`), dan tag `1.0.0-rc` sudah dipindah ke commit
-itu secara lokal. Tag belum di-push dan paket belum dipublikasikan ke Packagist. Karena itu
+`main` sudah di-push dan CI hijau di `3e10e05`. Tag `1.0.0-rc` mengikuti commit checklist
+ini dan di-push setelah CI hijau. Paket belum dipublikasikan ke Packagist. Karena itu
 `composer create-project smilecore/app` dari Packagist masih gagal dengan "Could not find
 package"; pemasangan hanya bisa diuji dari repositori `path` lokal (§4). Bagian 3–4 di
 bawah menutup celah itu.
@@ -140,9 +140,12 @@ Diperiksa 14–17 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       `composer update --dry-run` dengan `COMPOSER_HOME` sementara lulus (exit 0);
       ketujuh paket `smilecore/*` terbaca dari path relatif. `install --dry-run` memberi
       peringatan lock file belum sesuai `composer.json`, tetapi tidak mengubah file.
-- [x] CI GitHub Actions hijau di commit `b0882d9` (17 Desember 2026): workflow CI (7 job,
-      termasuk E2E dan PHP 8.4/8.5 di MySQL/MariaDB) dan Docs lulus. Tag `1.0.0-rc` sudah
-      dipindah ke `b0882d9` secara lokal, tetapi **belum di-push** ke remote.
+- [x] CI GitHub Actions hijau di commit kode `6a8cf05`/`3e10e05` (17 Desember 2026):
+      workflow CI lulus 7 job (termasuk E2E dan PHP 8.4/8.5 di MySQL/MariaDB). Percobaan
+      pertama di `6a8cf05` gagal di langkah `composer install` pada dua job MariaDB karena
+      gangguan jaringan; commit kosong `3e10e05` memicu ulang CI dan lulus. Workflow Docs
+      juga lulus. Tag `1.0.0-rc` dipindah ke commit checklist ini dan di-push setelah CI
+      hijau pada commit ini.
 - [ ] `composer create-project` diuji pada mesin bersih. Baru diuji di mesin ini dengan
       `COMPOSER_HOME` sementara; draf job CI ada di
       `.github/workflows/create-project-clean.yml.draft` dan belum diaktifkan.
