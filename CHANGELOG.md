@@ -410,11 +410,8 @@ merupakan isi kandidat. `1.0.0` final hanya setelah gate ADR-0016 lulus. Semua p
 Sengaja tidak didaftarkan di CLI dan tidak didokumentasikan sebagai fitur:
 
 - Query ORM lanjutan: join, pagination, `belongsToMany`, soft delete, observer/event model (di luar lingkup v1 PHASE 3)
-- Bake lanjutan: `make:service`
-- Validator otomatis/`FormRequest::validate`: aturan dari `make:request` belum dieksekusi framework
-- Auth lanjutan: remember-me, login history, profile/change password
 - Scheduler/worker daemon (queue `queue:work` sudah tersedia; cron dijalankan server)
-- Storage/security lanjutan: re-encode gambar, antivirus, rotasi audit log otomatis
+- Storage/security lanjutan: rotasi audit log otomatis
 - Aurora UI lanjutan: chart interaktif, date picker/rich text/repeater, verifikasi Playwright lintas browser
 - `smile test`, `upgrade:check` (PHASE 2 sisa/12)
 - `smile key:generate` (APP_KEY saat ini dibuat oleh `smile new`)

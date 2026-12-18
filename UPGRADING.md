@@ -71,7 +71,7 @@ data dari rilis publik sebelumnya.
    `storage/logs/mail.log`. Binding `ResetLinkSender`/`VerificationLinkSender` masih bisa
    diganti bila aplikasi punya transport sendiri.
 
-7. Bila deployment memakai cron, jadwalkan `schedule:run` setiap menit atau `queue:work --max-jobs=100`; keduanya berhenti sendiri. Jangan mencari `--stop-when-empty`; gunakan `--max-jobs`. Tidak ada `route:cache`.
+7. Bila deployment memakai cron, jadwalkan `schedule:run` setiap menit atau `queue:work --max-jobs=100`; keduanya berhenti sendiri. Jangan mencari `--stop-when-empty`; gunakan `--max-jobs`. Setelah deploy, jalankan `php smile route:cache` (atau `route:clear` bila route berubah). Route dengan action Closure atau middleware objek ditolak oleh `route:cache`; gunakan controller string.
 
 8. Jalankan gate aplikasi: `php smile route:list`, `php smile migrate:status`, dan
    smoke test halaman/endpoint utama. Untuk proyek baru, lihat `docs/deployment.md`.
@@ -118,5 +118,6 @@ php smile db:backup --output=storage/backups/pre-upgrade.sql
 - [ ] `config:clear`/`config:cache` dijalankan pada environment yang tepat.
 - [ ] Reset password memakai mailer produksi (bila fitur dipakai).
 - [ ] Cron menjalankan `schedule:run` atau `queue:work --max-jobs=100` (bukan `--stop-when-empty`).
+- [ ] `php smile route:cache` dijalankan setelah deploy (bila dipakai).
 - [ ] Smoke test login, CRUD utama, dan endpoint API lulus.
 - [ ] Backup database sebelum dan sesudah upgrade tersedia.

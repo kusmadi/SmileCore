@@ -192,8 +192,9 @@ warna hardcoded, semantik aksesibilitas, dan publisher yang menolak bundle diuba
 - Ikon memakai subset Lucide (ISC) yang di-inline, bukan seluruh paket.
 - Belum ada date picker, rich text, repeater, atau multi-step form.
 - `dist/aurora.css` sengaja tanpa preflight agar aman ditempel ke halaman PHP mana pun.
-- Belum ada command `theme:list`/`theme:install` (Theme Manager) dan belum ada verifikasi
-  browser otomatis; demo masih diuji manual.
+- Theme Manager tersedia lewat CLI (`theme:list`, `theme:install`, `theme:use`, dan command
+  `theme:*` lain; lihat [frontend.md](frontend.md)). Belum ada verifikasi browser otomatis;
+  demo masih diuji manual.
 - `dist/` di-commit; jalankan `npm run build` dan commit hasilnya setiap kali `src/`
   berubah, serta `npm run verify` sebelum tag rilis.
 

@@ -84,6 +84,8 @@ tidak berhenti dengan halaman 500.
 
 ## Belum tersedia
 
-Panel admin Svelte (`bake crud Student --ui` + `make:admin`), Landing Studio, dan queue
-tersedia di SmileCore tetapi belum dipasang di contoh ini agar tetap ringan. Yang belum ada:
-`make:service`, validator otomatis, UI auth, 2FA, dan scheduler daemon.
+Panel admin Svelte (`bake crud Student --ui` + `make:admin`), Landing Studio, queue, auth
+(2FA, verifikasi email, OAuth, UI Svelte), `make:service`, validator otomatis, dan scheduler
+(`schedule:run` lewat cron) tersedia di SmileCore tetapi belum dipasang di contoh ini agar
+tetap ringan. Di SmileCore sendiri belum ada driver queue Redis, server preview tema, atau
+daemon scheduler.

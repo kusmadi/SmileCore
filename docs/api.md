@@ -387,8 +387,9 @@ Agar OpenAPI menyatakan skema keamanan Bearer:
 
 ## 8. Batasan
 
-- Validator otomatis belum ada; `ValidationException` hanya membawa error yang disusun
-  aplikasi.
-- Belum ada OAuth, rate limit per pengguna (yang tersedia per token), JSON:API, atau UI
-  dokumentasi (Swagger UI).
+- Validator tersedia lewat `SmileCore\Validation\Validator` dan `FormRequest`;
+  `ValidationException` membawa error per kolom untuk respons 422.
+- Login OAuth Google/GitHub tersedia lewat `config/auth.php` bagian `oauth` (lihat
+  [auth.md](auth.md)). Belum ada rate limit per pengguna (yang tersedia per token),
+  JSON:API, atau UI dokumentasi (Swagger UI).
 - OpenAPI dihasilkan dari route, bukan dari anotasi controller.
