@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     /*
-     * Channel notifikasi. Channel bawaan: mail, database, webhook.
+     * Channel notifikasi. Channel bawaan: mail, database, webhook, fcm, whatsapp.
      * Channel lain cukup menambahkan kelas yang mengimplementasikan
      * SmileCore\Notification\NotificationChannel:
      *
@@ -29,6 +29,19 @@ return [
             'secret' => env('WEBHOOK_SECRET', ''),
             // Hanya untuk pengembangan lokal; jangan aktifkan di produksi.
             'allow_private' => false,
+        ],
+        'fcm' => [
+            'driver' => 'fcm',
+            'project_id' => env('FCM_PROJECT_ID', ''),
+            // Path file JSON service account Firebase, sebaiknya di luar public/.
+            'service_account' => env('FCM_SERVICE_ACCOUNT', ''),
+            'timeout' => 10,
+        ],
+        'whatsapp' => [
+            'driver' => 'whatsapp',
+            'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID', ''),
+            'token' => env('WHATSAPP_TOKEN', ''),
+            'api_version' => env('WHATSAPP_API_VERSION', 'v20.0'),
         ],
     ],
 ];

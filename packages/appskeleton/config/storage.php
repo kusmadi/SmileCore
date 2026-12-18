@@ -16,8 +16,18 @@ return [
         ],
         'public' => [
             'driver' => 'local',
-            'root' => 'public/storage',
+            'root' => 'storage/app/public',
             'url' => '/storage',
+        ],
+        // Contoh disk S3-compatible; aktifkan dengan mengisi kredensial.
+        's3' => [
+            'driver' => 's3',
+            'bucket' => env('S3_BUCKET', ''),
+            'region' => env('S3_REGION', ''),
+            'key' => env('S3_ACCESS_KEY', ''),
+            'secret' => env('S3_SECRET_KEY', ''),
+            'endpoint' => env('S3_ENDPOINT', null),
+            'url' => env('S3_URL', null),
         ],
     ],
 
