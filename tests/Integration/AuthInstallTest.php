@@ -89,6 +89,29 @@ PHP);
         self::assertSame(1, substr_count((string) file_get_contents($this->project . '/config/http.php'), 'routes/auth.php'));
     }
 
+    public function testInstallerWithUiWritesSvelteFilesAndRoute(): void
+    {
+        $tester = new CommandTester(new AuthInstallCommand());
+
+        self::assertSame(0, $tester->execute(['--ui' => true]), $tester->getDisplay());
+        foreach ([
+            'resources/views/auth/svelte.php',
+            'resources/js/auth/package.json',
+            'resources/js/auth/vite.config.ts',
+            'resources/js/auth/index.html',
+            'resources/js/auth/src/main.ts',
+            'resources/js/auth/src/app.css',
+            'resources/js/auth/src/App.svelte',
+        ] as $file) {
+            self::assertFileExists($this->project . '/' . $file, $file);
+        }
+
+        $routes = (string) file_get_contents($this->project . '/routes/auth.php');
+        self::assertStringContainsString('UiController::class', $routes);
+        self::assertStringContainsString("->name('auth.ui')", $routes);
+        self::assertStringContainsString('resources/js/auth', $tester->getDisplay());
+    }
+
     public function testInstallerCanEnableRegistrationAndRejectsUnknownFeature(): void
     {
         $tester = new CommandTester(new AuthInstallCommand());

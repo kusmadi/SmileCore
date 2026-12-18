@@ -1628,6 +1628,123 @@ final class AuthSecurityTest extends DatabaseTestCase
         return (int) $this->connection->table('users')->where('email', $email)->value('id');
     }
 
+    public function testProfileCanBeUpdatedButEmailMustStayUnique(): void
+    {
+        $this->createUser('Sari Dewi', 'sari@example.test', 'CorrectHorse2');
+        $this->loginAs('budi@example.test', 'CorrectHorse1');
+
+        $page = $this->get('/account/profile');
+        self::assertSame(200, $page->getStatusCode(), (string) $page->getBody());
+        self::assertStringContainsString('Profil saya', (string) $page->getBody());
+
+        $duplicate = $this->post('/account/profile', [
+            '_token' => $this->csrf($page),
+            'name' => 'Budi Baru',
+            'email' => 'SARI@example.test',
+        ]);
+
+        self::assertSame(422, $duplicate->getStatusCode());
+        self::assertStringContainsString('Email sudah dipakai akun lain.', (string) $duplicate->getBody());
+        self::assertSame('budi@example.test', $this->connection->table('users')->where('id', $this->userId('budi@example.test'))->value('email'));
+
+        $updated = $this->post('/account/profile', [
+            '_token' => $this->csrf($page),
+            'name' => 'Budi Baru',
+            'email' => 'BUDI.BARU@example.test',
+        ]);
+
+        self::assertSame(303, $updated->getStatusCode(), (string) $updated->getBody());
+        self::assertSame('/account/profile?status=updated', $updated->getHeaderLine('Location'));
+
+        $row = $this->connection->table('users')->where('email', 'budi.baru@example.test')->first();
+        self::assertIsArray($row);
+        self::assertSame('Budi Baru', $row['name']);
+        self::assertSame('budi.baru@example.test', $row['email']);
+        self::assertSame(200, $this->get('/dashboard')->getStatusCode(), 'Sesi tetap aktif setelah profil diubah.');
+    }
+
+    public function testPasswordChangeNeedsCurrentPasswordAndSignsOutOtherDevices(): void
+    {
+        $this->loginAs('budi@example.test', 'CorrectHorse1');
+        $first = $this->cookie;
+        $second = $this->loginInFreshBrowser('budi@example.test', 'CorrectHorse1');
+
+        $page = $this->get('/account/password', $first);
+        self::assertSame(200, $page->getStatusCode(), (string) $page->getBody());
+        self::assertStringContainsString('Ubah password', (string) $page->getBody());
+
+        $wrongCurrent = $this->post('/account/password', [
+            '_token' => $this->csrf($page),
+            'current_password' => 'PasswordSalah1',
+            'password' => 'PasswordBaru123',
+            'password_confirmation' => 'PasswordBaru123',
+        ], $first);
+        self::assertSame(422, $wrongCurrent->getStatusCode());
+        self::assertStringContainsString('Password saat ini salah.', (string) $wrongCurrent->getBody());
+
+        $weak = $this->post('/account/password', [
+            '_token' => $this->csrf($page),
+            'current_password' => 'CorrectHorse1',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ], $first);
+        self::assertSame(422, $weak->getStatusCode());
+        self::assertStringContainsString('terlalu umum', (string) $weak->getBody());
+
+        $changed = $this->post('/account/password', [
+            '_token' => $this->csrf($page),
+            'current_password' => 'CorrectHorse1',
+            'password' => 'PasswordBaru123',
+            'password_confirmation' => 'PasswordBaru123',
+        ], $first);
+
+        self::assertSame(303, $changed->getStatusCode(), (string) $changed->getBody());
+        self::assertSame('/account/password?status=updated', $changed->getHeaderLine('Location'));
+
+        $newCookie = $this->sessionCookie($changed);
+        self::assertNotSame('', $newCookie);
+        self::assertSame(200, $this->get('/dashboard', $newCookie)->getStatusCode(), 'Perangkat ini tetap masuk setelah ganti password.');
+        self::assertSame(302, $this->get('/dashboard', $second)->getStatusCode(), 'Perangkat lain harus keluar.');
+        self::assertSame(1, $this->authSessionCount());
+        self::assertTrue((new PasswordHasher())->verify('PasswordBaru123', (string) $this->connection->table('users')->where('email', 'budi@example.test')->value('password')));
+
+        $this->cookie = '';
+        $this->token = '';
+        $this->assertLoginRejected('CorrectHorse1');
+        $this->loginAs('budi@example.test', 'PasswordBaru123');
+    }
+
+    public function testLoginHistoryShowsSuccessesAndFailuresForTheAccount(): void
+    {
+        $this->createUser('Sari Dewi', 'sari@example.test', 'CorrectHorse2');
+        $this->cookie = '';
+        $this->token = '';
+
+        $login = $this->get('/login');
+        $wrong = $this->post('/login', [
+            '_token' => $this->csrf($login),
+            'email' => 'sari@example.test',
+            'password' => 'PasswordSalah1',
+        ], $this->sessionCookie($login), '', ['User-Agent' => 'SmileTest/1.0']);
+        self::assertSame(422, $wrong->getStatusCode());
+
+        $sariSession = $this->loginInFreshBrowser('sari@example.test', 'CorrectHorse2');
+
+        $history = $this->get('/account/login-history', $sariSession);
+        self::assertSame(200, $history->getStatusCode(), (string) $history->getBody());
+        self::assertStringContainsString('Riwayat login', (string) $history->getBody());
+        self::assertStringContainsString('Gagal', (string) $history->getBody());
+        self::assertStringContainsString('Berhasil', (string) $history->getBody());
+
+        $rows = $this->connection->table('login_histories')->where('user_id', $this->userId('sari@example.test'))->orderBy('id', 'asc')->get();
+        self::assertCount(2, $rows);
+        self::assertSame(0, (int) $rows[0]['success']);
+        self::assertSame('SmileTest/1.0', $rows[0]['user_agent']);
+        self::assertSame(1, (int) $rows[1]['success']);
+        self::assertSame(0, (int) $this->connection->table('login_histories')->where('user_id', $this->userId('budi@example.test'))->count());
+        self::assertSame(302, $this->get('/account/login-history', '')->getStatusCode());
+    }
+
     private function csrf(ResponseInterface $response): string
     {
         self::assertSame(1, preg_match('/name="_token" value="([a-f0-9]+)"/', (string) $response->getBody(), $matches));
@@ -1987,7 +2104,7 @@ final class AuthSecurityTest extends DatabaseTestCase
     {
         $schema = $this->connection->pdo();
 
-        foreach (['api_tokens', 'remember_tokens', 'two_factor_authentications', 'auth_sessions', 'user_role', 'role_permission', 'permissions', 'roles', 'login_attempts', 'password_reset_tokens', 'users'] as $table) {
+        foreach (['api_tokens', 'remember_tokens', 'two_factor_authentications', 'auth_sessions', 'login_histories', 'user_role', 'role_permission', 'permissions', 'roles', 'login_attempts', 'password_reset_tokens', 'users'] as $table) {
             $schema->exec('DROP TABLE IF EXISTS `' . $table . '`');
         }
 

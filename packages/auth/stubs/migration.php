@@ -94,6 +94,32 @@ return new class extends Migration {
             });
         }
 
+        if (!$schema->hasTable('login_histories')) {
+            $schema->create('login_histories', function (Blueprint $table): void {
+                $table->id();
+                $table->bigInteger('user_id')->nullable()->index();
+                $table->string('email', 190)->index();
+                $table->string('ip', 45)->nullable();
+                $table->string('user_agent', 255)->nullable();
+                $table->boolean('success')->default(false);
+                $table->dateTime('created_at')->index();
+                $table->dateTime('updated_at')->nullable();
+            });
+        }
+
+        if (!$schema->hasTable('social_accounts')) {
+            $schema->create('social_accounts', function (Blueprint $table): void {
+                $table->id();
+                $table->bigInteger('user_id')->index();
+                $table->string('provider', 30);
+                $table->string('provider_uid', 220)->unique();
+                $table->string('provider_user_id', 190);
+                $table->string('email', 190)->nullable();
+                $table->string('name', 120)->nullable();
+                $table->timestamps();
+            });
+        }
+
         if (!$schema->hasTable('roles')) {
             $schema->create('roles', function (Blueprint $table): void {
                 $table->id();
@@ -142,9 +168,11 @@ return new class extends Migration {
         $schema->dropIfExists('user_role');
         $schema->dropIfExists('role_permission');
         $schema->dropIfExists('permissions');
+        $schema->dropIfExists('social_accounts');
         $schema->dropIfExists('roles');
         // `api_tokens` mungkin dibuat migration API aplikasi, bukan oleh migration ini,
         // jadi tabel itu tidak dihapus di sini.
+        $schema->dropIfExists('login_histories');
         $schema->dropIfExists('auth_sessions');
         $schema->dropIfExists('two_factor_authentications');
         $schema->dropIfExists('remember_tokens');

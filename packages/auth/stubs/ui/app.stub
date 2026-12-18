@@ -1,0 +1,72 @@
+<script lang="ts">
+  let { csrf }: { csrf: string } = $props();
+
+  type Page = 'login' | 'register' | 'forgot' | 'reset';
+
+  const readPage = (): Page => {
+    const hash = window.location.hash.replace(/^#\/?/, '').split('?')[0] ?? '';
+    return hash === 'register' || hash === 'forgot' || hash === 'reset' ? hash : 'login';
+  };
+
+  let page = $state<Page>(readPage());
+
+  $effect(() => {
+    const onChange = (): void => {
+      page = readPage();
+    };
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  });
+
+  const resetToken = $derived.by(() => {
+    const query = window.location.hash.split('?')[1] ?? '';
+    return new URLSearchParams(query).get('token') ?? '';
+  });
+</script>
+
+<main class="auth-card">
+  <h1>SmileCore</h1>
+  {#if page === 'login'}
+    <p>Masuk ke akun Anda.</p>
+    <form method="post" action="/login">
+      <input type="hidden" name="_token" value={csrf} />
+      <label>Email <input type="email" name="email" autocomplete="username" required /></label>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required /></label>
+      <button type="submit">Masuk</button>
+    </form>
+    <div class="auth-links">
+      <a href="#/forgot">Lupa password?</a>
+      <a href="#/register">Daftar</a>
+    </div>
+  {:else if page === 'register'}
+    <p>Buat akun baru.</p>
+    <form method="post" action="/register">
+      <input type="hidden" name="_token" value={csrf} />
+      <label>Nama <input type="text" name="name" autocomplete="name" required /></label>
+      <label>Email <input type="email" name="email" autocomplete="email" required /></label>
+      <label>Password <input type="password" name="password" autocomplete="new-password" required /></label>
+      <label>Ulangi password <input type="password" name="password_confirmation" autocomplete="new-password" required /></label>
+      <button type="submit">Daftar</button>
+    </form>
+    <div class="auth-links"><a href="#/login">Kembali ke login</a></div>
+  {:else if page === 'forgot'}
+    <p>Kirim tautan reset password ke email Anda.</p>
+    <form method="post" action="/forgot-password">
+      <input type="hidden" name="_token" value={csrf} />
+      <label>Email <input type="email" name="email" autocomplete="email" required /></label>
+      <button type="submit">Kirim tautan</button>
+    </form>
+    <div class="auth-links"><a href="#/login">Kembali ke login</a></div>
+  {:else}
+    <p>Buat password baru.</p>
+    <form method="post" action="/reset-password">
+      <input type="hidden" name="_token" value={csrf} />
+      <input type="hidden" name="token" value={resetToken} />
+      <label>Email <input type="email" name="email" autocomplete="email" required /></label>
+      <label>Password baru <input type="password" name="password" autocomplete="new-password" required /></label>
+      <label>Ulangi password <input type="password" name="password_confirmation" autocomplete="new-password" required /></label>
+      <button type="submit">Simpan password</button>
+    </form>
+    <div class="auth-links"><a href="#/login">Kembali ke login</a></div>
+  {/if}
+</main>

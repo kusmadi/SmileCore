@@ -17,6 +17,8 @@ use SmileCore\Auth\Middleware\Guest;
 use SmileCore\Auth\Middleware\RememberMeSession;
 use SmileCore\Auth\Middleware\ThrottleApiToken;
 use SmileCore\Auth\Middleware\Verified;
+use SmileCore\Auth\OAuth\OAuthClient;
+use SmileCore\Auth\OAuth\SocialAccount;
 use SmileCore\Database\Connection\Connection;
 use SmileCore\Foundation\ServiceProvider;
 use SmileCore\Notification\LogMailer;
@@ -66,6 +68,14 @@ final class AuthServiceProvider extends ServiceProvider
         );
         $container->singleton(Gate::class, static fn (ContainerInterface $c): Gate => new Gate($c->get(Rbac::class)));
         $sessionsConfig = is_array($config['sessions'] ?? null) ? $config['sessions'] : [];
+        $historyConfig = is_array($config['login_history'] ?? null) ? $config['login_history'] : [];
+        $container->singleton(
+            LoginHistory::class,
+            static fn (ContainerInterface $c): LoginHistory => new LoginHistory(
+                $c->get(Connection::class),
+                (int) ($historyConfig['retention_days'] ?? 90),
+            ),
+        );
         $container->singleton(
             AuthSessions::class,
             static fn (ContainerInterface $c): AuthSessions => new AuthSessions(
@@ -81,6 +91,7 @@ final class AuthServiceProvider extends ServiceProvider
                 $c->get(PasswordHasher::class),
                 $c->get(\SmileCore\Session\SessionManager::class),
                 $c->get(AuthSessions::class),
+                $c->get(LoginHistory::class),
             ),
         );
         $container->singleton(
@@ -125,6 +136,28 @@ final class AuthServiceProvider extends ServiceProvider
                 $rememberConfig,
             ),
         );
+        $oauthConfig = is_array($config['oauth'] ?? null) ? $config['oauth'] : [];
+        $oauthProviders = is_array($oauthConfig['providers'] ?? null) ? $oauthConfig['providers'] : [];
+
+        foreach ($oauthProviders as $providerName => &$providerConfig) {
+            if (is_array($providerConfig)
+                && is_string($providerName)
+                && (!is_string($providerConfig['redirect_uri'] ?? null) || $providerConfig['redirect_uri'] === '')) {
+                $providerConfig['redirect_uri'] = rtrim((string) $this->app->config('app.url', ''), '/') . '/auth/oauth/' . $providerName . '/callback';
+            }
+        }
+
+        unset($providerConfig);
+
+        $container->singleton(
+            OAuthClient::class,
+            static fn (): OAuthClient => new OAuthClient($oauthProviders, (bool) ($oauthConfig['enabled'] ?? false)),
+        );
+        $container->singleton(
+            SocialAccount::class,
+            static fn (ContainerInterface $c): SocialAccount => new SocialAccount($c->get(Connection::class)),
+        );
+
         $container->singleton(
             TwoFactor::class,
             fn (ContainerInterface $c): TwoFactor => new TwoFactor(

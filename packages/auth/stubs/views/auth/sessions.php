@@ -42,4 +42,10 @@
             </form>
         <?php endif; ?>
     <?php endif; ?>
+
+    <div class="links">
+        <a href="<?= $this->e($this->route('account.profile.show')) ?>">Profil</a>
+        <a href="<?= $this->e($this->route('account.password.show')) ?>">Ubah password</a>
+        <a href="<?= $this->e($this->route('login-history.index')) ?>">Riwayat login</a>
+    </div>
 </div>

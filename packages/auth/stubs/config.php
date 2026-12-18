@@ -85,6 +85,34 @@ return [
         'retention_days' => 30,
     ],
 
+    /*
+     * Riwayat percobaan login (berhasil/gagal) untuk halaman /account/login-history.
+     * Baris lebih tua dari retention_days dibersihkan berkala.
+     */
+    'login_history' => [
+        'retention_days' => 90,
+    ],
+
+    /*
+     * OAuth/social login. Nonaktif secara default. Isi client_id/client_secret dari
+     * penyedia (Google/GitHub) dan redirect URI: <app.url>/auth/oauth/<provider>/callback.
+     */
+    'oauth' => [
+        'enabled' => false,
+        'providers' => [
+            'google' => [
+                'client_id' => getenv('GOOGLE_CLIENT_ID') ?: '',
+                'client_secret' => getenv('GOOGLE_CLIENT_SECRET') ?: '',
+                'redirect_uri' => getenv('GOOGLE_REDIRECT_URI') ?: '',
+            ],
+            'github' => [
+                'client_id' => getenv('GITHUB_CLIENT_ID') ?: '',
+                'client_secret' => getenv('GITHUB_CLIENT_SECRET') ?: '',
+                'redirect_uri' => getenv('GITHUB_REDIRECT_URI') ?: '',
+            ],
+        ],
+    ],
+
     'redirects' => [
         'login' => '/login',
         'home' => '/',

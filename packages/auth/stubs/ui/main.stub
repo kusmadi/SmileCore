@@ -1,0 +1,18 @@
+import { mount } from 'svelte';
+import '@smilecore/aurora/aurora.css';
+import './app.css';
+import App from './App.svelte';
+
+declare global {
+  interface Window {
+    __SMILE_AUTH__?: { csrf?: string };
+  }
+}
+
+const target = document.getElementById('smile-auth');
+
+if (target === null) {
+  throw new Error('Elemen #smile-auth tidak ditemukan.');
+}
+
+mount(App, { target, props: { csrf: window.__SMILE_AUTH__?.csrf ?? '' } });

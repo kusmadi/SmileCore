@@ -71,7 +71,7 @@ final class LoginController extends AuthController
         }
 
         try {
-            $user = $this->auth->attempt($session, $email, $password, $this->ip($request));
+            $user = $this->auth->attempt($session, $email, $password, $this->ip($request), $request->getHeaderLine('User-Agent'));
         } catch (TooManyAttemptsException $exception) {
             return $this->render('auth.login', $session, [
                 'email' => $email,

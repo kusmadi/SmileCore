@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 use SmileCore\Auth\Http\EmailVerificationController;
 use SmileCore\Auth\Http\LoginController;
+use SmileCore\Auth\Http\LoginHistoryController;
 use SmileCore\Auth\Http\LogoutController;
+use SmileCore\Auth\Http\OAuthController;
+use SmileCore\Auth\Http\PasswordController;
 use SmileCore\Auth\Http\PasswordResetController;
+use SmileCore\Auth\Http\ProfileController;
 use SmileCore\Auth\Http\RegisterController;
 use SmileCore\Auth\Http\SessionController;
 use SmileCore\Auth\Http\TwoFactorChallengeController;
@@ -21,6 +25,15 @@ return function (Router $router): void {
     $router->get('/login', [LoginController::class, 'show'])->name('login')->middleware(Guest::class);
     $router->post('/login', [LoginController::class, 'store'])->name('login.store')->middleware(Guest::class);
     $router->post('/logout', [LogoutController::class, 'destroy'])->name('logout');
+
+    $router->get('/auth/oauth/{provider}/redirect', [OAuthController::class, 'redirect'])
+        ->where('provider', '[a-z0-9_-]+')
+        ->name('oauth.redirect')
+        ->middleware(Guest::class, 'throttle:20,1');
+    $router->get('/auth/oauth/{provider}/callback', [OAuthController::class, 'callback'])
+        ->where('provider', '[a-z0-9_-]+')
+        ->name('oauth.callback')
+        ->middleware(Guest::class, 'throttle:20,1');
 
     $router->get('/forgot-password', [PasswordResetController::class, 'showRequest'])->name('password.request')->middleware(Guest::class);
     $router->post('/forgot-password', [PasswordResetController::class, 'send'])
@@ -97,4 +110,25 @@ return function (Router $router): void {
     $router->post('/account/sessions/revoke-others', [SessionController::class, 'destroyOthers'])
         ->name('sessions.revoke-others')
         ->middleware(Authenticate::class);
+
+    /*
+     * Profil, ubah password, dan riwayat login. Semua butuh sesi login.
+     */
+    $router->get('/account/profile', [ProfileController::class, 'show'])
+        ->name('account.profile.show')
+        ->middleware(Authenticate::class);
+    $router->post('/account/profile', [ProfileController::class, 'update'])
+        ->name('account.profile.update')
+        ->middleware(Authenticate::class);
+    $router->get('/account/password', [PasswordController::class, 'show'])
+        ->name('account.password.show')
+        ->middleware(Authenticate::class);
+    $router->post('/account/password', [PasswordController::class, 'update'])
+        ->name('account.password.update')
+        ->middleware(Authenticate::class);
+    $router->get('/account/login-history', [LoginHistoryController::class, 'index'])
+        ->name('login-history.index')
+        ->middleware(Authenticate::class);
+
+    /* ui-routes */
 };

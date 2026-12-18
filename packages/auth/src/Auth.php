@@ -43,6 +43,7 @@ final class Auth
         private readonly PasswordHasher $hasher,
         private readonly SessionManager $sessions,
         private readonly ?AuthSessions $authSessions = null,
+        private readonly ?LoginHistory $history = null,
     ) {
     }
 
@@ -102,7 +103,7 @@ final class Auth
      *
      * @throws TooManyAttemptsException
      */
-    public function attempt(Session $session, string $email, string $password, string $ip): ?User
+    public function attempt(Session $session, string $email, string $password, string $ip, ?string $userAgent = null): ?User
     {
         $email = $this->normalizeEmail($email);
 
@@ -120,23 +121,27 @@ final class Auth
                 defined('PASSWORD_ARGON2ID') ? self::TIMING_HASH_ARGON2ID : self::TIMING_HASH_BCRYPT,
             );
             $this->throttle->record($email, $ip, false);
+            $this->history?->record(null, $email, $ip, $userAgent, false);
 
             return null;
         }
 
         if (!$this->hasher->verify($password, (string) $user->getAttribute('password'))) {
             $this->throttle->record($email, $ip, false);
+            $this->history?->record((int) $user->getKey(), $email, $ip, $userAgent, false);
 
             return null;
         }
 
         if (!$user->isActive()) {
             $this->throttle->record($email, $ip, false);
+            $this->history?->record((int) $user->getKey(), $email, $ip, $userAgent, false);
 
             return null;
         }
 
         $this->throttle->record($email, $ip, true);
+        $this->history?->record((int) $user->getKey(), $email, $ip, $userAgent, true);
 
         if ($this->hasher->needsRehash((string) $user->getAttribute('password'))) {
             $user->setAttribute('password', $this->hasher->hash($password));

@@ -1,0 +1,76 @@
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  font-family: var(--sc-font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  background: var(--sc-color-bg, #0b1020);
+  color: var(--sc-color-text, #e8ecf7);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 26rem;
+  padding: 1.5rem;
+  border-radius: var(--sc-radius-md, .75rem);
+  border: 1px solid var(--sc-color-border, #26304a);
+  background: var(--sc-color-surface, #131a2e);
+}
+
+.auth-card h1 {
+  margin: 0 0 .25rem;
+  font-size: 1.5rem;
+}
+
+.auth-card p {
+  margin: 0 0 1.25rem;
+  color: var(--sc-color-text-muted, #9aa6c4);
+  font-size: .9rem;
+}
+
+.auth-card label {
+  display: block;
+  margin-bottom: .9rem;
+  font-size: .9rem;
+  color: var(--sc-color-text-muted, #9aa6c4);
+}
+
+.auth-card input {
+  width: 100%;
+  margin-top: .35rem;
+  padding: .65rem .75rem;
+  border-radius: .5rem;
+  border: 1px solid var(--sc-color-border, #26304a);
+  background: var(--sc-color-bg, #0b1020);
+  color: inherit;
+  font: inherit;
+}
+
+.auth-card button {
+  width: 100%;
+  padding: .7rem 1rem;
+  border: 0;
+  border-radius: .5rem;
+  background: var(--sc-color-accent, #5b8cff);
+  color: var(--sc-color-accent-contrast, #fff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-size: .9rem;
+}
+
+.auth-links a {
+  color: var(--sc-color-accent, #5b8cff);
+}

@@ -1,0 +1,24 @@
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { defineConfig } from 'vite';
+
+/**
+ * Build halaman auth ke public/assets/auth dengan nama berkas tetap
+ * (auth.js/auth.css) agar view PHP dapat menautkannya tanpa manifest Vite.
+ */
+export default defineConfig({
+  base: '/assets/auth/',
+  plugins: [svelte()],
+  build: {
+    outDir: '../../../public/assets/auth',
+    emptyOutDir: true,
+    target: 'es2022',
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        entryFileNames: 'auth.js',
+        chunkFileNames: 'chunk-[name].js',
+        assetFileNames: 'auth.[ext]',
+      },
+    },
+  },
+});
