@@ -10,6 +10,17 @@ merupakan isi kandidat. `1.0.0` final hanya setelah gate ADR-0016 lulus. Semua p
 
 ### Added
 
+- OAuth/social login opsional untuk Google dan GitHub (`OAuthClient`, `SocialAccount`, `OAuthController`, tabel `social_accounts`, config `auth.oauth`). State disimpan di sesi sekali pakai; akun ber-2FA ditolak lewat OAuth; pembuatan akun baru hanya bila registrasi aktif. `auth:install` menambah migration/route upgrade.
+- `auth:install --ui` menulis halaman auth Svelte 5 (`resources/views/auth/svelte.php`, route `auth.ui`, dan 6 file proyek di `resources/js/auth/`); build membutuhkan Node.
+- Cache Redis (`RedisStore`, driver `redis` di `CacheManager` dan `config/cache.php`) dengan koneksi TCP RESP murni PHP; env `REDIS_*`.
+- Disk S3-compatible (`S3Disk`, driver `s3` di `StorageManager`, contoh disk di `config/storage.php`) dengan SigV4 murni PHP; env `S3_*`.
+- `storage:link` membuat symlink relatif `public/storage -> ../storage/app/public`; disk `public` kini memakai root `storage/app/public`.
+- `route:cache`/`route:clear` (`Router::export()`/`import()`, cache `bootstrap/cache/routes.php` dibaca `HttpServiceProvider`); action Closure/middleware objek ditolak.
+- Theme Manager (`ThemeManager`) dan command `theme:list`, `theme:current`, `theme:install`, `theme:use`, `theme:update`, `theme:remove`, `theme:customize`, `theme:preview`; aset dipublikasikan ke `public/themes/<nama>/` dan perubahan developer dipertahankan kecuali `--force`.
+- Validator otomatis dan `FormRequest`: `SmileCore\Validation\Validator` mendukung aturan `required`, `nullable`, `string`, `email`, `url`, `ip`, `integer`, `numeric`, `boolean`, `array`, `date`, `json`, `in:`, `not_in:`, `min:`, `max:`, `size:`, `between:`, `same:`, `confirmed`, `regex:`, `unique:`, dan `exists:` (opsional memakai koneksi database), dengan pesan kustom. `FormRequest` menyediakan `rules()`, `messages()`, `validator()`, dan `validate()`; stub `make:request` dan command `make:service` ikut diperbarui. Kegagalan melempar `ValidationException` yang dirender sebagai JSON 422 `validation_failed` atau halaman error.
+- Halaman akun auth: `GET`/`POST /account/profile` (ubah nama/email, reset verifikasi bila email berubah dan verifikasi aktif), `GET`/`POST /account/password` (cegah password salah, ikuti `PasswordPolicy`, cabut sesi lain dan token remember), dan `GET /account/login-history` (tabel `login_histories`, retensi `auth.login_history.retention_days` default `90`). `Auth::attempt()` mencatat percobaan berhasil/gagal beserta IP dan user agent. `auth:install` menambah view dan migration upgrade untuk instalasi lama.
+- Scheduler: `SmileCore\Schedule\CronExpression` dan command `schedule:run` (`--force`, `--dry-run`, `--task`) membaca `config/schedule.php` (`tasks`: `name`, `cron`, `command`, opsional `timeout`/`enabled`), menjalankan command SmileCore lewat subprocess tanpa shell, dan keluar `1` bila ada task gagal (`124` bila timeout).
+- Channel notifikasi `fcm` (HTTP v1 dengan `GoogleFcmSender` ber-JWT RS256 dan `FcmSender` yang dapat diganti) serta `whatsapp` (Cloud API Meta). `Notification` mendapat `toFcm()` dan `toWhatsApp()`; config, `.env.example`, dan dokumentasi deployment/integrasi diperbarui.
 - Paket generator berganti nama dari `smilecore/bake` menjadi `smilecore/smile` dengan namespace `SmileCore\Smile` (sebelumnya `SmileCore\Bake`), agar selaras dengan nama framework. Perintah CLI tetap `php smile bake`, nama file `bake.lock`, dan penanda `@bake` tidak berubah.
 - Foreign key dan `onDelete` di generator: field schema `foreignId` yang punya `references` kini menghasilkan `$table->foreign(...)->references(...)->on(...)` di migration, dan opsi `onDelete` (`cascade`, `restrict`, `set null`, `no action`, `set default`) menentukan aksi saat baris induk dihapus. Nilai yang tidak dikenal, atau `onDelete` tanpa `references`, ditolak sebelum file ditulis. `Schema\Blueprint` mendapat method `foreign()` yang mengembalikan `ForeignKeyDefinition`; introspeksi `bake scaffold` juga membaca kembali foreign key dan aksi delete-nya. Tabel induk harus dibuat lebih dulu karena Bake tidak mengurutkan migration.
 - Middleware opsional `Http\Middleware\RequestLog`: satu baris per request di `storage/logs/request.log` berisi method, path, status, durasi, `request_id`, dan alamat visitor dari `ClientIp::from()`; query string tidak dicatat. Tambahkan ke `http.middleware` setelah `TrustProxies` dan `RequestId`. Galat route, kontroler, dan middleware route kini dirender di dalam pipeline (`Kernel::dispatchSafely()`), sehingga baris log memuat status yang benar-benar diterima klien (mis. `status=404`) dan `request_id` yang sama dengan header respons; exception dari middleware global masih dicatat `status=500`.
@@ -401,11 +412,9 @@ Sengaja tidak didaftarkan di CLI dan tidak didokumentasikan sebagai fitur:
 - Query ORM lanjutan: join, pagination, `belongsToMany`, soft delete, observer/event model (di luar lingkup v1 PHASE 3)
 - Bake lanjutan: `make:service`
 - Validator otomatis/`FormRequest::validate`: aturan dari `make:request` belum dieksekusi framework
-- Auth lanjutan: 2FA TOTP, remember-me, verifikasi email, login history, profile/change password, auth UI Svelte (`--ui`, PHASE 7)
-- Scheduler/worker daemon: `schedule:run` dan route cache `route:cache` (queue `queue:work`
-  sudah tersedia; cron dijalankan server)
-- Storage/security lanjutan: adapter S3-compatible, re-encode gambar, antivirus, rotasi audit log otomatis
-- Theme Manager `theme:*` (§49.2)
+- Auth lanjutan: remember-me, login history, profile/change password
+- Scheduler/worker daemon (queue `queue:work` sudah tersedia; cron dijalankan server)
+- Storage/security lanjutan: re-encode gambar, antivirus, rotasi audit log otomatis
 - Aurora UI lanjutan: chart interaktif, date picker/rich text/repeater, verifikasi Playwright lintas browser
 - `smile test`, `upgrade:check` (PHASE 2 sisa/12)
 - `smile key:generate` (APP_KEY saat ini dibuat oleh `smile new`)

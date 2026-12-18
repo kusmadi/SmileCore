@@ -43,8 +43,9 @@ mail log/`mail()`, database, webhook bertanda tangan).
 Bake, `auth:install`, Aurora UI, panel admin (`make:admin`), Landing Studio, dan queue
 tersedia lewat CLI. Auth belum dipasang di skeleton ini; jalankan `php smile auth:install`.
 Provider auth menyediakan login, registrasi opsional, reset password, verifikasi email,
-2FA TOTP, dan RBAC. Yang belum ada: OAuth, scheduler daemon, adapter Redis/S3, serta
-FCM/WhatsApp bawaan.
+2FA TOTP, OAuth (Google/GitHub), dan RBAC. Cache Redis dan disk S3-compatible juga tersedia.
+Yang belum ada: driver queue Redis, scheduler daemon, server preview tema, serta FCM/WhatsApp
+bawaan.
 
 ## Struktur
 
@@ -57,7 +58,7 @@ config/database.php    koneksi database
 config/http.php        middleware global + daftar file route
 config/session.php     cookie & driver session
 config/security.php    CSRF, CSP/HSTS, CORS, batas body
-config/cache.php       driver cache (file/array/database)
+config/cache.php       driver cache (file/array/database/redis)
 config/storage.php     disk private/public + aturan upload
 config/audit.php       driver audit (file/database) + redaksi
 config/api.php         versi API, middleware, metadata OpenAPI
