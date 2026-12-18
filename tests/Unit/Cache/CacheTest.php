@@ -137,7 +137,7 @@ final class CacheTest extends TestCase
 
         (new CacheManager([
             'default' => 'broken',
-            'stores' => ['broken' => ['driver' => 'redis']],
+            'stores' => ['broken' => ['driver' => 'memcached']],
         ], $base))->cache();
     }
 
