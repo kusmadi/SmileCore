@@ -215,7 +215,11 @@ Hasil build saat ini: CSS 7,7 kB gzip, JS 52,9 kB gzip (anggaran 30 kB / 80 kB).
   Safari, dan perangkat mobile belum masuk matriks.
 - Panel admin (`make:admin`/`make:dashboard`/`bake crud --ui`) adalah SPA tanpa SSR; alur
   login, navigasi hash, CRUD, validasi, dan hapus sudah diuji otomatis di Chromium.
-- Belum ada Theme Manager/`theme:*` dan gallery tema (§49.2).
+- Theme Manager (`theme:*`) tersedia lewat CLI: tema disimpan di `themes/<nama>/`, tema
+  aktif di `themes/.active`, aset dipublikasikan ke `public/themes/<nama>/`, dan
+  `theme:customize` menulis variabel CSS `custom.css`. Belum ada gallery tema visual dan
+  server preview (`theme:preview` hanya ringkasan). UI auth Svelte dihasilkan oleh
+  `auth:install --ui` di `resources/js/auth/` dan memerlukan Node untuk build.
 - Client API (`createApiClient`) belum punya cache/refetch otomatis; panggil ulang setelah
   mutasi.
 - Chart belum interaktif (tooltip hover, zoom, time-series besar).

@@ -191,7 +191,24 @@ Setelah mengubah `.env` atau `config/`, jalankan `php smile config:clear` lalu
 
 ### 3.5 Cron
 
-Hanya queue yang dijalankan lewat cron; tidak ada scheduler `schedule:run`:
+Queue dan task terjadwal dijalankan lewat cron; tidak ada worker daemon. Daftarkan task di
+`config/schedule.php`, lalu jalankan scheduler setiap menit:
+
+```cron
+* * * * * cd /home/USER/smilecore && php smile schedule:run >/dev/null 2>&1
+```
+
+Contoh isi `config/schedule.php`:
+
+```php
+'tasks' => [
+    ['name' => 'queue', 'cron' => '* * * * *', 'command' => 'queue:work --max-jobs=100'],
+    ['name' => 'log', 'cron' => '15 3 * * *', 'command' => 'log:rotate --days=14 --keep=7'],
+    ['name' => 'backup', 'cron' => '30 3 * * *', 'command' => 'db:backup --keep=14'],
+],
+```
+
+Atau jalankan `queue:work` langsung lewat cron:
 
 ```cron
 * * * * * cd /home/USER/smilecore && php smile queue:work --max-jobs=100 >> storage/logs/queue.log 2>&1
@@ -199,7 +216,8 @@ Hanya queue yang dijalankan lewat cron; tidak ada scheduler `schedule:run`:
 
 `queue:work` berhenti saat antrean kosong atau batas `--max-jobs` tercapai; tidak ada opsi
 `--stop-when-empty`. `--once` hanya memproses satu job per run, jadi pakai `--max-jobs`
-untuk cron. Jangan menjalankan worker daemon di shared hosting.
+untuk cron. Jangan menjalankan worker daemon di shared hosting. `schedule:run` keluar `1`
+bila ada task gagal sehingga cron dapat menandai masalah.
 
 Rotasi log lewat cron harian (semua `storage/logs/*.log`, arsip maksimal 7):
 
@@ -245,7 +263,7 @@ direstore belum terbukti.
 - [ ] Document root hanya `public/`; `.env`/`storage`/`vendor` tidak dapat diakses URL.
 - [ ] `php smile doctor` tanpa FAIL; `migrate --force` sukses.
 - [ ] `config:cache` dijalankan setelah konfigurasi final.
-- [ ] Cron `queue:work --max-jobs=100` aktif.
+- [ ] Cron `schedule:run` atau `queue:work --max-jobs=100` aktif.
 - [ ] HTTPS aktif; cookie sesi `Secure`; HSTS sesuai kebijakan.
 - [ ] Backup harian berjalan dan satu restore sudah diuji.
 - [ ] Log dan audit log berotasi; permission file sensitif `0600`.
@@ -268,13 +286,19 @@ direstore belum terbukti.
 ## 6. Batasan yang diketahui
 
 - Tidak ada deployment zero-downtime bawaan; unggah rilis lalu jalankan migration.
-- Tidak ada `schedule:run` atau `route:cache`; gunakan cron + `queue:work` dan
-  OPcache + `config:cache`.
+- Setelah deploy, jalankan `php smile config:cache` dan `php smile route:cache` (atau
+  `route:clear`) untuk cache produksi. Route dengan action Closure atau middleware objek
+  ditolak oleh `route:cache`; gunakan controller string. Scheduler memakai `schedule:run`
+  lewat cron setiap menit.
 - Rotasi log memakai `php smile log:rotate` dan retensi backup memakai
   `php smile db:backup --keep=N`, keduanya dijalankan lewat cron (§3.5).
 - Shared hosting sudah diuji pada 12 Desember 2026 di `https://smilecore.caklogik.my.id`
   (PHP 8.4.28 LiteSpeed, MariaDB 12.3.4): `doctor` 10 OK, `migrate --force`, HTTPS/HSTS,
   cookie `Secure`, dan request log lulus. Hasil ada di
   [Uji shared hosting](shared-hosting-test.md).
-- `storage:link` belum tersedia; aset Aurora disalin oleh `Aurora::publish()`/generator,
-  dan upload ditulis langsung ke `public/storage` sesuai `config/storage.php`.
+- `php smile storage:link` membuat symlink relatif `public/storage -> ../storage/app/public`
+  untuk disk `public` (upload default tetap di disk `private`). Aset Aurora disalin oleh
+  `Aurora::publish()`/generator. Disk S3-compatible dapat dipakai dengan mengisi
+  `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, dan opsional `S3_ENDPOINT`,
+  `S3_URL`; cache Redis memakai `CACHE_DRIVER=redis` dan `REDIS_HOST`/`REDIS_PORT`/
+  `REDIS_PASSWORD`/`REDIS_DB`. Keduanya butuh layanan eksternal nyata.

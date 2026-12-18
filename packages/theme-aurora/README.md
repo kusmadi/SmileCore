@@ -184,6 +184,7 @@ hardcoded, semantik aksesibilitas, dan publisher menolak bundle yang diubah.
   native dan komponen form lain yang tersedia.
 - Tailwind dipakai untuk tata letak demo/aplikasi; `dist/aurora.css` sengaja tanpa preflight
   agar aman ditempel ke halaman PHP mana pun.
-- Belum ada command `theme:list`/`theme:install` (Theme Manager, PHASE 8/49.2) dan belum ada
+- Theme Manager tersedia lewat CLI (`theme:list`, `theme:install`, `theme:use`, `theme:update`,
+  `theme:remove`, `theme:customize`, `theme:preview`); belum ada gallery tema visual dan
   verifikasi Playwright lintas browser; verifikasi browser saat ini manual pada demo.
 - `dist/` di-commit sesuai ADR-0007; jalankan `npm run build` sebelum rilis dan commit hasilnya.

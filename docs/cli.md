@@ -6,7 +6,7 @@ diagnostik. CLI hanya lapisan konsol — framework dan package fitur tetap beker
 package ini.
 
 Command hanya didaftarkan bila sudah diimplementasikan dan diuji, jadi `smile list` tidak
-pernah menampilkan command palsu. Saat ini ada 51 command SmileCore (54 baris
+pernah menampilkan command palsu. Saat ini ada 64 command SmileCore (67 baris
 `smile list --raw`, termasuk `completion`, `help`, dan `list` bawaan Symfony Console).
 
 ## Menjalankan
@@ -32,7 +32,7 @@ seperti `migrate` atau `queue:work`.
 | Domain | Command |
 |---|---|
 | Proyek | `new`, `serve`, `version`, `doctor`, `route:list`, `benchmark` |
-| Generator kelas | `make:controller`, `make:model`, `make:migration`, `make:middleware`, `make:request`, `make:seeder`, `make:factory`, `make:job` |
+| Generator kelas | `make:controller`, `make:model`, `make:migration`, `make:middleware`, `make:request`, `make:seeder`, `make:factory`, `make:job`, `make:service` |
 | Generator UI & situs | `make:admin`, `make:dashboard`, `make:landing`, `make:page` |
 | Bake | `bake` (interaktif dan `bake <mode> <Name>`) |
 | Migration & database | `migrate`, `migrate:rollback`, `migrate:status`, `db:backup`, `db:seed`, `db:show` |
@@ -42,7 +42,9 @@ seperti `migrate` atau `queue:work`.
 | Jaringan | `proxy:cloudflare` |
 | Landing Studio | `landing:build`, `landing:preview`, `landing:export`, `landing:publish`, `landing:versions`, `landing:rollback` |
 | Cache & config | `cache:clear`, `config:cache`, `config:clear`, `log:rotate` |
-| Queue | `queue:work`, `queue:failed`, `queue:retry` |
+| Queue | `queue:work`, `queue:failed`, `queue:retry`, `schedule:run` |
+| Routing & storage | `route:cache`, `route:clear`, `storage:link` |
+| Tema | `theme:list`, `theme:current`, `theme:install`, `theme:use`, `theme:update`, `theme:remove`, `theme:customize`, `theme:preview` |
 
 Setiap command punya `--help`; sebagian menyertakan contoh pemakaian dan exit code.
 Flag global:
@@ -94,6 +96,36 @@ dengan permission `0640` di `bootstrap/cache` (di luar web root dan git-ignored)
 tidak ada cache tetap sukses (`Tidak ada config cache.`). `Application` selalu
 memprioritaskan cache bila ada, jadi cache yang basi adalah penyebab umum nilai config
 “tidak berubah”.
+
+## `route:cache` dan `route:clear`
+
+`route:cache` menyimpan seluruh route ke `bootstrap/cache/routes.php`; saat boot
+`HttpServiceProvider` membaca cache itu dan melewati file route. Route dengan action
+Closure atau middleware berupa objek ditolak (exit `1`), dan cache lama dihapus sebelum
+proses agar tidak ada cache basi. Setelah mengubah route, jalankan ulang `route:cache`
+atau `route:clear` untuk kembali membaca `routes/*.php`.
+
+## `storage:link`
+
+`storage:link` membuat symlink relatif `public/storage -> ../storage/app/public` sehingga
+file disk `public` dapat diakses lewat `/storage/...`. Aman dijalankan berulang; target
+yang sudah ada tapi bukan symlink ditolak (exit `7`) kecuali dengan `--force`.
+
+## Tema (`theme:*`)
+
+Theme Manager menyimpan tema di `themes/<nama>/`, metadata dan hash file di
+`themes/<nama>/theme.json`, tema aktif di `themes/.active`, lalu mempublikasikan aset ke
+`public/themes/<nama>/`. `theme:install <nama>` memasang tema bawaan (Aurora) atau dari
+`--path`; `theme:use <nama>` mengaktifkan; `theme:update` memperbarui file paket tanpa
+menimpa file yang sudah diubah developer (kecuali `--force`); `theme:remove` mempertahankan
+file yang diubah (kecuali `--force`); `theme:customize` menulis `themes/<nama>/custom.css`
+dari opsi `--accent`, `--radius`, `--font`, atau `--reset`; `theme:preview` hanya
+menampilkan ringkasan tanpa server visual.
+
+`auth:install --ui` menulis view `resources/views/auth/svelte.php`, route `/auth`
+(`auth.ui`), dan proyek Svelte 5 di `resources/js/auth/` (6 file: `package.json`,
+`vite.config.ts`, `index.html`, `src/main.ts`, `src/app.css`, `src/App.svelte`). Build
+frontend tetap membutuhkan Node (`npm install && npm run build` di direktori itu).
 
 ## Proxy dan rentang Cloudflare
 
@@ -154,6 +186,27 @@ digeser menjadi `.1`, `.2`, dan seterusnya, maksimal `--keep` arsip (default 7);
 luar batas dihapus. File aktif baru dibuat kosong dan arsip diberi permission `0640`.
 Jalankan lewat cron harian agar log aplikasi, request, audit, dan email tidak menumpuk.
 
+## Scheduler
+
+```bash
+php smile schedule:run
+php smile schedule:run --dry-run
+php smile schedule:run --task=queue --force
+```
+
+Task didefinisikan di `config/schedule.php` sebagai array `tasks` berisi `name`, `cron`
+(5 field: menit jam tanggal bulan hari-minggu, mendukung `*`, daftar, rentang, langkah),
+`command` SmileCore (mis. `queue:work --max-jobs=100`), opsional `timeout` detik dan
+`enabled`. `schedule:run` menjalankan task yang jatuh tempo pada menit ini, mencatat output,
+dan keluar `1` bila ada task gagal. Pasang di cron setiap menit:
+
+```cron
+* * * * * cd /home/USER/smilecore && php smile schedule:run >/dev/null 2>&1
+```
+
+`--dry-run` hanya menampilkan task yang akan jalan; `--force` mengabaikan jadwal;
+`--task=NAMA` membatasi ke satu task (tetap memeriksa jadwal kecuali `--force`).
+
 ## Perilaku aman
 
 - Data ditulis ke stdout; diagnostik dan error ke stderr.
@@ -179,7 +232,8 @@ SMILE_TEST_DB_PASSWORD=root vendor/bin/phpunit tests/Unit/Cli tests/Integration
 ```
 
 Test integrasi mencakup `smile new`, `auth:install`, `bake crud`, `make:*`, `config:*`,
-`version`, `serve`, `migrate`, `db:backup` (termasuk restore), `log:rotate`, dan `queue:work`.
+`version`, `serve`, `migrate`, `db:backup` (termasuk restore), `log:rotate`, `schedule:run`,
+dan `queue:work`.
 
 - [Bake](bake.md) — generator berbasis schema dan database.
 - [Auth & RBAC](auth.md) — `auth:install` dan command role/permission.

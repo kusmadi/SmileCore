@@ -112,9 +112,11 @@ persetujuan pemilik untuk publikasi. Seluruh package `smilecore/*` (termasuk `th
 `bake`/`api:docs`, dan `docs/openapi.json` memakai nomor yang sama. Panduan upgrade ada di
 [`UPGRADING.md`](UPGRADING.md).
 
-Yang **belum tersedia** dan sengaja tidak ditampilkan di CLI: `make:service`, validator otomatis,
-login history, profil/ubah password, OAuth/social login, auth UI Svelte
-(`auth:install --ui`), scheduler/worker daemon, adapter Redis/S3, FCM/WhatsApp.
+Yang **belum tersedia** dan sengaja tidak ditampilkan di CLI: driver queue Redis dan
+server preview tema visual (`theme:preview` hanya menampilkan ringkasan). OAuth/social
+login, auth UI Svelte (`auth:install --ui`), cache Redis, disk S3-compatible, `route:cache`,
+Theme Manager/`theme:*`, dan `storage:link` sudah tersedia; adapter Redis/S3/OAuth diuji
+lewat transport tiruan, belum terhadap layanan eksternal nyata.
 
 ## Landing Studio
 
@@ -163,11 +165,16 @@ php smile make:model Student                  # app/Models/Student.php (tabel `s
 php smile make:controller Student              # app/Controllers/StudentController.php
 php smile make:request StoreStudent            # app/Requests/StoreStudentRequest.php
 php smile make:middleware EnsureAdmin          # app/Middleware/EnsureAdminMiddleware.php
+php smile make:service StudentService          # app/Services/StudentService.php
 ```
 
-Controller dan middleware yang dihasilkan langsung jalan (PSR-7/PSR-15). Kelas request berisi
-`rules()`/`messages()`; validator yang mengeksekusinya belum ada, jadi aturan dipakai eksplisit
-dari service/controller.
+Controller, middleware, dan service yang dihasilkan langsung jalan (PSR-7/PSR-15). Kelas
+request memperluas `FormRequest` dengan `rules()`/`messages()`; panggil
+`$request->validate($data)` di controller untuk mendapat data tervalidasi atau
+`ValidationException` (422 JSON / error halaman). `Validator::make($data, $rules)` juga bisa
+dipakai langsung: aturan `required`, `nullable`, `string`, `email`, `url`, `ip`, `integer`,
+`numeric`, `boolean`, `array`, `date`, `json`, `in:`, `not_in:`, `min:`, `max:`, `size:`,
+`between:`, `same:`, `confirmed`, `regex:`, `unique:tabel,kolom[,id]`, `exists:tabel,kolom`.
 
 ## Bake: CRUD, API, relasi, introspeksi
 
@@ -202,6 +209,7 @@ JSON API, dan README berisi endpoint serta langkah menjalankan.
 ```bash
 php smile auth:install                      # login, logout, reset, RBAC (server-rendered)
 php smile auth:install --preset=full        # + registrasi opsional
+php smile auth:install --ui                 # + halaman auth Svelte di resources/js/auth/
 php smile migrate
 php smile make:role Admin --system          # role sistem = semua permission
 php smile make:permission students.create
@@ -234,13 +242,16 @@ memperluas `SmileCore\Auth\User` sehingga `hasRole()`, `hasPermission()`, `roles
 - Perangkat: setiap login dicatat di `auth_sessions` (hash session id, IP, user agent).
   `/account/sessions` menampilkan perangkat yang masuk dan bisa mengeluarkan satu perangkat
   atau semua perangkat lain tanpa mengganggu sesi ini.
+- Profil, ubah password, dan riwayat login: `/account/profile`, `/account/password`,
+  `/account/login-history` (tabel `login_histories`, retensi `auth.login_history.retention_days`).
 - 2FA TOTP (RFC 6238) dengan 10 kode pemulihan sekali pakai. Pengguna role `is_system` wajib
   mendaftar 2FA saat `auth.two_factor.enabled` dan `require_system_roles` aktif; password benar
   tanpa 2FA terkonfirmasi hanya membuka `/two-factor/enroll` tanpa sesi login. Reset support:
   `php smile two-factor:reset <email>`. Detail di [`docs/auth.md`](docs/auth.md).
 
-Belum termasuk: riwayat percobaan login, profile/change password, dan halaman auth Svelte
-(`--ui`).
+OAuth/social login (Google, GitHub) tersedia opsional lewat `config/auth.php` bagian
+`oauth`; akun ber-2FA tetap harus login dengan password + kode. Halaman auth Svelte
+(`--ui`) membutuhkan Node untuk build. Detail di [`docs/auth.md`](docs/auth.md).
 Token API Bearer untuk frontend terpisah tersedia lewat `php smile api:token`
 (lihat `docs/api.md` bagian 7).
 
@@ -323,9 +334,13 @@ dan middleware route `auth.api` / `auth.api:ability`. Kuota per token lewat `thr
 - **Queue** berdriver `sync` (default), `array` (test), dan `database` (MySQL, `SKIP LOCKED`).
   `php smile make:job SendWelcomeEmail` → `Queue::push(...)`; `queue:work` berhenti sendiri
   sehingga aman di cron, dengan `queue:failed` dan `queue:retry`.
+- **Scheduler**: `config/schedule.php` berisi task `name`/`cron`/`command`; `php smile
+  schedule:run` (cron setiap menit) menjalankan task yang jatuh tempo, dengan `--dry-run`,
+  `--force`, dan `--task`.
 - **Notifikasi** multi-channel: `mail` (log/`mail()`/array), `database` (tabel
-  `notifications`, ter-scope per penerima), `webhook` (JSON + HMAC-SHA256, guard SSRF), dan
-  channel kustom di `config/notification.php`.
+  `notifications`, ter-scope per penerima), `webhook` (JSON + HMAC-SHA256, guard SSRF),
+  `fcm` (HTTP v1 + service account), `whatsapp` (Cloud API Meta), dan channel kustom di
+  `config/notification.php`.
 
 Panduan lengkap: [`docs/integration.md`](docs/integration.md). Klien API Svelte
 (`createApiClient`) diekspor dari `@smilecore/aurora`.

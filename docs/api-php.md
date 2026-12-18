@@ -45,13 +45,15 @@ Kelas `final`/interface di bawah ini publik. Kelas `abstract`/non-final ditandai
 | `Api` | `ApiRequest`, `ApiResponse`, `ApiException`, `ApiServiceProvider`, `ListQuery`, `Middleware\ApiVersion` |
 | `Security` | `Csrf`, `RateLimiter` |
 | `Session` | `Session`, `SessionManager`, `SessionStorage` (interface), `FileSessionStorage`, `ArraySessionStorage` |
-| `Cache` | `Cache`, `CacheManager`, `CacheServiceProvider`, `Store` (interface), `FileStore`, `DatabaseStore`, `ArrayStore` |
+| `Cache` | `Cache`, `CacheManager`, `CacheServiceProvider`, `Store` (interface), `FileStore`, `DatabaseStore`, `ArrayStore`, `RedisStore` |
 | `Queue` | `Queue`, `QueueManager`, `QueueServiceProvider`, `QueueDriver` (interface), `SyncQueueDriver`, `ArrayQueueDriver`, `DatabaseQueueDriver`, `Job` (interface), `ConfigurableJob` (interface), `QueueableJob` (extendable), `Worker`, `WorkSummary`, `QueuePayload`, `ReservedJob` |
-| `Notification` | `Notification` (extendable), `Notifier`, `NotificationManager`, `NotificationServiceProvider`, `NotificationChannel` (interface), `NotificationStore` (interface), `Mailer` (interface), `WebhookSender` (interface); `DatabaseChannel`, `MailChannel`, `WebhookChannel`, `DatabaseNotificationStore`, `ArrayMailer`, `LogMailer`, `NativeMailMailer`, `StreamWebhookSender`, `NotificationTarget`, `MailMessage` |
+| `Notification` | `Notification` (extendable), `Notifier`, `NotificationManager`, `NotificationServiceProvider`, `NotificationChannel` (interface), `NotificationStore` (interface), `Mailer` (interface), `WebhookSender` (interface), `FcmSender` (interface); `DatabaseChannel`, `MailChannel`, `WebhookChannel`, `FcmChannel`, `WhatsAppChannel`, `GoogleFcmSender`, `DatabaseNotificationStore`, `ArrayMailer`, `LogMailer`, `NativeMailMailer`, `StreamWebhookSender`, `NotificationTarget`, `MailMessage` |
 | `Audit` | `AuditLogger`, `AuditServiceProvider`, `AuditStore` (interface), `FileAuditStore`, `DatabaseAuditStore` |
-| `Storage` | `StorageManager`, `StorageServiceProvider`, `Disk`, `Upload`, `StoredFile`; `Exception\InvalidPathException`, `Exception\InvalidUploadException` |
+| `Storage` | `StorageManager`, `StorageServiceProvider`, `Disk`, `S3Disk`, `Upload`, `StoredFile`; `Exception\InvalidPathException`, `Exception\InvalidUploadException` |
+| `Theme` | `ThemeManager` |
 | `View` | `View`, `Engine`; `Exception\ViewException` |
-| `Validation` | `ValidationException` |
+| `Validation` | `ValidationException`, `Validator`, `FormRequest` (extendable) |
+| `Schedule` | `CronExpression` |
 | `Event` | `Event`, `EventDispatcher`, `EventServiceProvider`, `EventSubscriber` (interface) |
 | `Diagnostics` | `Doctor`, `Check`, `Report`, `DiagnosticStatus` (enum) |
 | `Exception` | `SmileException` (extendable), `ConfigurationException`, `Handler` |
@@ -76,7 +78,7 @@ Command konkret di namespace SmileCore\Cli\Command, semuanya `final` dan terdaft
 - Generator kelas: `Command\MakeControllerCommand`, `Command\MakeModelCommand`,
   `Command\MakeMigrationCommand`, `Command\MakeMiddlewareCommand`,
   `Command\MakeRequestCommand`, `Command\MakeSeederCommand`,
-  `Command\MakeFactoryCommand`, `Command\MakeJobCommand`
+  `Command\MakeFactoryCommand`, `Command\MakeJobCommand`, `Command\MakeServiceCommand`
 - Generator UI & situs: `Command\MakeAdminCommand`, `Command\MakeDashboardCommand`,
   `Command\MakeLandingCommand`, `Command\MakeLandingPageCommand`
 - Bake: `Command\BakeCommand`
@@ -96,7 +98,12 @@ Command konkret di namespace SmileCore\Cli\Command, semuanya `final` dan terdaft
 - Cache & config: `Command\CacheClearCommand`, `Command\ConfigCacheCommand`,
   `Command\ConfigClearCommand`, `Command\LogRotateCommand`
 - Queue: `Command\QueueWorkCommand`, `Command\QueueFailedCommand`,
-  `Command\QueueRetryCommand`
+  `Command\QueueRetryCommand`, `Command\ScheduleRunCommand`
+- Routing & storage: `Command\RouteCacheCommand`, `Command\RouteClearCommand`,
+  `Command\StorageLinkCommand`
+- Theme: `Command\ThemeListCommand`, `Command\ThemeCurrentCommand`,
+  `Command\ThemeInstallCommand`, `Command\ThemeUseCommand`, `Command\ThemeUpdateCommand`,
+  `Command\ThemeRemoveCommand`, `Command\ThemeCustomizeCommand`, `Command\ThemePreviewCommand`
 
 ### `smilecore/smile` — `SmileCore\Smile\`
 
@@ -109,14 +116,17 @@ Command konkret di namespace SmileCore\Cli\Command, semuanya `final` dan terdaft
 `Auth`, `AuthSessions`, `Gate`, `Rbac`, `User` (extendable), `AuthServiceProvider`, `PasswordBroker`,
 `PasswordHasher`, `PasswordPolicy`, `RememberMe`, `EmailVerification`, `LoginThrottle`,
 `AuthController` (extendable), `LoginController`, `LogoutController`, `RegisterController`,
-`PasswordResetController`, `EmailVerificationController`,
+`PasswordResetController`, `EmailVerificationController`, `LoginHistory`,
 `AuthInstaller`, `InstallResult`, `Api\ApiToken`, `Api\ApiTokenStore`,
 `Api\IssuedApiToken`, `Mail\ResetLinkSender` (interface), `Mail\MailerResetLinkSender`,
 `Mail\FileResetLinkSender`, `Mail\VerificationLinkSender` (interface),
 `Mail\MailerVerificationLinkSender`, `Mail\FileVerificationLinkSender`;
 `Middleware\Authenticate`, `Guest`, `Can`, `ApiAuthenticate`, `ThrottleApiToken`,
 `RememberMeSession`, `Verified`, `TwoFactor`;
-`Http\TwoFactorController`, `Http\TwoFactorChallengeController`, `Http\SessionController`;
+`Http\TwoFactorController`, `Http\TwoFactorChallengeController`, `Http\SessionController`,
+`Http\ProfileController`, `Http\PasswordController`, `Http\LoginHistoryController`,
+`Http\OAuthController`, `Http\UiController`;
+`OAuth\OAuthClient`, `OAuth\SocialAccount`;
 `Exception\TooManyAttemptsException`.
 
 ### `smilecore/ui-generator` — `SmileCore\UiGenerator\`
@@ -164,11 +174,11 @@ SmileCore\Auth\Api\IssuedApiToken
   __construct(string $plainText, SmileCore\Auth\Api\ApiToken $token): void
 
 SmileCore\Auth\Auth
-  __construct(array $config, SmileCore\Auth\LoginThrottle $throttle, SmileCore\Auth\PasswordHasher $hasher, SmileCore\Session\SessionManager $sessions, ?SmileCore\Auth\AuthSessions $authSessions = optional): void
+  __construct(array $config, SmileCore\Auth\LoginThrottle $throttle, SmileCore\Auth\PasswordHasher $hasher, SmileCore\Session\SessionManager $sessions, ?SmileCore\Auth\AuthSessions $authSessions = optional, ?SmileCore\Auth\LoginHistory $history = optional): void
   user(SmileCore\Session\Session $session): ?SmileCore\Auth\User
   check(SmileCore\Session\Session $session): bool
   guest(SmileCore\Session\Session $session): bool
-  attempt(SmileCore\Session\Session $session, string $email, string $password, string $ip): ?SmileCore\Auth\User
+  attempt(SmileCore\Session\Session $session, string $email, string $password, string $ip, ?string $userAgent = optional): ?SmileCore\Auth\User
   login(SmileCore\Session\Session $session, SmileCore\Auth\User $user, ?string $ip = optional, ?string $userAgent = optional): void
   logout(SmileCore\Session\Session $session): void
   rehashPassword(SmileCore\Session\Session $session, SmileCore\Auth\User $user, string $password): void
@@ -216,9 +226,31 @@ SmileCore\Auth\Http\LoginController
   show(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session): Psr\Http\Message\ResponseInterface
   store(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session): Psr\Http\Message\ResponseInterface
 
+SmileCore\Auth\Http\LoginHistoryController
+  __construct(SmileCore\View\Engine $views, SmileCore\Security\Csrf $csrf, SmileCore\Auth\Auth $auth, SmileCore\Auth\LoginHistory $history): void
+  index(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session): Psr\Http\Message\ResponseInterface
+
+SmileCore\Auth\Http\PasswordController
+  __construct(SmileCore\View\Engine $views, SmileCore\Security\Csrf $csrf, SmileCore\Auth\Auth $auth, SmileCore\Auth\PasswordHasher $hasher, SmileCore\Auth\PasswordPolicy $policy, SmileCore\Auth\AuthSessions $sessions, SmileCore\Auth\RememberMe $remember): void
+  show(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session): Psr\Http\Message\ResponseInterface
+  update(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session): Psr\Http\Message\ResponseInterface
+
+SmileCore\Auth\Http\ProfileController
+  __construct(SmileCore\View\Engine $views, SmileCore\Security\Csrf $csrf, SmileCore\Auth\Auth $auth, SmileCore\Foundation\Application $app, SmileCore\Auth\EmailVerification $verification, SmileCore\Auth\Mail\VerificationLinkSender $verificationLinks): void
+  show(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session): Psr\Http\Message\ResponseInterface
+  update(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session): Psr\Http\Message\ResponseInterface
+
 SmileCore\Auth\Http\LogoutController
   __construct(SmileCore\Auth\Auth $auth, SmileCore\Auth\RememberMe $remember): void
   destroy(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session): Psr\Http\Message\ResponseInterface
+
+SmileCore\Auth\Http\OAuthController
+  __construct(SmileCore\View\Engine $views, SmileCore\Security\Csrf $csrf, SmileCore\Auth\Auth $auth, SmileCore\Auth\OAuth\OAuthClient $oauth, SmileCore\Auth\OAuth\SocialAccount $social, SmileCore\Auth\TwoFactor $twoFactor, SmileCore\Auth\PasswordHasher $hasher, SmileCore\Foundation\Application $app): void
+  redirect(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session, string $provider): Psr\Http\Message\ResponseInterface
+  callback(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session, string $provider): Psr\Http\Message\ResponseInterface
+
+SmileCore\Auth\Http\UiController
+  show(Psr\Http\Message\ServerRequestInterface $request, SmileCore\Session\Session $session): Psr\Http\Message\ResponseInterface
 
 SmileCore\Auth\Http\PasswordResetController
   __construct(SmileCore\Auth\PasswordBroker $broker, SmileCore\Auth\PasswordPolicy $policy, SmileCore\Auth\Mail\ResetLinkSender $sender, SmileCore\Foundation\Application $app, SmileCore\View\Engine $views, SmileCore\Security\Csrf $csrf): void
@@ -255,11 +287,17 @@ SmileCore\Auth\Http\TwoFactorController
 
 SmileCore\Auth\Install\AuthInstaller
   __construct(string $basePath): void
-  install(bool $registration = optional): SmileCore\Auth\Install\InstallResult
+  install(bool $registration = optional, bool $ui = optional): SmileCore\Auth\Install\InstallResult
   migrationPath(bool $registration = optional): string
 
 SmileCore\Auth\Install\InstallResult
   __construct(array $written, array $skipped, array $merged): void
+
+SmileCore\Auth\LoginHistory
+  __construct(SmileCore\Database\Connection\Connection $connection, int $retentionDays = optional): void
+  record(?int $userId, string $email, ?string $ip, ?string $userAgent, bool $success): void
+  forUser(int $userId, int $limit = optional): array
+  prune(): int
 
 SmileCore\Auth\LoginThrottle
   __construct(SmileCore\Database\Connection\Connection $connection, int $maxAttempts = optional, int $decaySeconds = optional, int $pruneEvery = optional, int $accountMaxAttempts = optional): void
@@ -318,6 +356,19 @@ SmileCore\Auth\Middleware\Verified
 SmileCore\Auth\Middleware\ThrottleApiToken
   __construct(SmileCore\Security\RateLimiter $limiter, int $maxAttempts = optional, int $decaySeconds = optional): void
   process(Psr\Http\Message\ServerRequestInterface $request, Psr\Http\Server\RequestHandlerInterface $handler): Psr\Http\Message\ResponseInterface
+
+SmileCore\Auth\OAuth\OAuthClient
+  __construct(array $providers = optional, bool $enabled = optional, ?Closure $transport = optional): void
+  enabled(): bool
+  hasProvider(string $name): bool
+  authorizationUrl(string $provider, string $state): string
+  exchangeCode(string $provider, string $code): string
+  fetchUser(string $provider, string $accessToken): array
+
+SmileCore\Auth\OAuth\SocialAccount
+  __construct(SmileCore\Database\Connection\Connection $connection, string $table = optional): void
+  findUserId(string $provider, string $providerUid): ?int
+  link(int $userId, string $provider, string $providerUid, ?string $email, ?string $name): void
 
 SmileCore\Auth\PasswordBroker
   __construct(SmileCore\Database\Connection\Connection $connection, SmileCore\Auth\PasswordHasher $hasher, string $userModel, int $expiresMinutes = optional): void
@@ -549,6 +600,8 @@ SmileCore\Cli\Command\MakeRoleCommand
 
 SmileCore\Cli\Command\MakeSeederCommand
 
+SmileCore\Cli\Command\MakeServiceCommand
+
 SmileCore\Cli\Command\MigrateCommand
 
 SmileCore\Cli\Command\MigrateRollbackCommand
@@ -571,9 +624,33 @@ SmileCore\Cli\Command\RoleAssignCommand
 
 SmileCore\Cli\Command\RoleGrantCommand
 
+SmileCore\Cli\Command\RouteCacheCommand
+
+SmileCore\Cli\Command\RouteClearCommand
+
 SmileCore\Cli\Command\RouteListCommand
 
+SmileCore\Cli\Command\ScheduleRunCommand
+
 SmileCore\Cli\Command\ServeCommand
+
+SmileCore\Cli\Command\StorageLinkCommand
+
+SmileCore\Cli\Command\ThemeCurrentCommand
+
+SmileCore\Cli\Command\ThemeCustomizeCommand
+
+SmileCore\Cli\Command\ThemeInstallCommand
+
+SmileCore\Cli\Command\ThemeListCommand
+
+SmileCore\Cli\Command\ThemePreviewCommand
+
+SmileCore\Cli\Command\ThemeRemoveCommand
+
+SmileCore\Cli\Command\ThemeUpdateCommand
+
+SmileCore\Cli\Command\ThemeUseCommand
 
 SmileCore\Cli\Command\TwoFactorResetCommand
 
@@ -705,6 +782,16 @@ SmileCore\Cache\FileStore
   has(string $key): bool
   flush(): void
   increment(string $key, int $amount = optional, int $seconds = optional): int
+
+SmileCore\Cache\RedisStore
+  __construct(array $config = optional, ?Closure $transport = optional): void
+  get(string $key, mixed $default = optional): mixed
+  put(string $key, mixed $value, int $seconds): void
+  forget(string $key): bool
+  has(string $key): bool
+  flush(): void
+  increment(string $key, int $amount = optional, int $seconds = optional): int
+  __destruct(): void
 
 SmileCore\Cache\Store
   get(string $key, mixed $default = optional): mixed
@@ -1195,6 +1282,18 @@ SmileCore\Notification\DatabaseChannel
   name(): string
   send(mixed $notifiable, SmileCore\Notification\Notification $notification): void
 
+SmileCore\Notification\FcmChannel
+  __construct(SmileCore\Notification\FcmSender $sender): void
+  name(): string
+  send(mixed $notifiable, SmileCore\Notification\Notification $notification): void
+
+SmileCore\Notification\FcmSender
+  send(array $message): int
+
+SmileCore\Notification\GoogleFcmSender
+  __construct(string $projectId, string $serviceAccountPath, int $timeoutSeconds = optional): void
+  send(array $message): int
+
 SmileCore\Notification\DatabaseNotificationStore
   __construct(SmileCore\Database\Connection\Connection $connection, string $table = optional): void
   create(mixed $notifiable, SmileCore\Notification\Notification $notification, array $data): string
@@ -1228,6 +1327,8 @@ SmileCore\Notification\Notification
   toArray(mixed $notifiable): array
   toMail(mixed $notifiable): SmileCore\Notification\MailMessage
   toWebhook(mixed $notifiable): array
+  toWhatsApp(mixed $notifiable): string
+  toFcm(mixed $notifiable): array
   type(): string
 
 SmileCore\Notification\NotificationChannel
@@ -1235,7 +1336,7 @@ SmileCore\Notification\NotificationChannel
   send(mixed $notifiable, SmileCore\Notification\Notification $notification): void
 
 SmileCore\Notification\NotificationManager
-  __construct(array $channels, Psr\Container\ContainerInterface $container, SmileCore\Notification\Mailer $mailer, SmileCore\Notification\NotificationStore $store, SmileCore\Notification\WebhookSender $webhookSender): void
+  __construct(array $channels, Psr\Container\ContainerInterface $container, SmileCore\Notification\Mailer $mailer, SmileCore\Notification\NotificationStore $store, SmileCore\Notification\WebhookSender $webhookSender, ?SmileCore\Notification\FcmSender $fcmSender = optional): void
   channel(string $name): SmileCore\Notification\NotificationChannel
   names(): array
 
@@ -1266,6 +1367,11 @@ SmileCore\Notification\WebhookChannel
 
 SmileCore\Notification\WebhookSender
   post(string $url, string $body, array $headers): int
+
+SmileCore\Notification\WhatsAppChannel
+  __construct(SmileCore\Notification\WebhookSender $sender, string $phoneNumberId, string $token, string $apiVersion = optional): void
+  name(): string
+  send(mixed $notifiable, SmileCore\Notification\Notification $notification): void
 
 SmileCore\Queue\ArrayQueueDriver
   __construct(int $staleAfter = optional): void
@@ -1385,6 +1491,8 @@ SmileCore\Routing\Router
   name(string $name): SmileCore\Routing\Route
   add(string $method, string $path, mixed $action): SmileCore\Routing\Route
   routes(): array
+  export(): array
+  import(array $routes): void
   routeByName(string $name): SmileCore\Routing\Route
   dispatch(Psr\Http\Message\ServerRequestInterface $request): SmileCore\Routing\RouteMatch
 
@@ -1469,6 +1577,14 @@ SmileCore\Storage\Exception\InvalidUploadException
   static imageProcessingUnavailable(): self
   static virusDetected(): self
 
+SmileCore\Storage\S3Disk
+  __construct(array $config, string $name = optional, ?string $urlPrefix = optional, ?Closure $transport = optional): void
+  put(string $path, string $contents): string
+  read(string $path): ?string
+  exists(string $path): bool
+  delete(string $path): bool
+  size(string $path): ?int
+
 SmileCore\Storage\StorageManager
   __construct(array $config, string $basePath): void
   disk(?string $name = optional): SmileCore\Storage\Disk
@@ -1486,6 +1602,11 @@ SmileCore\Storage\Upload
   __construct(SmileCore\Storage\StorageManager $storage, array $config = optional): void
   store(Psr\Http\Message\UploadedFileInterface $file, ?string $directory = optional, ?string $disk = optional): SmileCore\Storage\StoredFile
 
+SmileCore\Schedule\CronExpression
+  __construct(string $expression): void
+  expression(): string
+  matches(?int $timestamp = optional): bool
+
 SmileCore\Support\Str
   static snake(string $value): string
   static plural(string $value): string
@@ -1494,9 +1615,23 @@ SmileCore\Support\Str
   static classBasename(string $class): string
   static studly(string $value): string
 
+SmileCore\Validation\FormRequest
+  rules(): array
+  messages(): array
+  validator(array $data): SmileCore\Validation\Validator
+  validate(array $data): array
+
 SmileCore\Validation\ValidationException
   __construct(array $errors, string $message = optional): void
   static withErrors(array $errors, string $message = optional): self
+
+SmileCore\Validation\Validator
+  static make(array $data, array $rules, array $messages = optional, ?SmileCore\Database\Connection\Connection $connection = optional): self
+  fails(): bool
+  passes(): bool
+  errors(): array
+  validated(): array
+  validate(): array
 
 SmileCore\View\Engine
   __construct(string $path, ?SmileCore\Routing\UrlGenerator $urls = optional): void
@@ -1523,6 +1658,20 @@ SmileCore\View\View
   route(string $name, array $parameters = optional): string
   asset(string $path): string
   component(string $view, array $data = optional): string
+
+SmileCore\Theme\ThemeManager
+  __construct(string $basePath): void
+  root(): string
+  installed(): array
+  current(): ?string
+  activate(string $name): void
+  bundled(string $name): ?string
+  install(string $name, string $sourcePath, bool $force = optional): array
+  remove(string $name, bool $force = optional): array
+  customize(string $name, array $overrides): string
+  resetCustomization(string $name): bool
+  metadata(string $name): array
+  templates(string $name): array
 
 #### `smilecore/landing-studio`
 
@@ -1681,6 +1830,9 @@ Key bersarang `auth.*` dibaca dari array `auth`, bukan dari key datar terpisah.
 | `auth.two_factor.pending_minutes` | `5` |
 | `auth.two_factor.require_system_roles` | `true` |
 | `auth.sessions.retention_days` | `30` |
+| `auth.login_history.retention_days` | `90` |
+| `auth.oauth.enabled` | `false` |
+| `auth.oauth.providers` | `array` |
 | `auth.tokens.table` | `"api_tokens"` |
 | `auth.tokens.touch_interval` | `60` |
 | `auth.tokens.rate_limit` | `120` |
@@ -1698,6 +1850,8 @@ Key bersarang `auth.*` dibaca dari array `auth`, bukan dari key datar terpisah.
 | `notification.channels` | `array` |
 | `notification.channels.mail.transport` | `"log"` |
 | `queue` | `array` |
+| `schedule` | `array` |
+| `schedule.tasks` | `[]` |
 | `security.cors` | `array` |
 | `security.cors.enabled` | `false` |
 | `security.cors.credentials` | `false` |
@@ -1735,7 +1889,7 @@ exception handler global tidak termasuk, dan command yang berjalan terus (mis. `
 | `api:token` | `email` | `--name`, `--abilities`, `--days` | `0`, `1`, `2`, `3`, `4` |
 | `api:token:list` | `email` | `--json` | `0`, `1`, `2`, `3`, `4` |
 | `api:token:revoke` | `email`, `id` | — | `0`, `1`, `2`, `3`, `4` |
-| `auth:install` | — | `--preset`, `--features` | `0`, `2`, `3` |
+| `auth:install` | — | `--preset`, `--features`, `--ui` | `0`, `2`, `3` |
 | `bake` | `type?`, `name?`, `related?`, `relatedName?` | `--from-db`, `--api`, `--ui`, `--table`, `--foreign-key`, `--dry-run`, `--force` | `0`, `1`, `2`, `3`, `4`, `6`, `7`, `8`, `130` |
 | `benchmark` | — | `--iterations` | `0`, `2`, `3` |
 | `cache:clear` | — | — | `0`, `1`, `3` |
@@ -1767,6 +1921,7 @@ exception handler global tidak termasuk, dan command yang berjalan terus (mis. `
 | `make:request` | `name` | — | `0`, `1`, `2`, `3`, `7` |
 | `make:role` | `name` | `--label`, `--system` | `0`, `2`, `3`, `4` |
 | `make:seeder` | `name` | — | `0`, `1`, `2`, `3`, `7` |
+| `make:service` | `name` | — | `0`, `1`, `2`, `3`, `7` |
 | `migrate` | — | `--force` | `0`, `3`, `4` |
 | `migrate:rollback` | — | `--step`, `--force` | `0`, `2`, `3`, `4` |
 | `migrate:status` | — | `--json` | `0`, `3`, `4` |
@@ -1777,7 +1932,19 @@ exception handler global tidak termasuk, dan command yang berjalan terus (mis. `
 | `queue:work` | — | `--queue`, `--max-jobs`, `--once` | `0`, `1`, `2`, `3`, `4` |
 | `role:assign` | `role`, `email` | `--revoke`, `--force` | `0`, `2`, `3`, `4`, `5`, `6` |
 | `role:grant` | `role`, `permission` | `--revoke` | `0`, `3`, `4`, `6` |
+| `route:cache` | — | — | `0`, `1`, `3` |
+| `route:clear` | — | — | `0`, `1`, `3` |
 | `route:list` | — | `--json` | `0`, `3` |
+| `schedule:run` | — | `--force`, `--dry-run`, `--task` | `0`, `1`, `2`, `3` |
+| `storage:link` | — | `--force` | `0`, `1`, `3`, `7` |
+| `theme:current` | — | — | `0`, `3` |
+| `theme:customize` | `name?` | `--accent`, `--radius`, `--font`, `--reset` | `0`, `1`, `3`, `6` |
+| `theme:install` | `name` | `--path`, `--force` | `0`, `1`, `3`, `6` |
+| `theme:list` | — | — | `0`, `3` |
+| `theme:preview` | `name?` | — | `0`, `3`, `6` |
+| `theme:remove` | `name` | `--force` | `0`, `3`, `6`, `8` |
+| `theme:update` | `name` | `--path`, `--force` | `0`, `1`, `3`, `6` |
+| `theme:use` | `name` | — | `0`, `3`, `6` |
 | `serve` | — | `--host`, `--port` | `1`, `2`, `3` |
 | `two-factor:reset` | `email` | — | `0`, `1`, `2`, `3`, `4` |
 | `user:roles` | `email` | `--json` | `0`, `2`, `3`, `4`, `6` |
@@ -1797,6 +1964,8 @@ menghasilkan `created_at` + `updated_at`.
 | `password_reset_tokens` | `id (id)`, `email (string 190, index)`, `token_hash (string 64, index)`, `expires_at (dateTime)`, `used_at (dateTime, nullable)`, `created_at (dateTime)`, `updated_at (dateTime)` |
 | `api_tokens` | `id (id)`, `user_id (bigInteger, index)`, `name (string 120, default api)`, `token_hash (string 64, unique)`, `abilities (text)`, `last_used_at (dateTime, nullable)`, `expires_at (dateTime, nullable, index)`, `created_at (dateTime)`, `updated_at (dateTime)` |
 | `login_attempts` | `id (id)`, `email (string 190)`, `ip (string 45, index)`, `success (boolean, default false)`, `created_at (dateTime)`, `updated_at (dateTime)` |
+| `login_histories` | `id (id)`, `user_id (bigInteger, nullable, index)`, `email (string 190, index)`, `ip (string 45, nullable)`, `user_agent (string 255, nullable)`, `success (boolean, default false)`, `created_at (dateTime, index)`, `updated_at (dateTime, nullable)` |
+| `social_accounts` | `id (id)`, `user_id (bigInteger, index)`, `provider (string 30)`, `provider_uid (string 220, unique)`, `provider_user_id (string 190)`, `email (string 190, nullable)`, `name (string 120, nullable)`, `created_at (dateTime)`, `updated_at (dateTime)` |
 | `remember_tokens` | `id (id)`, `selector (string 32, unique)`, `validator_hash (string 64)`, `user_id (bigInteger, index)`, `password_hash (string 255)`, `expires_at (dateTime, index)`, `created_at (dateTime)`, `updated_at (dateTime)` |
 | `two_factor_authentications` | `id (id)`, `user_id (bigInteger, index)`, `secret (string 255)`, `confirmed_at (dateTime, nullable)`, `recovery_codes (text, nullable)`, `last_used_step (bigInteger, nullable)`, `created_at (dateTime)`, `updated_at (dateTime)` |
 | `auth_sessions` | `id (id)`, `session_hash (string 64, unique)`, `user_id (bigInteger, index)`, `ip (string 45, nullable)`, `user_agent (string 255, nullable)`, `created_at (dateTime)`, `updated_at (dateTime)` |
@@ -1821,14 +1990,26 @@ Path output dan bentuk akhir file dijaga test generator, bukan tabel ini.
 |---|---|
 | `packages/auth/stubs/config.php` | `REGISTRATION` |
 | `packages/auth/stubs/migration-indexes.php` | — |
+| `packages/auth/stubs/migration-login-history.php` | — |
+| `packages/auth/stubs/migration-oauth.php` | — |
 | `packages/auth/stubs/migration-two-factor.php` | — |
 | `packages/auth/stubs/migration.php` | — |
 | `packages/auth/stubs/migration-sessions.php` | — |
 | `packages/auth/stubs/model.php` | — |
 | `packages/auth/stubs/routes.php` | — |
+| `packages/auth/stubs/ui/app-css.stub` | — |
+| `packages/auth/stubs/ui/app.stub` | — |
+| `packages/auth/stubs/ui/index.stub` | — |
+| `packages/auth/stubs/ui/main.stub` | — |
+| `packages/auth/stubs/ui/package.stub` | — |
+| `packages/auth/stubs/ui/vite-config.stub` | — |
 | `packages/auth/stubs/views/auth/forgot.php` | — |
 | `packages/auth/stubs/views/auth/layout.php` | — |
 | `packages/auth/stubs/views/auth/login.php` | — |
+| `packages/auth/stubs/views/auth/login-history.php` | — |
+| `packages/auth/stubs/views/auth/password.php` | — |
+| `packages/auth/stubs/views/auth/profile.php` | — |
+| `packages/auth/stubs/views/auth/svelte.php` | — |
 | `packages/auth/stubs/views/auth/register.php` | — |
 | `packages/auth/stubs/views/auth/sessions.php` | — |
 | `packages/auth/stubs/views/auth/reset.php` | — |
@@ -1859,6 +2040,7 @@ Path output dan bentuk akhir file dijaga test generator, bukan tabel ini.
 | `packages/cli/stubs/model.stub` | `CLASS`, `TABLE` |
 | `packages/cli/stubs/request.stub` | `CLASS`, `LABEL` |
 | `packages/cli/stubs/seeder.stub` | `CLASS` |
+| `packages/cli/stubs/service.stub` | `CLASS`, `LABEL` |
 | `packages/ui-generator/stubs/admin/api.stub` | — |
 | `packages/ui-generator/stubs/admin/app-css.stub` | — |
 | `packages/ui-generator/stubs/admin/app.stub` | — |

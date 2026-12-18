@@ -243,8 +243,10 @@ Yang dijamin:
 Untuk mengirim file private ke pengguna, gunakan `Response::file($path, $downloadName)` dari
 controller setelah memeriksa otorisasi — jangan menaruh dokumen rahasia di disk `public`.
 
-Belum ada: adapter S3-compatible. Driver storage selain `local` ditolak dengan pesan
-konfigurasi yang jelas.
+Driver `local` dan `s3` tersedia. `S3Disk` menandatangani request dengan AWS SigV4
+(SHA-256 payload), memvalidasi path per segmen seperti disk lokal, dan menolak konfigurasi
+bucket/region/kredensial yang kosong. Kredensial S3 dan Redis harus berasal dari `.env`,
+tidak pernah dari `public/` atau kode yang di-commit.
 
 ## 6. Audit log
 
@@ -420,9 +422,11 @@ setiap request mengompilasi ulang seluruh framework.
 
 ## 11. Batasan PHASE 6
 
-- Belum ada: scheduler (`schedule:run`; `queue:work` sudah tersedia sejak PHASE 9) dan
-  adapter S3-compatible. Re-encode gambar dan pemindaian antivirus ClamAV tersedia sebagai
-  opsi konfigurasi upload.
+- Driver storage `local` dan `s3` (SigV4) tersedia; kredensial wajib diisi sendiri.
+  Cache Redis memakai koneksi TCP RESP murni PHP; Redis queue belum tersedia.
+  Re-encode gambar dan pemindaian antivirus ClamAV tersedia sebagai opsi konfigurasi
+  upload. OAuth memverifikasi `state` sesi sekali pakai, menolak akun ber-2FA lewat OAuth,
+  dan hanya membuat akun baru bila registrasi aktif.
 - Rate limit dan `login_attempts.ip` memakai alamat visitor dari `ClientIp::from()`
   (lihat §1.1), bukan `REMOTE_ADDR`; daftarkan proxy tepercaya agar alamatnya benar.
 - `config:cache` tidak mendeteksi perubahan `.env`; deployment harus menjalankannya ulang.

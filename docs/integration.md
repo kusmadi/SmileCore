@@ -187,6 +187,8 @@ Penerima boleh berupa objek dengan `getKey()` (model) dan `toArray()`, array
 | `mail` | `MailMessage` (subject, baris, aksi). Transport: `log` (default), `mail` (`mail()`), `array` (test) |
 | `database` | Baris di tabel `notifications`, ter-scope per tipe + id penerima |
 | `webhook` | POST JSON, tanda tangan HMAC-SHA256 opsional |
+| `fcm` | Firebase Cloud Messaging HTTP v1; token perangkat dari `routeNotificationFor('fcm')` |
+| `whatsapp` | WhatsApp Cloud API (Meta) teks; nomor dari `routeNotificationFor('whatsapp')` |
 
 Konfigurasi ada di `config/notification.php`. Transpor email `log` menulis ke
 `storage/logs/mail.log`; tidak ada email yang keluar sampai Anda memilih `mail` atau
@@ -240,7 +242,33 @@ Pengirim memakai stream PHP (tanpa cURL), hanya POST, tidak mengikuti redirect, 
 host loopback/privat kecuali `allow_private`. DNS rebinding tetap mungkin; jangan arahkan
 webhook ke URL yang tidak dipercaya dan selalu verifikasi tanda tangan.
 
-### Channel kustom (FCM, WhatsApp, Slack, ...)
+### FCM dan WhatsApp
+
+Aktifkan channel di `config/notification.php` dan isi kredensial lewat `.env`:
+
+```dotenv
+FCM_PROJECT_ID=proyek-firebase
+FCM_SERVICE_ACCOUNT=storage/app/firebase-service-account.json
+WHATSAPP_PHONE_NUMBER_ID=1234567890
+WHATSAPP_TOKEN=token-cloud-api
+WHATSAPP_API_VERSION=v20.0
+```
+
+- `fcm` memakai HTTP v1 dengan service account Google: `GoogleFcmSender` membuat JWT RS256,
+  menukar token OAuth ke `token_uri`, lalu mengirim ke
+  `https://fcm.googleapis.com/v1/projects/<project>/messages:send`. Service account JSON
+  disimpan di luar `public/`; path relatif dihitung dari akar proyek. `Notification`
+  menyediakan `toFcm()` (judul, isi, data string) dan penerima mengembalikan token perangkat
+  dari `routeNotificationFor('fcm')` (string atau `['token' => ...]`).
+- `whatsapp` memanggil `https://graph.facebook.com/<versi>/<phone_number_id>/messages`
+  dengan `Authorization: Bearer <token>`. Isi teks diambil dari `Notification::toWhatsApp()`
+  (default `message`/`subject` di `toArray()`); nomor dari `routeNotificationFor('whatsapp')`
+  (string atau `['to' => ...]`) dinormalisasi menjadi digit. Non-2xx menghasilkan
+  `SmileException`. Pengiriman memakai `WebhookSender` yang sama (stream PHP, tanpa cURL).
+- `FcmSender` adalah batas antarmuka; test memakai pengganti tanpa jaringan. Bila
+  kredensial belum diisi, pengiriman gagal dengan pesan konfigurasi yang jelas.
+
+### Channel kustom (Slack, ...)
 
 ```php
 // config/notification.php
@@ -308,9 +336,14 @@ Buat token di server: `php smile api:token <email> --abilities=students.read --d
 
 ## 5. Batasan
 
-- Belum ada scheduler (`schedule:run`) atau worker daemon; gunakan cron + `queue:work`.
-- Queue hanya MySQL/MariaDB (sama dengan dukungan database v1); belum ada adapter Redis.
+- Tidak ada worker daemon; `queue:work` dan task terjadwal dijalankan lewat cron. Scheduler
+  `schedule:run` membaca task dari `config/schedule.php` (lihat [CLI](cli.md)); belum ada
+  jadwal berbasis closure di config.
+- Queue hanya MySQL/MariaDB (sama dengan dukungan database v1); belum ada driver queue Redis.
+  Cache Redis (`CACHE_DRIVER=redis` / store `redis`, koneksi TCP RESP murni PHP) dan disk
+  S3-compatible (`driver=s3`, SigV4 murni PHP) tersedia; keduanya butuh layanan eksternal
+  nyata untuk produksi.
 - Email hanya `log`, `mail()`, dan `array`; SMTP/API provider adalah adapter aplikasi.
-- FCM/WhatsApp belum dibangun; gunakan channel kustom.
+- FCM membutuhkan service account Google; WhatsApp membutuhkan kredensial Cloud API Meta.
 - Webhook tidak retry otomatis; bungkus pengiriman dalam job queue bila butuh retry.
 - Panel admin masih SPA tanpa SSR (batasan PHASE 8).

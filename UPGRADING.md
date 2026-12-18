@@ -16,7 +16,7 @@ data dari rilis publik sebelumnya.
 |---|---|
 | API PHP | Dibekukan di `docs/api-php.md` (kelas §2, signature §2b, config §2c, CLI §2d, skema auth §2e, stub §2f). Tidak ada kelas/method publik yang dihapus pada siklus ini. |
 | Nama paket | Paket generator `smilecore/bake` berganti nama menjadi `smilecore/smile`, namespace `SmileCore\Bake` menjadi `SmileCore\Smile`. Perintah CLI `php smile bake` tidak berubah. |
-| CLI | `db:backup` ditambahkan. Exit code per command dan tabel kode di `docs/cli.md` kini dibekukan test kontrak. `schedule:run` dan `route:cache` **tidak** disediakan dan bukan bagian dari kontrak. |
+| CLI | `db:backup`, `log:rotate`, `make:service`, `schedule:run`, `route:cache`, `route:clear`, `storage:link`, dan `theme:*` ditambahkan. Exit code per command dan tabel kode di `docs/cli.md` kini dibekukan test kontrak. |
 | Skema database inti | Tidak berubah. Migration auth (`users`, `password_reset_tokens`, `api_tokens`, `login_attempts`, `roles`, `permissions`, `role_permission`, `user_role`) tetap sama. |
 | Config | Default `app.name`, `app.url`, `api.middleware`, `api.versions`, `auth.model`, dan `security.*` didokumentasikan ulang sesuai file config bawaan; tidak ada key yang dihapus. |
 | Dokumentasi | `docs/testing.md`, `docs/deployment.md`, laporan security/performance/compatibility Fase 12. |
@@ -71,9 +71,7 @@ data dari rilis publik sebelumnya.
    `storage/logs/mail.log`. Binding `ResetLinkSender`/`VerificationLinkSender` masih bisa
    diganti bila aplikasi punya transport sendiri.
 
-7. Bila deployment memakai cron, jadwalkan `queue:work --max-jobs=100`; worker berhenti
-   saat antrean kosong atau batas tercapai. Jangan mencari `--stop-when-empty`,
-   `schedule:run`, atau `route:cache`; ketiganya tidak ada.
+7. Bila deployment memakai cron, jadwalkan `schedule:run` setiap menit atau `queue:work --max-jobs=100`; keduanya berhenti sendiri. Jangan mencari `--stop-when-empty`; gunakan `--max-jobs`. Tidak ada `route:cache`.
 
 8. Jalankan gate aplikasi: `php smile route:list`, `php smile migrate:status`, dan
    smoke test halaman/endpoint utama. Untuk proyek baru, lihat `docs/deployment.md`.
@@ -119,6 +117,6 @@ php smile db:backup --output=storage/backups/pre-upgrade.sql
 - [ ] `php smile doctor` tidak melaporkan FAIL.
 - [ ] `config:clear`/`config:cache` dijalankan pada environment yang tepat.
 - [ ] Reset password memakai mailer produksi (bila fitur dipakai).
-- [ ] Cron hanya menjalankan `queue:work --max-jobs=100` (bukan `--stop-when-empty`).
+- [ ] Cron menjalankan `schedule:run` atau `queue:work --max-jobs=100` (bukan `--stop-when-empty`).
 - [ ] Smoke test login, CRUD utama, dan endpoint API lulus.
 - [ ] Backup database sebelum dan sesudah upgrade tersedia.

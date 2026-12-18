@@ -12,6 +12,7 @@ composer require smilecore/auth
 php smile auth:install                       # interaktif
 php smile auth:install --preset=standard
 php smile auth:install --no-interaction --features=login,reset,rbac
+php smile auth:install --ui                   # + UI Svelte 5 di resources/js/auth/
 ```
 
 Installer menulis `config/auth.php`, migration, route, `app/Models/User.php`, dan view.
@@ -50,20 +51,24 @@ Installer menambahkan provider itu ke `bootstrap/app.php` dan route auth ke
 | `two_factor.recovery_codes` | Jumlah kode pemulihan per akun | `10` |
 | `two_factor.pending_minutes` | Batas waktu menyelesaikan tantangan setelah password | `5` |
 | `two_factor.require_system_roles` | Wajibkan 2FA untuk pengguna role `is_system` | `true` |
+| `login_history.retention_days` | Retensi riwayat percobaan login | `90` |
+| `sessions.retention_days` | Retensi daftar perangkat | `30` |
 | `redirects.login` | Tujuan redirect middleware `auth` | `'/login'` |
 | `redirects.home` | Tujuan redirect middleware `guest` | `'/'` |
 | `tokens.table` | Nama tabel token API | `'api_tokens'` |
 | `tokens.touch_interval` | Interval pembaruan `last_used_at` (detik) | `60` |
 | `tokens.rate_limit` | Batas request per token | `120` |
 | `tokens.rate_limit_window` | Jendela rate limit (menit) | `1` |
+| `oauth.enabled` | Aktifkan login OAuth/social | `false` |
+| `oauth.providers` | Kredensial per penyedia (`google`, `github`: `client_id`, `client_secret`, `redirect_uri`) | `array` (env `GOOGLE_*`, `GITHUB_*`) |
 
 Daftar key ini juga dibekukan di [API PHP publik](api-php.md) §2c.
 
 ## Tabel database
 
-`users`, `password_reset_tokens`, `api_tokens`, `login_attempts`, `remember_tokens`,
-`two_factor_authentications`, `auth_sessions`, `roles`, `permissions`, `role_permission`,
-`user_role`.
+`users`, `password_reset_tokens`, `api_tokens`, `login_attempts`, `login_histories`,
+`remember_tokens`, `two_factor_authentications`, `auth_sessions`, `social_accounts`,
+`roles`, `permissions`, `role_permission`, `user_role`.
 
 Nama tabel dan kolom adalah API publik: perubahannya butuh migration baru dan kenaikan
 versi mayor. Migration yang sudah dirilis tidak boleh diedit.
@@ -235,6 +240,29 @@ Instalasi lama mendapat migration `*_add_auth_sessions.php` dan view
 `resources/views/auth/sessions.php` dari `php smile auth:install`. Route baru tidak ditimpa;
 salin tiga baris dari `packages/auth/stubs/routes.php` ke `routes/auth.php` aplikasi.
 
+## Profil, ubah password, dan riwayat login
+
+Semua route berikut butuh sesi login (middleware `auth`) dan dilindungi CSRF:
+
+- `GET /account/profile` / `POST /account/profile`: ubah `name` dan `email`. Email
+dinormalisasi huruf kecil, harus valid dan unik (409 tidak dipakai; kesalahan ditampilkan
+sebagai 422). Bila verifikasi email aktif dan email berubah, `email_verified_at` dikosongkan
+dan tautan verifikasi baru dikirim ke alamat baru. Sesi saat ini tidak berakhir.
+- `GET /account/password` / `POST /account/password`: field `current_password`, `password`,
+`password_confirmation`. Password saat ini wajib benar; password baru mengikuti
+`PasswordPolicy` (minimal 10 karakter, daftar password umum, tidak memuat email/nama).
+Setelah berhasil: hash password diperbarui, session id diregenerasi, sesi perangkat lain
+dicabut, dan semua token “Ingat saya” pengguna dihapus.
+- `GET /account/login-history`: menampilkan maksimal 50 percobaan login terbaru milik akun
+(berhasil/gagal, waktu UTC, IP, user agent). Riwayat ditulis oleh `Auth::attempt()` ke tabel
+`login_histories`; baris lebih tua dari `auth.login_history.retention_days` (default 90)
+dibersihkan berkala. Percobaan untuk email tak dikenal disimpan tanpa `user_id` sehingga
+tidak tampil di akun mana pun.
+
+Instalasi lama mendapat migration `*_add_auth_login_history.php` dan tiga view baru dari
+`php smile auth:install`; route baru tidak ditimpa, salin blok route akun dari
+`packages/auth/stubs/routes.php` ke `routes/auth.php` aplikasi.
+
 ## Pengiriman email
 
 Tautan reset password dan verifikasi email memakai mailer notifikasi yang sama dengan
@@ -287,6 +315,34 @@ satu sumber tidak dapat membanjiri kotak masuk orang lain. `POST /reset-password
 `throttle:10,15` agar percobaan token tidak dapat dilakukan tanpa batas. Keduanya memakai
 kunci method + path + alamat IP.
 
+## OAuth/social login
+
+Login OAuth2 tersedia untuk penyedia `google` dan `github`. Nonaktif secara default; isi
+`oauth.enabled => true` dan `client_id`/`client_secret` di `config/auth.php` (atau env
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`).
+Redirect URI yang didaftarkan di penyedia: `<app.url>/auth/oauth/<provider>/callback`.
+
+Route: `GET /auth/oauth/{provider}/redirect` (`oauth.redirect`) dan
+`GET /auth/oauth/{provider}/callback` (`oauth.callback`), keduanya `guest` + throttle.
+`OAuthController` membuat dan memverifikasi `state` di sesi, menukar kode dengan token,
+mengambil profil, lalu menautkan atau membuat akun di tabel `social_accounts`
+(`user_id`, `provider`, `provider_uid`, `provider_user_id`, `email`, `name`).
+
+Aturan keamanan: pembuatan akun baru hanya bila `registration` aktif; akun dengan 2FA
+terkonfirmasi ditolak lewat OAuth (redirect `/login?oauth=two_factor`) dan harus login
+dengan password + kode; akun nonaktif dan email belum terverifikasi juga ditolak bila
+verifikasi aktif. Instalasi lama mendapat migration `*_add_oauth_social_accounts.php`
+dan route OAuth saat `auth:install` dijalankan ulang.
+
+## UI Svelte (`--ui`)
+
+`auth:install --ui` menambahkan route `GET /auth` (`auth.ui`) dengan
+`UiController` yang menyajikan `resources/views/auth/svelte.php`, lalu menulis proyek
+Svelte 5 minimal di `resources/js/auth/` (`package.json`, `vite.config.ts`, `index.html`,
+`src/main.ts`, `src/app.css`, `src/App.svelte`). Build membutuhkan Node:
+`cd resources/js/auth && npm install && npm run build`; tanpa build, halaman menampilkan
+instruksi build.
+
 ## Middleware
 
 | Shorthand | Kelas | Fungsi |
@@ -315,7 +371,7 @@ aktif kecuali diberi `--force`.
   `rehashPassword()`.
 - `Gate` — `define()`, `allows()`, `denies()`.
 - `Rbac` — `roles()`, `hasRole()`, `isSystem()`, `permissions()`, `hasPermission()`.
-- `PasswordBroker`, `PasswordHasher`, `PasswordPolicy`, `LoginThrottle`, `ApiTokenStore`.
+- `PasswordBroker`, `PasswordHasher`, `PasswordPolicy`, `LoginThrottle`, `LoginHistory`, `ApiTokenStore`.
 - `TwoFactor` — `isEnabledFor()`, `beginEnrollment()`, `confirmEnrollment()`, `verify()`,
   `verifyRecoveryCode()`, `regenerateRecoveryCodes()`, `disable()`, `beginPending()`,
   `pendingUser()`. Accessor secret terdekripsi (`secretFor()`, `provisioningUri()`) dan
