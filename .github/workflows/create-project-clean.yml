@@ -5,9 +5,14 @@ name: Clean create-project
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versi yang diuji (kosong = ambil dari packages/framework/composer.json)'
+        required: false
+        default: ''
   push:
     tags:
-      - '1.*'
+      - '*.*.*'
 
 permissions:
   contents: read
@@ -40,11 +45,28 @@ jobs:
           tools: composer:v2
           coverage: none
 
+      - name: Resolve version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="$INPUT_VERSION"
+          else
+            VERSION="$(php -r '$d = json_decode(file_get_contents("packages/framework/composer.json"), true); echo $d["version"] ?? "";')"
+          fi
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$'; then
+            echo "Versi tidak valid: $VERSION" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versi yang diuji: $VERSION"
+
       - name: Create test database
         run: mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS smilecore_clean CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 
       - name: Build app template
-        run: php tools/build-app-template.php --output="$RUNNER_TEMP/smilesrc/app-template"
+        run: php tools/build-app-template.php --output="$RUNNER_TEMP/smilesrc/app-template" --version="${{ steps.version.outputs.version }}"
 
       - name: Configure temporary Composer home with path repositories
         run: |
@@ -58,12 +80,16 @@ jobs:
           done
 
       - name: Run composer create-project
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           export COMPOSER_HOME="$RUNNER_TEMP/composer-home"
           cd "$RUNNER_TEMP/smilesrc"
-          composer create-project smilecore/app sekolah-demo 1.0.0-rc --stability=RC --no-interaction --prefer-dist
+          composer create-project smilecore/app sekolah-demo "$VERSION" --stability=RC --no-interaction --prefer-dist
 
       - name: Verify generated project
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           cd "$RUNNER_TEMP/smilesrc/sekolah-demo"
           test -f .env
@@ -74,7 +100,7 @@ jobs:
           KEY="$(sed -n 's/^APP_KEY=//p' .env | tr -d '\"')"
           test "${#KEY}" -eq 64
           printf '%s' "$KEY" | grep -Eq '^[0-9a-f]+$'
-          php smile version | grep -q 'SmileCore 1.0.0-rc'
+          php smile version | grep -Fq "SmileCore ${VERSION}"
           php smile doctor
           php smile migrate
           php smile migrate:status
