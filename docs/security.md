@@ -423,7 +423,7 @@ setiap request mengompilasi ulang seluruh framework.
 |---|---|
 | SQL injection | Semua nilai lewat prepared statement; identifier divalidasi (PHASE 3) |
 | XSS | Escape view + CSP nonce |
-| CSRF | Token per session, semua non-GET (kecuali `csrf_except`) |
+| CSRF | Token per session, semua non-GET (kecuali `csrf_except`; `Authorization: Bearer` hanya dikecualikan untuk route `/api/*`) |
 | IDOR | Cek otorisasi per resource adalah tanggung jawab controller; `can:` tersedia |
 | Brute-force | Login throttle (DB) + `throttle` route (cache) + batas kode 2FA per pengguna+IP (DB, bertahan saat login ulang) |
 | Account enumeration | Pesan error identik + verifikasi terhadap hash dummy saat email tidak dikenal, sehingga waktu respons tidak membedakan akun ada/tidak |
