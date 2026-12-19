@@ -14,17 +14,18 @@ membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
 Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git` dan branch
-`main` sudah di-push sampai commit dokumentasi terbaru `26216fc` (20 Desember 2026); commit
-itu menjadi HEAD `main` saat pemeriksaan ini. Status terakhir (20 Desember 2026): tag anotasi
-`1.0.0-rc` sudah menunjuk commit `99d2662` (satu commit di belakang `26216fc`), dan workflow
-CI, Docs, serta Clean create-project **hijau** di commit `99d2662`. Run CI `50553247662` sukses untuk ketujuh job
+`main` sudah di-push sampai commit `81925a8` (20 Desember 2026); commit itu menjadi HEAD
+`main` terbaru. Status terakhir (20 Desember 2026): tag anotasi `1.0.0-rc` menunjuk commit
+`99d2662` (3 commit di belakang `81925a8`), dan workflow CI, Docs, serta Clean create-project
+**hijau** di commit `99d2662`. Run CI `50553247662` sukses untuk ketujuh job
 (PHP 8.4/8.5/8.6 × MySQL 8.0/MariaDB 10.6, Static analysis/OpenAPI, Browser E2E); run Docs
 `50553247658` dan Clean create-project `50553247719` juga sukses. Kegagalan PHPUnit sebelumnya
 (sejak `2d351ac`) disebabkan 3 warning dari `rmdir` pada symlink `public/storage` di
 `tests/Support/TempProject.php`; commit `c444f22` memperbaikinya.
 `tools/split-packages.sh --version=1.0.0-rc --force` sudah dijalankan dan lulus; `build/split`
 berisi 8 repo bare, dan `tools/check-split-packages.sh --version=1.0.0-rc` lulus untuk 8 repo.
-Paket
+Langkah membuat 8 repo GitHub kosong serta perintah `push --mirror` sudah disiapkan (§4),
+tetapi belum dijalankan; belum ada push ke repo paket atau publikasi. Paket
 belum dipublikasikan ke Packagist (`https://repo.packagist.org/p2/smilecore/framework.json`
 masih `404`). Karena itu `composer create-project smilecore/app` dari Packagist masih gagal
 dengan "Could not find package"; pemasangan hanya bisa diuji dari repositori `path` lokal
@@ -110,8 +111,9 @@ bash tools/check-split-packages.sh --version=1.0.0-rc
 2. Buat delapan repositori kosong di GitHub (mis. `kusmadi/smilecore-framework`,
    `kusmadi/smilecore-cli`, `kusmadi/smilecore-smile`, `kusmadi/smilecore-auth`,
    `kusmadi/smilecore-ui-generator`, `kusmadi/smilecore-landing-studio`,
-   `kusmadi/smilecore-theme-aurora`, `kusmadi/smilecore-app`). Untuk setiap repo bare,
-   tambah remote dan push branch + tag:
+   `kusmadi/smilecore-theme-aurora`, `kusmadi/smilecore-app`). Langkah ini dan perintah
+   `push --mirror` di bawah sudah disiapkan, tetapi belum dijalankan sampai pemilik proyek
+   menyetujui publikasi. Untuk setiap repo bare, tambah remote dan push branch + tag:
 
 ```bash
 git --git-dir=build/split/framework.git remote add origin <URL-repo-framework>
