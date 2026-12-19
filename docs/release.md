@@ -20,8 +20,10 @@ Clean create-project **hijau** di commit itu. Run CI `50553247662` sukses untuk 
 (PHP 8.4/8.5/8.6 × MySQL 8.0/MariaDB 10.6, Static analysis/OpenAPI, Browser E2E); run Docs
 `50553247658` dan Clean create-project `50553247719` juga sukses. Kegagalan PHPUnit sebelumnya
 (sejak `2d351ac`) disebabkan 3 warning dari `rmdir` pada symlink `public/storage` di
-`tests/Support/TempProject.php`; commit `c444f22` memperbaikinya. `build/split` sudah dibuat
-dan `tools/check-split-packages.sh --version=1.0.0-rc` lulus untuk 8 repo. Paket
+`tests/Support/TempProject.php`; commit `c444f22` memperbaikinya.
+`tools/split-packages.sh --version=1.0.0-rc --force` sudah dijalankan dan lulus; `build/split`
+berisi 8 repo bare, dan `tools/check-split-packages.sh --version=1.0.0-rc` lulus untuk 8 repo.
+Paket
 belum dipublikasikan ke Packagist (`https://repo.packagist.org/p2/smilecore/framework.json`
 masih `404`). Karena itu `composer create-project smilecore/app` dari Packagist masih gagal
 dengan "Could not find package"; pemasangan hanya bisa diuji dari repositori `path` lokal
@@ -221,6 +223,12 @@ Diperiksa 14–19 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
 - [x] Tag anotasi `1.0.0-rc` dipindah ke commit `99d2662` dan di-push ke origin (20 Desember
       2026). CI (`50553247662`), Docs (`50553247658`), dan Clean create-project
       (`50553247719`) hijau di commit `99d2662`.
+- [x] Split paket (20 Desember 2026): `bash tools/split-packages.sh --version=1.0.0-rc
+      --force` lulus dan membuat 8 repo bare di `build/split` (tanpa remote): `framework`
+      (`b248d91`), `cli` (`62ae61a`), `smile` (`b31a0ed`), `auth` (`eae9520`), `ui-generator`
+      (`6e80349`), `landing-studio` (`7916013`), `theme-aurora` (`c42290c`), dan `app`
+      (templat). `bash tools/check-split-packages.sh --version=1.0.0-rc` lulus: kedelapan repo
+      `OK` dengan branch `main` dan tag anotasi `1.0.0-rc`. Belum ada push atau publikasi.
 - [x] Perbaikan keamanan (19 Desember 2026): commit `34e7bf6` memuat RateLimiter atomik,
       perbaikan SSRF webhook, path traversal Landing Studio/Builder/Publisher, pengerasan auth
       (OAuth email terverifikasi, throttle 2FA/login, batas panjang input, reset password
