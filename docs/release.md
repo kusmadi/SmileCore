@@ -14,9 +14,10 @@ membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
 Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git` dan branch
-`main` sudah di-push sampai commit `99d2662` (20 Desember 2026). Status terakhir (20 Desember
-2026): tag anotasi `1.0.0-rc` sudah menunjuk commit `99d2662`, dan workflow CI, Docs, serta
-Clean create-project **hijau** di commit itu. Run CI `50553247662` sukses untuk ketujuh job
+`main` sudah di-push sampai commit dokumentasi terbaru `26216fc` (20 Desember 2026); commit
+itu menjadi HEAD `main` saat pemeriksaan ini. Status terakhir (20 Desember 2026): tag anotasi
+`1.0.0-rc` sudah menunjuk commit `99d2662` (satu commit di belakang `26216fc`), dan workflow
+CI, Docs, serta Clean create-project **hijau** di commit `99d2662`. Run CI `50553247662` sukses untuk ketujuh job
 (PHP 8.4/8.5/8.6 × MySQL 8.0/MariaDB 10.6, Static analysis/OpenAPI, Browser E2E); run Docs
 `50553247658` dan Clean create-project `50553247719` juga sukses. Kegagalan PHPUnit sebelumnya
 (sejak `2d351ac`) disebabkan 3 warning dari `rmdir` pada symlink `public/storage` di
