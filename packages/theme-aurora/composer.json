@@ -1,9 +1,26 @@
 {
     "name": "smilecore/theme-aurora",
-    "description": "SmileCore Aurora UI design system: tokens, prebuilt assets, Svelte 5 components.",
+    "description": "SmileCore Aurora UI design system: tokens, prebuilt assets, application shell, and Svelte 5 components.",
     "type": "library",
     "license": "MIT",
     "version": "1.0.0-rc",
+    "homepage": "https://github.com/kusmadi/SmileCore",
+    "support": {
+        "issues": "https://github.com/kusmadi/SmileCore/issues",
+        "source": "https://github.com/kusmadi/SmileCore"
+    },
+    "keywords": [
+        "php",
+        "design-system",
+        "ui",
+        "svelte",
+        "components"
+    ],
+    "authors": [
+        {
+            "name": "SmileCodes Teknologi Indonesia"
+        }
+    ],
     "require": {
         "php": ">=8.4.1"
     },

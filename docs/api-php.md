@@ -746,6 +746,7 @@ SmileCore\Cache\ArrayStore
   has(string $key): bool
   flush(): void
   increment(string $key, int $amount = optional, int $seconds = optional): int
+  incrementWindow(string $key, int $seconds): array
 
 SmileCore\Cache\Cache
   __construct(SmileCore\Cache\Store $store, string $prefix = optional): void
@@ -758,6 +759,7 @@ SmileCore\Cache\Cache
   forget(string $key): bool
   flush(): void
   increment(string $key, int $amount = optional, int $seconds = optional): int
+  incrementWindow(string $key, int $seconds): array
   store(): SmileCore\Cache\Store
 
 SmileCore\Cache\CacheManager
@@ -776,6 +778,7 @@ SmileCore\Cache\DatabaseStore
   has(string $key): bool
   flush(): void
   increment(string $key, int $amount = optional, int $seconds = optional): int
+  incrementWindow(string $key, int $seconds): array
 
 SmileCore\Cache\FileStore
   __construct(string $directory): void
@@ -785,6 +788,7 @@ SmileCore\Cache\FileStore
   has(string $key): bool
   flush(): void
   increment(string $key, int $amount = optional, int $seconds = optional): int
+  incrementWindow(string $key, int $seconds): array
 
 SmileCore\Cache\RedisStore
   __construct(array $config = optional, ?Closure $transport = optional): void
@@ -794,6 +798,7 @@ SmileCore\Cache\RedisStore
   has(string $key): bool
   flush(): void
   increment(string $key, int $amount = optional, int $seconds = optional): int
+  incrementWindow(string $key, int $seconds): array
   __destruct(): void
 
 SmileCore\Cache\Store
@@ -803,6 +808,7 @@ SmileCore\Cache\Store
   has(string $key): bool
   flush(): void
   increment(string $key, int $amount = optional, int $seconds = optional): int
+  incrementWindow(string $key, int $seconds): array
 
 SmileCore\Config\Config
   __construct(array $items = optional): void
@@ -1510,6 +1516,7 @@ SmileCore\Security\Csrf
 
 SmileCore\Security\RateLimiter
   __construct(SmileCore\Cache\Cache $cache, string $prefix = optional): void
+  attempt(string $key, int $maxAttempts, int $decaySeconds): array
   hit(string $key, int $decaySeconds): int
   attempts(string $key): int
   tooManyAttempts(string $key, int $maxAttempts): bool

@@ -16,6 +16,7 @@ use SmileCore\Http\Middleware\ThrottleRequests;
 use SmileCore\Http\Middleware\TrustProxies;
 use SmileCore\Http\Response;
 use SmileCore\Security\RateLimiter;
+use SmileCore\Tests\Support\TempProject;
 
 final class RateLimiterTest extends TestCase
 {
@@ -39,17 +40,135 @@ final class RateLimiterTest extends TestCase
         self::assertFalse($limiter->tooManyAttempts('ip', 3));
     }
 
-    public function testNewWindowReplacesAnExpiredTimer(): void
+    public function testNewWindowReplacesAnExpiredWindow(): void
     {
         $cache = new Cache(new ArrayStore());
         $limiter = new RateLimiter($cache);
 
-        $cache->put('rate:key:timer', time() - 5, 60);
-        $cache->put('rate:key:count', 99, 60);
+        $cache->put('rate:key:window', ['attempts' => 99, 'reset_at' => time() - 5], 60);
 
         self::assertSame(1, $limiter->hit('key', 60));
         self::assertGreaterThan(0, $limiter->availableIn('key'));
         self::assertSame(1, $limiter->attempts('key'));
+    }
+
+    public function testAttemptReportsWhetherTheHitIsAllowed(): void
+    {
+        $limiter = $this->limiter();
+
+        $first = $limiter->attempt('ip', 2, 60);
+        $second = $limiter->attempt('ip', 2, 60);
+        $blocked = $limiter->attempt('ip', 2, 60);
+
+        self::assertTrue($first['allowed']);
+        self::assertSame(1, $first['attempts']);
+        self::assertTrue($second['allowed']);
+        self::assertSame(2, $second['attempts']);
+        self::assertFalse($blocked['allowed']);
+        self::assertSame(3, $blocked['attempts']);
+        self::assertGreaterThan(0, $blocked['retryAfter']);
+        self::assertTrue($limiter->tooManyAttempts('ip', 2));
+    }
+
+    public function testConcurrentRequestsCannotExceedTheLimit(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $autoload = $root . '/vendor/autoload.php';
+
+        if (!is_file($autoload)) {
+            self::markTestSkipped('vendor/autoload.php tidak tersedia.');
+        }
+
+        $directory = sys_get_temp_dir() . '/smilecore-rate-' . bin2hex(random_bytes(6));
+        mkdir($directory, 0775, true);
+
+        try {
+            $script = $directory . '/worker.php';
+            file_put_contents($script, <<<'PHP'
+<?php
+
+declare(strict_types=1);
+
+require $argv[1];
+
+$limiter = new SmileCore\Security\RateLimiter(
+    new SmileCore\Cache\Cache(new SmileCore\Cache\FileStore($argv[2]), 'race'),
+);
+file_put_contents($argv[4], 'ready');
+
+$deadline = microtime(true) + 10.0;
+
+while (!is_file($argv[3])) {
+    if (microtime(true) > $deadline) {
+        fwrite(STDERR, "timeout\n");
+        exit(2);
+    }
+
+    usleep(1000);
+}
+
+$result = $limiter->attempt('limited', 3, 60);
+echo $result['allowed'] ? 'allowed' : 'blocked';
+PHP);
+
+            $go = $directory . '/go';
+            $workers = 8;
+            $processes = [];
+
+            for ($i = 0; $i < $workers; $i++) {
+                $ready = $directory . '/ready-' . $i;
+                $pipes = [];
+                $process = proc_open(
+                    [PHP_BINARY, $script, $autoload, $directory, $go, $ready],
+                    [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+                    $pipes,
+                );
+
+                self::assertIsResource($process);
+                $processes[] = [$process, $pipes, $ready];
+            }
+
+            $deadline = microtime(true) + 10.0;
+
+            foreach ($processes as [, , $ready]) {
+                while (!is_file($ready)) {
+                    self::assertLessThan($deadline, microtime(true), 'Proses anak tidak siap tepat waktu.');
+                    usleep(1000);
+                }
+            }
+
+            touch($go);
+
+            $allowed = 0;
+            $blocked = 0;
+
+            foreach ($processes as [$process, $pipes]) {
+                $output = stream_get_contents($pipes[1]);
+                $error = stream_get_contents($pipes[2]);
+                fclose($pipes[1]);
+                fclose($pipes[2]);
+                $exit = proc_close($process);
+
+                self::assertSame(0, $exit, 'Proses anak gagal: ' . (string) $error);
+
+                if ($output === 'allowed') {
+                    $allowed++;
+                } elseif ($output === 'blocked') {
+                    $blocked++;
+                } else {
+                    self::fail('Keluaran proses anak tidak dikenal: ' . (string) $output);
+                }
+            }
+
+            self::assertSame(3, $allowed, 'Hanya 3 request yang boleh lolos.');
+            self::assertSame($workers - 3, $blocked);
+        } finally {
+            foreach (glob($directory . '/ready-*') ?: [] as $ready) {
+                @unlink($ready);
+            }
+            @unlink($directory . '/go');
+            TempProject::remove($directory);
+        }
     }
 
     public function testThrottleMiddlewareReturns429WithRetryAfter(): void

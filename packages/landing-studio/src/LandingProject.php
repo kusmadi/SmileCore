@@ -66,30 +66,80 @@ final class LandingProject
         $path = trim($path);
 
         if ($path === '' || $path === '.') {
-            return $this->root;
+            return $this->normalize($this->root);
         }
 
         if (str_starts_with($path, '/') || preg_match('/^[A-Za-z]:[\\\\\\/]/', $path) === 1) {
-            return rtrim($path, '/');
+            return $this->normalize($path);
         }
 
-        return rtrim($this->root, '/') . '/' . trim($path, '/');
+        return $this->normalize(rtrim($this->root, '/') . '/' . trim($path, '/'));
     }
 
     /**
-     * Rejects dangerous output targets such as the project root or the landing source.
+     * Rejects dangerous output targets such as the project root, its parent, or the landing source.
      */
     public function assertSafeOutput(string $path): void
     {
-        $absolute = $this->absolute($path);
-        $root = rtrim($this->root, '/');
-        $source = $this->directory();
+        $absolute = rtrim($this->absolute($path), '/');
+        $absolute = $absolute === '' ? '/' : $absolute;
+        $root = rtrim($this->normalize($this->root), '/');
+        $root = $root === '' ? '/' : $root;
+        $source = rtrim($this->directory(), '/');
 
-        if ($absolute === $root || $absolute === $source || $absolute === dirname($root)) {
+        if (
+            $absolute === '/'
+            || $absolute === $root
+            || $absolute === $source
+            || str_starts_with($root . '/', $absolute . '/')
+        ) {
             throw new \SmileCore\Exception\SmileException(sprintf(
                 'Direktori output "%s" tidak aman: pilih folder khusus seperti landing/build atau public/site.',
                 $path,
             ));
         }
+    }
+
+    /**
+     * Normalisasi path secara leksikal: resolves `.` and `..` without touching the filesystem.
+     */
+    private function normalize(string $path): string
+    {
+        $path = str_replace('\\', '/', $path);
+        $prefix = '';
+
+        if (preg_match('/^[A-Za-z]:/', $path) === 1) {
+            $prefix = substr($path, 0, 2);
+            $path = substr($path, 2);
+        }
+
+        $absolute = str_starts_with($path, '/');
+        $segments = [];
+
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+
+            if ($segment === '..') {
+                if ($segments !== [] && end($segments) !== '..') {
+                    array_pop($segments);
+                } elseif (!$absolute) {
+                    $segments[] = '..';
+                }
+
+                continue;
+            }
+
+            $segments[] = $segment;
+        }
+
+        $normalized = implode('/', $segments);
+
+        if ($absolute) {
+            return $prefix . '/' . $normalized;
+        }
+
+        return $prefix . ($normalized === '' ? ($prefix === '' ? '.' : '') : $normalized);
     }
 }

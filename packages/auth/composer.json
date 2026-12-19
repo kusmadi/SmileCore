@@ -1,9 +1,27 @@
 {
     "name": "smilecore/auth",
-    "description": "SmileCore authentication (session, reset) and RBAC installer.",
+    "description": "SmileCore authentication: sessions, password reset, email verification, 2FA, OAuth, RBAC, and API tokens.",
     "type": "library",
     "license": "MIT",
     "version": "1.0.0-rc",
+    "homepage": "https://github.com/kusmadi/SmileCore",
+    "support": {
+        "issues": "https://github.com/kusmadi/SmileCore/issues",
+        "source": "https://github.com/kusmadi/SmileCore"
+    },
+    "keywords": [
+        "php",
+        "authentication",
+        "rbac",
+        "two-factor-authentication",
+        "oauth",
+        "api-tokens"
+    ],
+    "authors": [
+        {
+            "name": "SmileCodes Teknologi Indonesia"
+        }
+    ],
     "require": {
         "php": ">=8.4.1",
         "smilecore/framework": "1.0.0-rc"

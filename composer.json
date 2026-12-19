@@ -1,8 +1,29 @@
 {
     "name": "smilecore/smilecore",
-    "description": "SmileCore — monorepo development workspace (not a distributable package).",
+    "description": "SmileCore — a modern, secure-by-default PHP framework for web applications and shared hosting.",
     "type": "project",
     "license": "MIT",
+    "homepage": "https://github.com/kusmadi/SmileCore",
+    "support": {
+        "issues": "https://github.com/kusmadi/SmileCore/issues",
+        "source": "https://github.com/kusmadi/SmileCore"
+    },
+    "keywords": [
+        "php",
+        "framework",
+        "orm",
+        "authentication",
+        "rbac",
+        "rest-api",
+        "openapi",
+        "svelte",
+        "shared-hosting"
+    ],
+    "authors": [
+        {
+            "name": "SmileCodes Teknologi Indonesia"
+        }
+    ],
     "require": {
         "php": ">=8.4.1",
         "smilecore/framework": "1.0.0-rc",

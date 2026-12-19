@@ -36,6 +36,10 @@ final class PasswordPolicy
             $errors[] = sprintf('Password minimal %d karakter.', $this->minimumLength);
         }
 
+        if (mb_strlen($password) > 4096) {
+            $errors[] = 'Password maksimal 4096 karakter.';
+        }
+
         if (in_array(mb_strtolower($password), self::COMMON, true)) {
             $errors[] = 'Password terlalu umum. Pilih password lain.';
         }

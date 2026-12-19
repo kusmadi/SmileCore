@@ -62,7 +62,7 @@ final class PasswordController extends AuthController
         $confirmation = $data['password_confirmation'] ?? '';
         $errors = [];
 
-        if ($current === '' || !$this->hasher->verify($current, (string) $user->getAttribute('password'))) {
+        if ($current === '' || strlen($current) > 4096 || !$this->hasher->verify($current, (string) $user->getAttribute('password'))) {
             $errors[] = 'Password saat ini salah.';
         }
 

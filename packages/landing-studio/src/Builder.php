@@ -334,7 +334,7 @@ final class Builder
         $hashes = [];
 
         foreach ($files as $file => $hash) {
-            if (is_string($file) && is_string($hash)) {
+            if (is_string($file) && is_string($hash) && $this->isSafeRelativePath($file)) {
                 $hashes[$file] = $hash;
             }
         }
@@ -359,7 +359,7 @@ final class Builder
         );
 
         foreach ($iterator as $item) {
-            if (!$item->isFile()) {
+            if ($item->isLink() || !$item->isFile()) {
                 continue;
             }
 
@@ -451,6 +451,21 @@ final class Builder
         $luminance = 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
 
         return $luminance > 0.45 ? '#0b1020' : '#ffffff';
+    }
+
+    private function isSafeRelativePath(string $path): bool
+    {
+        if ($path === '' || str_contains($path, "\0") || str_contains($path, '\\') || str_starts_with($path, '/')) {
+            return false;
+        }
+
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '' || $segment === '.' || $segment === '..') {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function e(string $value): string

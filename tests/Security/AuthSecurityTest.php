@@ -167,6 +167,31 @@ final class AuthSecurityTest extends DatabaseTestCase
             ->count());
     }
 
+    public function testLoginRouteThrottlesManyDistinctEmailsFromOneIp(): void
+    {
+        $login = $this->get('/login');
+        $this->captureSession($login);
+        self::assertSame(1, preg_match('/name="_token" value="([a-f0-9]+)"/', (string) $login->getBody(), $matches));
+
+        for ($attempt = 0; $attempt < 20; $attempt++) {
+            $response = $this->post('/login', [
+                '_token' => $matches[1],
+                'email' => 'acak' . $attempt . '@example.test',
+                'password' => '',
+            ]);
+
+            self::assertSame(422, $response->getStatusCode());
+        }
+
+        $blocked = $this->post('/login', [
+            '_token' => $matches[1],
+            'email' => 'acak-terakhir@example.test',
+            'password' => '',
+        ]);
+
+        self::assertSame(429, $blocked->getStatusCode());
+    }
+
     public function testUnverifiedUserCannotLogInUntilTheEmailLinkIsOpened(): void
     {
         $this->enableVerification();

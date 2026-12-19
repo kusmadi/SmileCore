@@ -63,9 +63,13 @@ final class RegisterController extends AuthController
 
         if ($name === '') {
             $errors[] = 'Nama wajib diisi.';
+        } elseif (mb_strlen($name) > 120) {
+            $errors[] = 'Nama maksimal 120 karakter.';
         }
 
-        if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+        if (strlen($email) > 190) {
+            $errors[] = 'Email maksimal 190 karakter.';
+        } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             $errors[] = 'Email tidak valid.';
         }
 

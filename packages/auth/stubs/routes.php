@@ -23,7 +23,9 @@ use SmileCore\Routing\Router;
  */
 return function (Router $router): void {
     $router->get('/login', [LoginController::class, 'show'])->name('login')->middleware(Guest::class);
-    $router->post('/login', [LoginController::class, 'store'])->name('login.store')->middleware(Guest::class);
+    $router->post('/login', [LoginController::class, 'store'])
+        ->name('login.store')
+        ->middleware(Guest::class, 'throttle:20,1');
     $router->post('/logout', [LogoutController::class, 'destroy'])->name('logout');
 
     $router->get('/auth/oauth/{provider}/redirect', [OAuthController::class, 'redirect'])

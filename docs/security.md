@@ -171,6 +171,12 @@ Arti argumen: `maksimal,menit`. Respons yang lolos mendapat `X-RateLimit-Limit` 
 `X-RateLimit-Remaining`; yang ditolak mendapat `429`, `Retry-After`, dan `X-RateLimit-Remaining: 0`.
 Key di-hash dari method + path + `REMOTE_ADDR`, sehingga alamat IP tidak tersimpan mentah di cache.
 
+Pemeriksaan batas dan pencatatan hitungan berjalan dalam satu operasi cache atomik
+(`Store::incrementWindow()`). `FileStore` memakai `flock`, `DatabaseStore` mengunci baris
+di transaksi, dan `RedisStore` menjalankan skrip Lua; `RateLimiter::attempt()` serta
+middleware `throttle` memakai operasi itu. Dua request bersamaan untuk key yang sama
+tidak bisa membaca hitungan yang sama lalu sama-sama lolos melewati batas.
+
 Pemakaian langsung:
 
 ```php
@@ -190,7 +196,10 @@ per (email+IP) dan batas per akun dari semua IP (`login.account_max_attempts`, d
 Batas per akun menahan tebak password yang berpindah IP; konsekuensinya penyerang yang tahu
 satu email dapat mengunci akun itu selama jendela `login.decay_minutes`. Login yang berhasil
 menghapus kegagalan sebelumnya, tetapi tidak bisa membuka blok yang sedang aktif. Rate limit
-route dan throttle login independen dan saling melengkapi.
+route dan throttle login independen dan saling melengkapi. Route `POST /login` juga dibatasi
+`throttle:20,1` per IP, sehingga penyerang yang mengganti-ganti email acak untuk memicu
+verifikasi password (Argon2id) tetap dibatasi. Panjang email dibatasi 254 karakter dan
+password 4096 karakter sebelum hashing, baik saat login, registrasi, maupun reset password.
 
 Batas percobaan kode 2FA yang gagal memakai tabel yang sama dengan kunci
 `email = '2fa:<user id>'` dan jendela 15 menit. Batasnya 5 kegagalan per pengguna+IP, jadi

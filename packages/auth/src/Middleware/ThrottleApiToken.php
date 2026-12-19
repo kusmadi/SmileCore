@@ -42,8 +42,10 @@ final class ThrottleApiToken implements MiddlewareInterface
 
         $key = $this->key($token->id);
 
-        if ($this->limiter->tooManyAttempts($key, $this->maxAttempts)) {
-            $retryAfter = max(1, $this->limiter->availableIn($key));
+        $result = $this->limiter->attempt($key, $this->maxAttempts, $this->decaySeconds);
+
+        if (!$result['allowed']) {
+            $retryAfter = max(1, $result['retryAfter']);
             $requestId = $request->getAttribute(RequestId::ATTRIBUTE);
 
             return ApiResponse::error(
@@ -60,7 +62,7 @@ final class ThrottleApiToken implements MiddlewareInterface
             );
         }
 
-        $attempts = $this->limiter->hit($key, $this->decaySeconds);
+        $attempts = $result['attempts'];
 
         return $handler->handle($request)
             ->withHeader('X-RateLimit-Limit', (string) $this->maxAttempts)

@@ -1,9 +1,26 @@
 {
     "name": "smilecore/landing-studio",
-    "description": "SmileCore section-based landing page builder and static publisher.",
+    "description": "SmileCore Landing Studio: section-based landing page builder with SEO, static export, and publishing.",
     "type": "library",
     "license": "MIT",
     "version": "1.0.0-rc",
+    "homepage": "https://github.com/kusmadi/SmileCore",
+    "support": {
+        "issues": "https://github.com/kusmadi/SmileCore/issues",
+        "source": "https://github.com/kusmadi/SmileCore"
+    },
+    "keywords": [
+        "php",
+        "landing-page",
+        "static-site",
+        "seo",
+        "website-builder"
+    ],
+    "authors": [
+        {
+            "name": "SmileCodes Teknologi Indonesia"
+        }
+    ],
     "require": {
         "php": ">=8.4.1",
         "smilecore/framework": "1.0.0-rc"

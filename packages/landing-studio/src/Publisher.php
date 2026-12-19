@@ -216,7 +216,7 @@ final class Publisher
         $freshFiles = is_array($fresh) && is_array($fresh['files'] ?? null) ? array_keys($fresh['files']) : [];
 
         foreach ($previous as $path) {
-            if (is_string($path) && !in_array($path, $freshFiles, true) && is_file($target . '/' . $path)) {
+            if (is_string($path) && $this->isSafeRelativePath($path) && !in_array($path, $freshFiles, true) && is_file($target . '/' . $path)) {
                 @unlink($target . '/' . $path);
             }
         }
@@ -240,6 +240,10 @@ final class Publisher
         );
 
         foreach ($iterator as $item) {
+            if ($item->isLink()) {
+                continue;
+            }
+
             $relative = str_replace('\\', '/', substr($item->getPathname(), strlen($source) + 1));
             $destination = $target . '/' . $relative;
 
@@ -274,6 +278,21 @@ final class Publisher
 
             throw new SmileException(sprintf('Berkas "%s" tidak dapat ditulis.', $path));
         }
+    }
+
+    private function isSafeRelativePath(string $path): bool
+    {
+        if ($path === '' || str_contains($path, "\0") || str_contains($path, '\\') || str_starts_with($path, '/')) {
+            return false;
+        }
+
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '' || $segment === '.' || $segment === '..') {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function relative(string $path): string

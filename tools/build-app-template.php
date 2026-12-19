@@ -208,7 +208,7 @@ try {
 
     writeFile($output . '/composer.json', json_encode([
         'name' => PACKAGE,
-        'description' => 'Skeleton aplikasi minimal SmileCore dengan contoh CRUD, REST API, queue, dan notifikasi.',
+        'description' => 'SmileCore application starter: CRUD, REST API, queue, and notification examples.',
         'type' => 'project',
         'license' => 'MIT',
         'version' => $version,

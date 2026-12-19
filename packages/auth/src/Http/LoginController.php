@@ -70,6 +70,16 @@ final class LoginController extends AuthController
             ], 422);
         }
 
+        // Batas panjang mencegah password raksasa memaksa hashing Argon2id yang mahal.
+        if (strlen($email) > 254 || strlen($password) > 4096) {
+            return $this->render('auth.login', $session, [
+                'email' => $email,
+                'errors' => ['Email atau password salah.'],
+                'rememberEnabled' => $this->remember->enabled(),
+                'verificationEnabled' => $this->verificationEnabled(),
+            ], 422);
+        }
+
         try {
             $user = $this->auth->attempt($session, $email, $password, $this->ip($request), $request->getHeaderLine('User-Agent'));
         } catch (TooManyAttemptsException $exception) {

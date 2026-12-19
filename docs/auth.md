@@ -87,7 +87,9 @@ versi mayor. Migration yang sudah dirilis tidak boleh diedit.
   [Security & Performance](security.md)).
 - Login throttle: 5 kegagalan per (email+IP) dalam 15 menit, lalu `429` dengan pesan
   generik. Pemeriksaan throttle berjalan sebelum verifikasi password, sehingga timing
-  tidak membocorkan apakah akun ada.
+  tidak membocorkan apakah akun ada. Route `POST /login` juga dibatasi `throttle:20,1`
+  per IP untuk menahan email acak yang terus diganti. Password lebih dari 4096 karakter
+  ditolak sebelum hashing.
 - `POST /register` dibatasi `throttle:5,15` (lima permintaan per 15 menit per IP) agar
   satu sumber tidak dapat membanjiri pembuatan akun.
 - Token API opaque disimpan sebagai SHA-256, dikirim lewat `Authorization: Bearer`, dan

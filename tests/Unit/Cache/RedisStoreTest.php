@@ -44,6 +44,30 @@ final class RedisStoreTest extends TestCase
                 })(),
                 'EXISTS' => array_key_exists($command[1], $items) ? 1 : 0,
                 'SCAN' => ['0', array_keys($items)],
+                'EVAL' => (static function () use (&$items, $command): string {
+                    $key = $command[3];
+                    $now = (int) $command[4];
+                    $ttl = (int) $command[5];
+                    $current = isset($items[$key]) ? json_decode((string) $items[$key], true) : null;
+                    $attempts = 1;
+                    $resetAt = $now + $ttl;
+
+                    if (is_array($current) && is_numeric($current['reset_at'] ?? null) && (int) $current['reset_at'] > $now) {
+                        $attempts = (int) ($current['attempts'] ?? 0) + 1;
+                        $resetAt = (int) $current['reset_at'];
+                    }
+
+                    $payload = json_encode(['attempts' => $attempts, 'reset_at' => $resetAt], JSON_THROW_ON_ERROR);
+                    $items[$key] = $payload;
+
+                    return $payload;
+                })(),
+                'INCR' => (static function () use (&$items, $command): int {
+                    $next = (int) ($items[$command[1]] ?? 0) + 1;
+                    $items[$command[1]] = (string) $next;
+
+                    return $next;
+                })(),
                 default => null,
             };
         };
@@ -55,6 +79,9 @@ final class RedisStoreTest extends TestCase
         self::assertTrue($cache->has('user'));
         self::assertSame(1, $cache->increment('hits', 1, 60));
         self::assertSame(2, $cache->increment('hits', 1, 60));
+        $window = $cache->incrementWindow('window', 60);
+        self::assertSame(1, $window['attempts']);
+        self::assertSame(2, $cache->incrementWindow('window', 60)['attempts']);
         self::assertTrue($cache->forget('user'));
         self::assertFalse($cache->has('user'));
         $cache->put('a', 1, 60);

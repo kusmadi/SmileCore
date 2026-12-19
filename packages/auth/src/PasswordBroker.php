@@ -104,15 +104,26 @@ final class PasswordBroker
             return false;
         }
 
+        // Klaim token secara atomik sebelum mengubah password. Dua request bersamaan
+        // dengan token yang sama hanya bisa lolos satu kali; yang kalah melihat
+        // used_at sudah terisi dan ditolak.
+        $now = gmdate('Y-m-d H:i:s');
+        $claimed = $this->connection->table('password_reset_tokens')
+            ->where('id', (int) ($row['id'] ?? 0))
+            ->where('token_hash', hash('sha256', $token))
+            ->whereNull('used_at')
+            ->where('expires_at', '>', $now)
+            ->update([
+                'used_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+        if ($claimed !== 1) {
+            return false;
+        }
+
         $user->setAttribute('password', $this->hasher->hash($newPassword));
         $user->save();
-
-        $this->connection->table('password_reset_tokens')
-            ->where('email', $email)
-            ->update([
-                'used_at' => gmdate('Y-m-d H:i:s'),
-                'updated_at' => gmdate('Y-m-d H:i:s'),
-            ]);
 
         return true;
     }

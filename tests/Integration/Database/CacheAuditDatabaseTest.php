@@ -69,6 +69,23 @@ final class CacheAuditDatabaseTest extends DatabaseTestCase
         self::assertSame(0, $this->connection->table('cache')->count());
     }
 
+    public function testDatabaseCacheCountsFixedWindowHits(): void
+    {
+        $cache = new Cache(new DatabaseStore($this->connection), 'test');
+
+        $first = $cache->incrementWindow('window', 60);
+        $second = $cache->incrementWindow('window', 60);
+
+        self::assertSame(1, $first['attempts']);
+        self::assertSame(2, $second['attempts']);
+        self::assertSame($first['resetAt'], $second['resetAt']);
+        self::assertGreaterThan(time(), $first['resetAt']);
+
+        $this->connection->table('cache')->where('key', '!=', '')->update(['expires_at' => time() - 1]);
+
+        self::assertSame(1, $cache->incrementWindow('window', 60)['attempts']);
+    }
+
     public function testNullValueIsCached(): void
     {
         $cache = new Cache(new DatabaseStore($this->connection), 'test');
