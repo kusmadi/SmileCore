@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SmileCore\Auth;
 
 use SmileCore\Database\Connection\Connection;
+use SmileCore\Database\Query\QueryBuilder;
 use SmileCore\Exception\SmileException;
 use SmileCore\Session\Session;
 
@@ -34,6 +35,11 @@ final class TwoFactor
     private const DIGITS = 6;
 
     private const MAX_PENDING_ATTEMPTS = 5;
+
+    /** Batas kegagalan kode per pengguna+IP yang bertahan melewati login ulang. */
+    private const MAX_FAILED_CHALLENGES = 5;
+
+    private const CHALLENGE_DECAY_SECONDS = 900;
 
     private const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
@@ -458,6 +464,72 @@ final class TwoFactor
     public function clearPending(Session $session): void
     {
         $session->remove(self::PENDING_KEY);
+    }
+
+    /**
+     * Detik sampai kode berikutnya boleh dicoba untuk pengguna+IP ini; 0 berarti boleh.
+     *
+     * Hitungan disimpan di tabel `login_attempts` dengan kunci `2fa:<user id>`, jadi
+     * login ulang (sesi pending baru) tidak mereset percobaan yang gagal.
+     */
+    public function retryAfterFailedChallenge(User $user, string $ip): int
+    {
+        $query = $this->failedChallengeWindow($user, $ip);
+
+        if ($query->count() < self::MAX_FAILED_CHALLENGES) {
+            return 0;
+        }
+
+        $oldest = $this->failedChallengeWindow($user, $ip)->orderBy('created_at', 'asc')->first();
+
+        if ($oldest === null) {
+            return self::CHALLENGE_DECAY_SECONDS;
+        }
+
+        $createdAt = strtotime((string) ($oldest['created_at'] ?? ''));
+
+        return max(1, self::CHALLENGE_DECAY_SECONDS - (time() - (int) $createdAt));
+    }
+
+    public function recordFailedChallenge(User $user, string $ip): void
+    {
+        $now = gmdate('Y-m-d H:i:s');
+
+        $this->connection->table('login_attempts')->insert([
+            'email' => $this->challengeKey($user),
+            'ip' => $ip,
+            'success' => 0,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        $this->connection->table('login_attempts')
+            ->where('email', $this->challengeKey($user))
+            ->where('created_at', '<', gmdate('Y-m-d H:i:s', time() - self::CHALLENGE_DECAY_SECONDS))
+            ->delete();
+    }
+
+    public function clearFailedChallenges(User $user, string $ip): void
+    {
+        $this->connection->table('login_attempts')
+            ->where('email', $this->challengeKey($user))
+            ->where('ip', $ip)
+            ->where('success', 0)
+            ->delete();
+    }
+
+    private function failedChallengeWindow(User $user, string $ip): QueryBuilder
+    {
+        return $this->connection->table('login_attempts')
+            ->where('email', $this->challengeKey($user))
+            ->where('ip', $ip)
+            ->where('success', 0)
+            ->where('created_at', '>=', gmdate('Y-m-d H:i:s', time() - self::CHALLENGE_DECAY_SECONDS));
+    }
+
+    private function challengeKey(User $user): string
+    {
+        return '2fa:' . (int) $user->getKey();
     }
 
     /**

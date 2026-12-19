@@ -23,7 +23,9 @@ use SmileCore\View\Engine;
  * Login OAuth2: redirect ke provider lalu callback menukar kode menjadi sesi login.
  *
  * Akun ber-2FA tidak login lewat OAuth (harus lewat password + kode), dan pembuatan akun
- * baru mengikuti config `auth.registration`.
+ * baru mengikuti config `auth.registration`. Akun lama hanya ditautkan lewat email bila
+ * provider menyatakan email itu terverifikasi (`email_verified`), agar email yang belum
+ * terverifikasi tidak bisa dipakai mengambil alih akun.
  */
 final class OAuthController extends AuthController
 {
@@ -91,15 +93,24 @@ final class OAuthController extends AuthController
         $userId = $this->social->findUserId($provider, $profile['id']);
         $class = $this->auth->userModel();
         $user = null;
+        $emailVerified = ($profile['email_verified'] ?? false) === true;
 
         if ($userId !== null) {
             $user = $class::query()->where('id', $userId)->first();
-        } elseif ($profile['email'] !== null) {
+        } elseif ($profile['email'] !== null && $emailVerified) {
             $user = $class::query()->where('email', $profile['email'])->first();
         }
 
         if (!$user instanceof User) {
-            if ($profile['email'] === null || (bool) $this->app->config('auth.registration', false) !== true) {
+            if ($profile['email'] === null) {
+                return $this->localRedirect('/login?oauth=no_account');
+            }
+
+            if (!$emailVerified && $class::query()->where('email', $profile['email'])->exists()) {
+                return $this->localRedirect('/login?oauth=email_unverified');
+            }
+
+            if ((bool) $this->app->config('auth.registration', false) !== true) {
                 return $this->localRedirect('/login?oauth=no_account');
             }
 

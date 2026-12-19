@@ -415,6 +415,9 @@ SmileCore\Auth\TwoFactor
   pendingUser(SmileCore\Session\Session $session): ?SmileCore\Auth\User
   recordFailedAttempt(SmileCore\Session\Session $session): void
   clearPending(SmileCore\Session\Session $session): void
+  retryAfterFailedChallenge(SmileCore\Auth\User $user, string $ip): int
+  recordFailedChallenge(SmileCore\Auth\User $user, string $ip): void
+  clearFailedChallenges(SmileCore\Auth\User $user, string $ip): void
 
 SmileCore\Auth\Rbac
   __construct(SmileCore\Database\Connection\Connection $connection): void

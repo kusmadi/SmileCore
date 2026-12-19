@@ -120,6 +120,40 @@ final class OAuthControllerTest extends DatabaseTestCase
         self::assertSame(0, (int) $this->connection->table('auth_sessions')->count());
     }
 
+    public function testCallbackDoesNotLinkExistingAccountWhenProviderEmailIsUnverified(): void
+    {
+        $this->configureOAuth(registration: true);
+        $this->fakeOAuth(['sub' => 'google-unverified', 'email' => 'budi@example.test', 'email_verified' => false, 'name' => 'Penyusup']);
+        $userId = $this->createUser('Budi Santoso', 'budi@example.test');
+
+        [$state, $cookie] = $this->startOAuth();
+        $response = $this->oauthCallback($state, $cookie, 'kode-unverified');
+
+        self::assertSame(303, $response->getStatusCode());
+        self::assertSame('/login?oauth=email_unverified', $response->getHeaderLine('Location'));
+        self::assertSame(0, (int) $this->connection->table('social_accounts')->count());
+        self::assertSame(0, (int) $this->connection->table('auth_sessions')->count());
+        self::assertSame(1, (int) $this->connection->table('users')->count());
+        self::assertSame($userId, (int) $this->connection->table('users')->value('id'));
+    }
+
+    public function testCallbackCreatesUnverifiedAccountWhenEmailIsNewAndProviderEmailIsUnverified(): void
+    {
+        $this->configureOAuth(registration: true);
+        $this->fakeOAuth(['sub' => 'google-unverified-new', 'email' => 'baru@example.test', 'email_verified' => false, 'name' => 'Baru']);
+
+        [$state, $cookie] = $this->startOAuth();
+        $response = $this->oauthCallback($state, $cookie, 'kode-baru');
+
+        self::assertSame(303, $response->getStatusCode());
+        self::assertSame('/', $response->getHeaderLine('Location'));
+
+        $row = $this->connection->table('users')->where('email', 'baru@example.test')->first();
+        self::assertIsArray($row);
+        self::assertNull($row['email_verified_at']);
+        self::assertSame(1, (int) $this->connection->table('social_accounts')->count());
+    }
+
     public function testCallbackDoesNotCreateAccountWhenRegistrationIsDisabled(): void
     {
         $this->configureOAuth(registration: false);

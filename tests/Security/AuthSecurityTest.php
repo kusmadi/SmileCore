@@ -1340,6 +1340,48 @@ final class AuthSecurityTest extends DatabaseTestCase
         self::assertSame('/login', $afterLock->getHeaderLine('Location'), 'Tantangan yang hangus harus kembali ke login.');
     }
 
+    public function testFailedTwoFactorCodesAreLimitedPerUserAndIpAcrossNewLogins(): void
+    {
+        $this->enableTwoFactor();
+        [$secret] = $this->enrollTwoFactor();
+
+        $firstCookie = $this->passwordStep();
+        $firstPage = $this->get('/two-factor-challenge', $firstCookie);
+        $firstToken = $this->csrf($firstPage);
+
+        for ($attempt = 1; $attempt <= 4; $attempt++) {
+            self::assertSame(422, $this->post('/two-factor-challenge', [
+                '_token' => $firstToken,
+                'code' => '000000',
+            ], $firstCookie)->getStatusCode());
+        }
+
+        // Login ulang membuat sesi pending baru, tetapi hitungan gagal per pengguna+IP tetap.
+        $secondCookie = $this->passwordStep();
+        $secondPage = $this->get('/two-factor-challenge', $secondCookie);
+        $blocked = $this->post('/two-factor-challenge', [
+            '_token' => $this->csrf($secondPage),
+            'code' => '000000',
+        ], $secondCookie);
+
+        self::assertSame(429, $blocked->getStatusCode());
+        self::assertNotSame('', $blocked->getHeaderLine('Retry-After'));
+        self::assertStringContainsString('Terlalu banyak percobaan', (string) $blocked->getBody());
+        self::assertSame(302, $this->get('/dashboard', $secondCookie)->getStatusCode());
+
+        // Kode benar pun ditolak selama jendela blokir masih aktif.
+        $thirdCookie = $this->passwordStep();
+        $thirdPage = $this->get('/two-factor-challenge', $thirdCookie);
+        $stillBlocked = $this->post('/two-factor-challenge', [
+            '_token' => $this->csrf($thirdPage),
+            'code' => TwoFactor::code($secret, time()),
+        ], $thirdCookie);
+
+        self::assertSame(429, $stillBlocked->getStatusCode());
+        self::assertNotSame('', $stillBlocked->getHeaderLine('Retry-After'));
+        self::assertSame(302, $this->get('/dashboard', $thirdCookie)->getStatusCode());
+    }
+
     public function testDisablingTwoFactorNeedsThePassword(): void
     {
         $this->enableTwoFactor();
@@ -1470,6 +1512,41 @@ final class AuthSecurityTest extends DatabaseTestCase
         self::assertSame(429, $blocked->getStatusCode());
         self::assertNotSame('', $blocked->getHeaderLine('Retry-After'));
         self::assertSame(0, (int) $this->connection->table('password_reset_tokens')->count());
+    }
+
+    public function testRegisterSubmissionsAreThrottledPerAddress(): void
+    {
+        $this->enableVerification();
+
+        $page = $this->get('/register');
+        self::assertSame(200, $page->getStatusCode());
+        $cookie = $this->sessionCookie($page);
+        self::assertSame(1, preg_match('/name="_token" value="([a-f0-9]+)"/', (string) $page->getBody(), $matches));
+
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $rejected = $this->post('/register', [
+                '_token' => $matches[1],
+                'name' => 'Tamu ' . $attempt,
+                'email' => 'pendaftar' . $attempt . '@example.test',
+                'password' => 'pendek',
+                'password_confirmation' => 'pendek',
+            ], $cookie);
+
+            self::assertSame(422, $rejected->getStatusCode(), 'Permintaan ke-' . $attempt . ' harus diproses, bukan dibatasi.');
+        }
+
+        $blocked = $this->post('/register', [
+            '_token' => $matches[1],
+            'name' => 'Tamu Terlalu Banyak',
+            'email' => 'terlalu-banyak@example.test',
+            'password' => 'PasswordPanjang1',
+            'password_confirmation' => 'PasswordPanjang1',
+        ], $cookie);
+
+        self::assertSame(429, $blocked->getStatusCode());
+        self::assertNotSame('', $blocked->getHeaderLine('Retry-After'));
+        self::assertSame(0, (int) $this->connection->table('users')->where('email', 'like', 'pendaftar%')->count());
+        self::assertNull($this->connection->table('users')->where('email', 'terlalu-banyak@example.test')->value('id'));
     }
 
     public function testResetPasswordSubmissionsAreThrottledPerAddress(): void

@@ -48,7 +48,9 @@ return function (Router $router): void {
         ->middleware(Guest::class, 'throttle:10,15');
 
     $router->get('/register', [RegisterController::class, 'show'])->name('register')->middleware(Guest::class);
-    $router->post('/register', [RegisterController::class, 'store'])->name('register.store')->middleware(Guest::class);
+    $router->post('/register', [RegisterController::class, 'store'])
+        ->name('register.store')
+        ->middleware(Guest::class, 'throttle:5,15');
 
     $router->get('/email/verify/{token}', [EmailVerificationController::class, 'verify'])
         ->where('token', '[A-Za-z0-9_-]{20,300}\.[a-f0-9]{64}')

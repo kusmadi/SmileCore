@@ -88,9 +88,35 @@ final class TwoFactorChallengeController extends AuthController
             return $this->localRedirect('/login');
         }
 
+        $ip = $this->ip($request);
+        $retryAfter = $this->twoFactor->retryAfterFailedChallenge($user, $ip);
+
+        if ($retryAfter > 0) {
+            $this->twoFactor->clearPending($session);
+
+            return $this->render('auth.two-factor-enroll', $session, [
+                'secret' => null,
+                'uri' => null,
+                'errors' => ['Terlalu banyak percobaan. Masuk lagi dari awal.'],
+            ], 429)->withHeader('Retry-After', (string) $retryAfter);
+        }
+
         $codes = $this->twoFactor->confirmEnrollment($user, trim($this->body($request)['code'] ?? ''));
 
         if ($codes === null) {
+            $this->twoFactor->recordFailedChallenge($user, $ip);
+            $retryAfter = $this->twoFactor->retryAfterFailedChallenge($user, $ip);
+
+            if ($retryAfter > 0) {
+                $this->twoFactor->clearPending($session);
+
+                return $this->render('auth.two-factor-enroll', $session, [
+                    'secret' => null,
+                    'uri' => null,
+                    'errors' => ['Terlalu banyak percobaan. Masuk lagi dari awal.'],
+                ], 429)->withHeader('Retry-After', (string) $retryAfter);
+            }
+
             $secret = $this->twoFactor->secretFor($user);
 
             return $this->render('auth.two-factor-enroll', $session, [
@@ -100,6 +126,7 @@ final class TwoFactorChallengeController extends AuthController
             ], 422);
         }
 
+        $this->twoFactor->clearFailedChallenges($user, $ip);
         $this->twoFactor->clearPending($session);
         $this->auth->login($session, $user, $this->ip($request), $request->getHeaderLine('User-Agent'));
 
@@ -137,6 +164,17 @@ final class TwoFactorChallengeController extends AuthController
             return $this->localRedirect('/two-factor/enroll');
         }
 
+        $ip = $this->ip($request);
+        $retryAfter = $this->twoFactor->retryAfterFailedChallenge($user, $ip);
+
+        if ($retryAfter > 0) {
+            $this->twoFactor->clearPending($session);
+
+            return $this->render('auth.two-factor-challenge', $session, [
+                'errors' => ['Terlalu banyak percobaan. Masuk lagi dari awal.'],
+            ], 429)->withHeader('Retry-After', (string) $retryAfter);
+        }
+
         $data = $this->body($request);
         $recoveryCode = trim($data['recovery_code'] ?? '');
         $code = trim($data['code'] ?? '');
@@ -147,17 +185,26 @@ final class TwoFactorChallengeController extends AuthController
 
         if (!$valid) {
             $this->twoFactor->recordFailedAttempt($session);
-            $exhausted = $this->twoFactor->pending($session) === null;
+            $this->twoFactor->recordFailedChallenge($user, $ip);
+            $retryAfter = $this->twoFactor->retryAfterFailedChallenge($user, $ip);
+            $exhausted = $retryAfter > 0 || $this->twoFactor->pending($session) === null;
 
-            return $this->render('auth.two-factor-challenge', $session, [
+            if ($retryAfter > 0) {
+                $this->twoFactor->clearPending($session);
+            }
+
+            $response = $this->render('auth.two-factor-challenge', $session, [
                 'errors' => [
                     $exhausted
                         ? 'Terlalu banyak percobaan. Masuk lagi dari awal.'
                         : 'Kode tidak valid. Coba kode terbaru dari aplikasi autentikator.',
                 ],
             ], $exhausted ? 429 : 422);
+
+            return $exhausted ? $response->withHeader('Retry-After', (string) max(1, $retryAfter)) : $response;
         }
 
+        $this->twoFactor->clearFailedChallenges($user, $ip);
         $this->twoFactor->clearPending($session);
         $this->auth->login($session, $user, $this->ip($request), $request->getHeaderLine('User-Agent'));
 
