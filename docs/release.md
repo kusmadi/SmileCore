@@ -14,9 +14,9 @@ membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
 Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git` dan branch
-`main` sudah di-push sampai commit `81925a8` (20 Desember 2026); commit itu menjadi HEAD
+`main` sudah di-push sampai commit `ed7c4de` (20 Desember 2026); commit itu menjadi HEAD
 `main` terbaru. Status terakhir (20 Desember 2026): tag anotasi `1.0.0-rc` menunjuk commit
-`99d2662` (3 commit di belakang `81925a8`), dan workflow CI, Docs, serta Clean create-project
+`99d2662` (4 commit di belakang `ed7c4de`), dan workflow CI, Docs, serta Clean create-project
 **hijau** di commit `99d2662`. Run CI `50553247662` sukses untuk ketujuh job
 (PHP 8.4/8.5/8.6 × MySQL 8.0/MariaDB 10.6, Static analysis/OpenAPI, Browser E2E); run Docs
 `50553247658` dan Clean create-project `50553247719` juga sukses. Kegagalan PHPUnit sebelumnya
@@ -24,12 +24,16 @@ Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git` d
 `tests/Support/TempProject.php`; commit `c444f22` memperbaikinya.
 `tools/split-packages.sh --version=1.0.0-rc --force` sudah dijalankan dan lulus; `build/split`
 berisi 8 repo bare, dan `tools/check-split-packages.sh --version=1.0.0-rc` lulus untuk 8 repo.
-Langkah membuat 8 repo GitHub kosong serta perintah `push --mirror` sudah disiapkan (§4),
-tetapi belum dijalankan; belum ada push ke repo paket atau publikasi. Paket
-belum dipublikasikan ke Packagist (`https://repo.packagist.org/p2/smilecore/framework.json`
-masih `404`). Karena itu `composer create-project smilecore/app` dari Packagist masih gagal
-dengan "Could not find package"; pemasangan hanya bisa diuji dari repositori `path` lokal
-(§4). Bagian 3–4 di bawah menutup celah itu.
+Delapan repo GitHub publik sudah dibuat di akun `kusmadi` (`smilecore-framework`,
+`smilecore-auth`, `smilecore-smile`, `smilecore-landing-studio`, `smilecore-theme-aurora`,
+`smilecore-ui-generator`, `smilecore-cli`, `smilecore-app`) dan `push --mirror` dari
+`build/split` sudah dijalankan untuk semuanya; branch `main` dan tag `1.0.0-rc` ada di tiap
+repo. Ke-8 repo sudah disubmit ke Packagist berurutan (`framework`, `auth`, `smile`,
+`landing-studio`, `theme-aurora`, `ui-generator`, `cli`, `app`) dengan status sukses.
+`bash tools/check-packagist.sh --version=1.0.0-rc` lulus untuk kedelapan paket.
+`composer create-project smilecore/app` dengan `COMPOSER_HOME` baru dari Packagist juga lulus:
+`php smile version` (`SmileCore 1.0.0-rc`), `route:list` (5 route), dan `doctor`
+(`8 OK, 2 WARN, 0 FAIL`) berjalan.
 
 ## 2. Arsip rilis (repositori privat)
 
@@ -252,8 +256,18 @@ Diperiksa 14–19 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       `smilecore/bake` → `smilecore/smile`, `db:backup`, `schedule:run`/`route:cache` tidak
       tersedia, dan `Version::CURRENT` = `1.0.0-rc`. Tidak ada kelas atau method publik yang
       dihapus, jadi tidak ada langkah tambahan.
-- [ ] Publikasi ke Packagist disetujui pemilik proyek (§4). Jangan push atau publikasikan
-      dari sesi otomatis.
+- [x] Publikasi ke Packagist disetujui pemilik proyek (20 Desember 2026): 8 repo GitHub
+      publik dibuat di akun `kusmadi`, `push --mirror` dari `build/split` sukses untuk
+      kedelapan repo (`main` + tag `1.0.0-rc`), dan ke-8 repo disubmit ke Packagist berurutan
+      (`framework`, `auth`, `smile`, `landing-studio`, `theme-aurora`, `ui-generator`, `cli`,
+      `app`) dengan status sukses.
+- [x] `bash tools/check-packagist.sh --version=1.0.0-rc` lulus: kedelapan paket `OK` untuk
+      versi `1.0.0-rc`.
+- [x] `composer create-project smilecore/app demo-app 1.0.0-rc --stability=RC` dari Packagist
+      dengan `COMPOSER_HOME` baru lulus (20 Desember 2026). `php smile version` menampilkan
+      `SmileCore 1.0.0-rc`, `php smile route:list` menampilkan 5 route, dan `php smile doctor`
+      melaporkan `8 OK, 2 WARN, 0 FAIL` (WARN: ekstensi `intl` tidak tersedia dan database
+      belum terhubung).
 
 ## 6. Syarat rilis
 
