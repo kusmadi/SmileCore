@@ -88,6 +88,8 @@ versi mayor. Migration yang sudah dirilis tidak boleh diedit.
 - Login throttle: 5 kegagalan per (email+IP) dalam 15 menit, lalu `429` dengan pesan
   generik. Pemeriksaan throttle berjalan sebelum verifikasi password, sehingga timing
   tidak membocorkan apakah akun ada.
+- `POST /register` dibatasi `throttle:5,15` (lima permintaan per 15 menit per IP) agar
+  satu sumber tidak dapat membanjiri pembuatan akun.
 - Token API opaque disimpan sebagai SHA-256, dikirim lewat `Authorization: Bearer`, dan
   dibatasi `abilities`.
 - Verifikasi email memakai token stateless: id user, waktu kedaluwarsa, dan hash email
@@ -105,6 +107,10 @@ turunan `APP_KEY`, jadi bocornya database tidak langsung memberi kode. Kode yang
   diterima dicatat per langkah waktu dan tidak bisa dipakai ulang. Kode pemulihan disimpan
   sebagai SHA-256 dan dihapus saat dipakai. Login berlangsung dua fase: password benar hanya
   menyimpan id user di sesi (tanpa status login) sampai kode diverifikasi.
+- Kegagalan kode 2FA dibatasi 5 kali per pengguna+IP dalam 15 menit. Hitungan disimpan di
+  tabel `login_attempts` dengan kunci `email = '2fa:<user id>'`, jadi login ulang tidak
+  mereset hitungan. Selama diblokir, jawabannya `429` dengan header `Retry-After` dan
+  tantangan dihapus. Kode yang benar menghapus hitungan itu.
 
 ## Verifikasi email
 
@@ -119,9 +125,9 @@ Nonaktif secara default. Aktifkan setelah registrasi dipakai, dan isi `APP_KEY`:
 
 Alur:
 
-1. `POST /register` membuat user dengan `email_verified_at` kosong, lalu mengirim tautan
-   `GET /email/verify/{token}` lewat `VerificationLinkSender` (default mengirim email
-   lewat mailer notifikasi, lihat “Pengiriman email” di bawah).
+1. `POST /register` (dibatasi `throttle:5,15`) membuat user dengan `email_verified_at`
+   kosong, lalu mengirim tautan `GET /email/verify/{token}` lewat `VerificationLinkSender`
+   (default mengirim email lewat mailer notifikasi, lihat “Pengiriman email” di bawah).
 2. Login dengan email yang belum diverifikasi dijawab 403 dan tidak membuat sesi.
 3. Tautan yang valid mengisi `email_verified_at`, lalu redirect ke `/login?verified=1`.
 4. `POST /email/verification-notification` mengirim ulang tautan. Jawabannya selalu sama,
@@ -162,7 +168,11 @@ Alur login:
    `GET /two-factor-challenge`.
 3. `POST /two-factor-challenge` menerima `code` (6 digit) atau `recovery_code`. Lima
    jawaban salah menghapus tantangan, sehingga pengguna harus masuk dari awal. Route ini
-   juga dibatasi `throttle:10,1`.
+   juga dibatasi `throttle:10,1`. Di luar sesi, kegagalan juga dihitung per pengguna+IP di
+   tabel `login_attempts` (kunci `2fa:<user id>`, jendela 15 menit). Setelah 5 kegagalan,
+   login ulang tidak membuka kesempatan baru: percobaan berikutnya dijawab `429` dengan
+   header `Retry-After` dan tantangan dihapus sampai jendela berakhir. Kode yang benar
+   menghapus hitungan kegagalan untuk pengguna+IP itu.
 4. Kode yang sudah dipakai ditolak walau masih dalam jendela waktu yang sama.
 
 Mematikan 2FA (`POST /two-factor/disable`) butuh password akun lagi. Membuat kode pemulihan
@@ -374,8 +384,9 @@ aktif kecuali diberi `--force`.
 - `PasswordBroker`, `PasswordHasher`, `PasswordPolicy`, `LoginThrottle`, `LoginHistory`, `ApiTokenStore`.
 - `TwoFactor` — `isEnabledFor()`, `beginEnrollment()`, `confirmEnrollment()`, `verify()`,
   `verifyRecoveryCode()`, `regenerateRecoveryCodes()`, `disable()`, `beginPending()`,
-  `pendingUser()`. Accessor secret terdekripsi (`secretFor()`, `provisioningUri()`) dan
-  helper TOTP (`code()`, Base32) bertanda `@internal`: dipakai halaman bawaan dan test,
+  `pendingUser()`, `retryAfterFailedChallenge()`, `recordFailedChallenge()`,
+  `clearFailedChallenges()`. Accessor secret terdekripsi (`secretFor()`, `provisioningUri()`)
+  dan helper TOTP (`code()`, Base32) bertanda `@internal`: dipakai halaman bawaan dan test,
   bukan kontrak aplikasi. Jangan membaca secret di kode aplikasi.
 
 Signature lengkap ada di [API PHP publik](api-php.md) §2b. Untuk REST API dan format

@@ -31,6 +31,7 @@ $app->register(new AuthServiceProvider($app));
 - CSRF memakai token per-session dan `hash_equals()`; berlaku untuk semua non-GET kecuali
   path di `security.csrf_except` dan request `Authorization: Bearer`.
 - Login throttle: 5 kegagalan per (email+IP) dalam 15 menit, lalu 429 dengan pesan generik.
+  `POST /register` dibatasi `throttle:5,15` (lima permintaan per 15 menit per IP).
 - Token API opaque disimpan sebagai SHA-256, dikirim via `Authorization: Bearer`, dan
   dibatasi `abilities`.
 - Verifikasi email memakai token bertanda tangan HMAC (`APP_KEY`) berisi id user, masa
@@ -43,7 +44,9 @@ $app->register(new AuthServiceProvider($app));
 - 2FA memakai TOTP (RFC 6238). Secret disimpan terenkripsi AES-256-GCM dengan kunci turunan
   `APP_KEY`; kode yang sudah dipakai tidak bisa diulang; kode pemulihan disimpan sebagai
   SHA-256 dan sekali pakai. Password benar hanya menyimpan tantangan di sesi sampai kode
-  diverifikasi.
+  diverifikasi. Kode 2FA yang gagal dibatasi 5 kali per pengguna+IP dalam 15 menit; hitungan
+  disimpan di `login_attempts` (kunci `2fa:<user id>`) sehingga login ulang tidak meresetnya.
+  Selama diblokir, jawabannya 429 dengan `Retry-After`; kode yang benar menghapus hitungan.
 - Setiap login dicatat di `auth_sessions` (hash session id, IP, user agent). Mencabut baris
   itu lewat `/account/sessions` menolak sesi tersebut pada request berikutnya, tanpa
   mengganggu perangkat lain.

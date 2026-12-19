@@ -192,6 +192,15 @@ satu email dapat mengunci akun itu selama jendela `login.decay_minutes`. Login y
 menghapus kegagalan sebelumnya, tetapi tidak bisa membuka blok yang sedang aktif. Rate limit
 route dan throttle login independen dan saling melengkapi.
 
+Batas percobaan kode 2FA yang gagal memakai tabel yang sama dengan kunci
+`email = '2fa:<user id>'` dan jendela 15 menit. Batasnya 5 kegagalan per pengguna+IP, jadi
+login ulang (sesi tantangan baru) tidak mereset hitungan. Selama diblokir, `POST
+/two-factor-challenge` dan `POST /two-factor/enroll` menjawab `429` dengan `Retry-After`
+serta menghapus tantangan. Kode yang benar menghapus hitungan untuk pengguna+IP itu. Route
+`POST /register` dibatasi `throttle:5,15` (lima permintaan per 15 menit per IP) agar
+pembuatan akun tidak dapat dibanjiri. Baris `2fa:` yang lebih tua dari jendela dihapus saat
+kegagalan baru dicatat dan oleh pemangkasan `login_attempts`.
+
 Tabel itu memakai dua indeks: `(email, ip, success, created_at)` untuk hitungan throttle dan
 `(created_at)` untuk pemangkasan. Tanpa indeks, setiap login gagal memindai seluruh tabel,
 sehingga tabel yang menumpuk juga menjadi jalur lambat (dan vektor beban). Pengukuran pada
@@ -407,7 +416,7 @@ setiap request mengompilasi ulang seluruh framework.
 | XSS | Escape view + CSP nonce |
 | CSRF | Token per session, semua non-GET (kecuali `csrf_except`) |
 | IDOR | Cek otorisasi per resource adalah tanggung jawab controller; `can:` tersedia |
-| Brute-force | Login throttle (DB) + `throttle` route (cache) |
+| Brute-force | Login throttle (DB) + `throttle` route (cache) + batas kode 2FA per pengguna+IP (DB, bertahan saat login ulang) |
 | Account enumeration | Pesan error identik + verifikasi terhadap hash dummy saat email tidak dikenal, sehingga waktu respons tidak membedakan akun ada/tidak |
 | Pertumbuhan data | `login_attempts` dipangkas (1 dari 50 login) dan file session kedaluwarsa disapu (1 dari 100 request, driver `file`) |
 | Session fixation | Regenerasi ID saat login (PHASE 5) |
