@@ -13,14 +13,19 @@ membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc
 | Akun Packagist | Akun Packagist + akses ke organisasi `smilecore` |
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
-Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git`, branch
-`main` sudah di-push dan CI hijau di `5237045`. Tag `1.0.0-rc` sekarang menunjuk commit
-`e3de7ad` (aktivasi workflow `create-project-clean`) dan sudah di-push ke origin. Workflow
-`.github/workflows/create-project-clean.yml` sudah aktif dan dapat dijalankan lewat
-`workflow_dispatch` atau push tag `1.*`. Paket belum dipublikasikan ke Packagist. Karena itu
-`composer create-project smilecore/app` dari Packagist masih gagal dengan "Could not find
-package"; pemasangan hanya bisa diuji dari repositori `path` lokal (§4). Bagian 3–4 di
-bawah menutup celah itu.
+Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git` dan branch
+`main` sudah di-push sampai commit `5ba9841` (19 Desember 2026). Status terakhir (19 Desember
+2026): workflow Docs hijau, sedangkan workflow CI **merah** pada 5 job PHPUnit (PHP
+8.4/8.5/8.6 × MySQL 8.0/MariaDB 10.6). Job Static analysis/OpenAPI, Browser E2E, dan Build
+documentation hijau. Log kegagalan PHPUnit butuh akses admin repo; kegagalan sudah ada sejak
+`2d351ac` dan tetap muncul di `34e7bf6` serta `5ba9841`. Tag `1.0.0-rc` masih menunjuk commit
+`e3de7ad` (16 commit di belakang `5ba9841`) dan belum dipindahkan. `build/split` belum dibuat.
+Workflow `.github/workflows/create-project-clean.yml` sudah aktif dan dapat dijalankan lewat
+`workflow_dispatch` atau push tag `1.*`, tetapi hasil hijaunya belum diverifikasi. Paket
+belum dipublikasikan ke Packagist (`https://repo.packagist.org/p2/smilecore/framework.json`
+masih `404`). Karena itu `composer create-project smilecore/app` dari Packagist masih gagal
+dengan "Could not find package"; pemasangan hanya bisa diuji dari repositori `path` lokal
+(§4). Bagian 3–4 di bawah menutup celah itu.
 
 ## 2. Arsip rilis (repositori privat)
 
@@ -182,7 +187,7 @@ karakter heksadesimal.
 
 ## 5. Checklist rilis
 
-Diperiksa 14–17 Desember 2026. `[x]` berarti sudah dijalankan pada mesin pengembangan ini.
+Diperiksa 14–19 Desember 2026. `[x]` berarti sudah dijalankan pada mesin pengembangan ini.
 
 - [x] `make check` lulus: `470 tests, 4861 assertions, 4 skipped`, PHPStan `[OK] No errors`,
       PHP-CS-Fixer bersih. `make e2e` lulus: 3 passed (Chromium, 2,0 menit). Empat test
@@ -204,12 +209,26 @@ Diperiksa 14–17 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       `composer update --dry-run` dengan `COMPOSER_HOME` sementara lulus (exit 0);
       ketujuh paket `smilecore/*` terbaca dari path relatif. `install --dry-run` memberi
       peringatan lock file belum sesuai `composer.json`, tetapi tidak mengubah file.
-- [x] CI GitHub Actions hijau di commit kode `6a8cf05`/`3e10e05` (17 Desember 2026):
-      workflow CI lulus 7 job (termasuk E2E dan PHP 8.4/8.5 di MySQL/MariaDB). Percobaan
-      pertama di `6a8cf05` gagal di langkah `composer install` pada dua job MariaDB karena
-      gangguan jaringan; commit kosong `3e10e05` memicu ulang CI dan lulus. Workflow Docs
-      juga lulus. CI commit checklist `5237045` juga lulus (CI dan Docs). Tag `1.0.0-rc`
-      sekarang menunjuk commit `e3de7ad` dan sudah di-push ke origin.
+- [x] CI GitHub Actions pernah hijau di commit kode `6a8cf05`/`3e10e05` (17 Desember 2026):
+      workflow CI lulus 7 job (termasuk E2E dan PHP 8.4/8.5 di MySQL/MariaDB); workflow
+      Docs juga lulus. CI commit checklist `5237045` juga lulus (CI dan Docs). Tag `1.0.0-rc`
+      menunjuk commit `e3de7ad` dan sudah di-push ke origin.
+- [ ] CI hijau pada HEAD `5ba9841`: workflow Docs hijau, tetapi 5 job PHPUnit merah (PHP
+      8.4/8.5/8.6 × MySQL/MariaDB). Job Static analysis/OpenAPI, E2E, dan Build
+      documentation hijau. Perlu perbaikan sebelum tag dipindahkan.
+- [x] Perbaikan keamanan (19 Desember 2026): commit `34e7bf6` memuat RateLimiter atomik,
+      perbaikan SSRF webhook, path traversal Landing Studio/Builder/Publisher, pengerasan auth
+      (OAuth email terverifikasi, throttle 2FA/login, batas panjang input, reset password
+      atomik), tes keamanan baru, `docs/api-php.md`, dan metadata Composer. Commit `5ba9841`
+      membatasi pengecualian CSRF Bearer hanya pada route `/api/*`. Tes dijalankan di mesin
+      lokal saat masing-masing commit (regresi, unit baru, Docs, PHPStan, CS-Fixer); detail
+      hasil PHPUnit CI belum bisa dibaca tanpa akses admin repo.
+- [x] Aplikasi live `https://smilecore.caklogik.my.id/` sudah memakai paket terbaru dan
+      `VerifyCsrfToken.php` dari `5ba9841` (hash file server sama dengan repo). Endpoint tulis
+      `/api/v1/students` dilindungi Bearer `API_TOKEN`; probe live: `GET /` dan `/students`
+      `200`, `GET /api/v1/students` `200`, `POST` tanpa token/token salah `401`, `POST` dengan
+      token benar dan body tidak valid `422`. Perubahan middleware dan tesnya masih belum
+      di-commit di working tree.
 - [ ] `composer create-project` diuji pada mesin bersih. Baru diuji di mesin ini dengan
       `COMPOSER_HOME` sementara. Workflow `.github/workflows/create-project-clean.yml`
       sudah aktif (lewat `workflow_dispatch` atau push tag `1.*`) dan menjalankan uji ini

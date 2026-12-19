@@ -67,10 +67,15 @@ menimpa dan file lama disimpan sebagai `.bak`).
 | POST | `/students/{id}` | perbarui |
 | POST | `/students/{id}/delete` | hapus |
 | GET | `/api/v1/students` | JSON list + `meta` pagination |
-| POST | `/api/v1/students` | buat (201) / 422 saat validasi gagal |
+| POST | `/api/v1/students` | buat (201) / 422 saat validasi gagal; wajib Bearer `API_TOKEN` |
 | GET | `/api/v1/students/{id}` | detail |
-| POST | `/api/v1/students/{id}` | perbarui |
-| DELETE | `/api/v1/students/{id}` | hapus (204) |
+| POST | `/api/v1/students/{id}` | perbarui; wajib Bearer `API_TOKEN` |
+| DELETE | `/api/v1/students/{id}` | hapus (204); wajib Bearer `API_TOKEN` |
+
+Endpoint tulis API (`POST`/`DELETE`) dilindungi middleware `RequireApiToken`. Isi `API_TOKEN`
+di `.env` dengan nilai acak panjang, lalu kirim header `Authorization: Bearer <token>`.
+Tanpa token yang benar responsnya `401`; bila `API_TOKEN` kosong semua tulis ditolak `503`.
+Endpoint baca (`GET`) tetap publik, dan halaman web `/students` tetap berjalan seperti biasa.
 
 ## Database
 
