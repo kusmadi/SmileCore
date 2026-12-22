@@ -1,8 +1,8 @@
 # Rilis & publikasi paket
 
 Panduan ini menjelaskan cara membuat arsip rilis setiap paket `smilecore/*` dan cara
-membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc` sampai
-`1.0.0` ditetapkan. SmileCore berfokus pada shared hosting. Syarat rilis ada di §6.
+membuat `composer create-project smilecore/app` berfungsi. Versi saat ini `1.0.0-rc2` (kandidat rilis kedua). `1.0.0` final hanya setelah gate ADR-0016 lulus.
+SmileCore berfokus pada shared hosting. Syarat rilis ada di §6.
 
 ## 1. Prasyarat
 
@@ -14,15 +14,16 @@ membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
 Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git` dan branch
-`main` sudah di-push sampai commit `9ba43ad` (20 Desember 2026); commit itu menjadi HEAD
-`main` terbaru. Status terakhir (20 Desember 2026): tag anotasi `1.0.0-rc` menunjuk commit
-`c65ada3` (4 commit di belakang `9ba43ad`), dan workflow CI, Docs, serta Clean create-project
-**hijau** di commit `c65ada3`. Run CI `50553247662` sukses untuk ketujuh job
+`main` sudah di-push sampai commit `558afb3` (22 Desember 2026); commit itu menjadi HEAD
+`main` terbaru dan membawa tag anotasi `1.0.0-rc2`. Tag `1.0.0-rc` lama tetap menunjuk
+`c65ada3`. Rilis `1.0.0-rc2` juga dipublikasikan ke delapan repo split dan Packagist
+(`smilecore/*` dan `smilecore/app`). Status terakhir (22 Desember 2026): gate lokal lulus
+(PHPUnit 557 tests, 6556 assertions, 4 skipped; PHPStan tanpa error; PHP-CS-Fixer 0 dari 364 file).
 (PHP 8.4/8.5/8.6 × MySQL 8.0/MariaDB 10.6, Static analysis/OpenAPI, Browser E2E); run Docs
 `50553247658` dan Clean create-project `50553247719` juga sukses. Kegagalan PHPUnit sebelumnya
 (sejak `2d351ac`) disebabkan 3 warning dari `rmdir` pada symlink `public/storage` di
 `tests/Support/TempProject.php`; commit `9862460` memperbaikinya.
-`tools/split-packages.sh --version=1.0.0-rc --force` sudah dijalankan dan lulus; `build/split`
+`tools/split-packages.sh --version=1.0.0-rc2 --force` sudah dijalankan dan lulus; `build/split`
 berisi 8 repo bare, dan `tools/check-split-packages.sh --version=1.0.0-rc` lulus untuk 8 repo.
 Delapan repo GitHub publik sudah dibuat di akun `kusmadi` (`smilecore-framework`,
 `smilecore-auth`, `smilecore-smile`, `smilecore-landing-studio`, `smilecore-theme-aurora`,
@@ -93,8 +94,8 @@ salah satu paket berbeda. Hasil build:
 1. Siapkan repo lokal siap-push tanpa remote, push jaringan, atau publikasi:
 
 ```bash
-bash tools/split-packages.sh --version=1.0.0-rc
-bash tools/split-packages.sh --output=/tmp/smilecore-split --version=1.0.0-rc --force
+bash tools/split-packages.sh --version=1.0.0-rc2
+bash tools/split-packages.sh --output=/tmp/smilecore-split --version=1.0.0-rc2 --force
 ```
 
    Skrip menjalankan `git subtree split` untuk tujuh paket `smilecore/*`, membangun
@@ -106,7 +107,7 @@ bash tools/split-packages.sh --output=/tmp/smilecore-split --version=1.0.0-rc --
    Periksa hasil split sebelum push:
 
 ```bash
-bash tools/check-split-packages.sh --version=1.0.0-rc
+bash tools/check-split-packages.sh --version=1.0.0-rc2
 ```
 
    Skrip memeriksa branch `main`, tag anotasi `1.0.0-rc`, `composer.json` (nama, versi,
