@@ -14,14 +14,14 @@ membuat `composer create-project smilecore/app` berfungsi. Versi tetap `1.0.0-rc
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
 Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git` dan branch
-`main` sudah di-push sampai commit `ed7c4de` (20 Desember 2026); commit itu menjadi HEAD
+`main` sudah di-push sampai commit `9ba43ad` (20 Desember 2026); commit itu menjadi HEAD
 `main` terbaru. Status terakhir (20 Desember 2026): tag anotasi `1.0.0-rc` menunjuk commit
-`99d2662` (4 commit di belakang `ed7c4de`), dan workflow CI, Docs, serta Clean create-project
-**hijau** di commit `99d2662`. Run CI `50553247662` sukses untuk ketujuh job
+`c65ada3` (4 commit di belakang `9ba43ad`), dan workflow CI, Docs, serta Clean create-project
+**hijau** di commit `c65ada3`. Run CI `50553247662` sukses untuk ketujuh job
 (PHP 8.4/8.5/8.6 × MySQL 8.0/MariaDB 10.6, Static analysis/OpenAPI, Browser E2E); run Docs
 `50553247658` dan Clean create-project `50553247719` juga sukses. Kegagalan PHPUnit sebelumnya
 (sejak `2d351ac`) disebabkan 3 warning dari `rmdir` pada symlink `public/storage` di
-`tests/Support/TempProject.php`; commit `c444f22` memperbaikinya.
+`tests/Support/TempProject.php`; commit `9862460` memperbaikinya.
 `tools/split-packages.sh --version=1.0.0-rc --force` sudah dijalankan dan lulus; `build/split`
 berisi 8 repo bare, dan `tools/check-split-packages.sh --version=1.0.0-rc` lulus untuk 8 repo.
 Delapan repo GitHub publik sudah dibuat di akun `kusmadi` (`smilecore-framework`,
@@ -223,14 +223,14 @@ Diperiksa 14–19 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       workflow CI lulus 7 job (termasuk E2E dan PHP 8.4/8.5 di MySQL/MariaDB); workflow
       Docs juga lulus. CI commit checklist `5237045` juga lulus (CI dan Docs). Tag `1.0.0-rc`
       menunjuk commit `e3de7ad` dan sudah di-push ke origin.
-- [x] CI hijau pada commit `4626b15` (20 Desember 2026): run CI `50552464891` sukses untuk
+- [x] CI hijau pada commit `ba2c186` (20 Desember 2026): run CI `50552464891` sukses untuk
       semua 7 job (PHP 8.4/8.5/8.6 × MySQL 8.0/MariaDB 10.6, Static analysis/OpenAPI,
       Browser E2E); workflow Docs juga sukses. Kegagalan PHPUnit sebelumnya berasal dari 3
       warning `rmdir` pada symlink `public/storage` di `tests/Support/TempProject.php` dan
-      diperbaiki di commit `c444f22`.
-- [x] Tag anotasi `1.0.0-rc` dipindah ke commit `99d2662` dan di-push ke origin (20 Desember
+      diperbaiki di commit `9862460`.
+- [x] Tag anotasi `1.0.0-rc` dipindah ke commit `c65ada3` dan di-push ke origin (20 Desember
       2026). CI (`50553247662`), Docs (`50553247658`), dan Clean create-project
-      (`50553247719`) hijau di commit `99d2662`.
+      (`50553247719`) hijau di commit `c65ada3`.
 - [x] Split paket (20 Desember 2026): `bash tools/split-packages.sh --version=1.0.0-rc
       --force` lulus dan membuat 8 repo bare di `build/split` (tanpa remote): `framework`
       (`b248d91`), `cli` (`62ae61a`), `smile` (`b31a0ed`), `auth` (`eae9520`), `ui-generator`
@@ -240,19 +240,19 @@ Diperiksa 14–19 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
 - [x] Perbaikan keamanan (19 Desember 2026): commit `34e7bf6` memuat RateLimiter atomik,
       perbaikan SSRF webhook, path traversal Landing Studio/Builder/Publisher, pengerasan auth
       (OAuth email terverifikasi, throttle 2FA/login, batas panjang input, reset password
-      atomik), tes keamanan baru, `docs/api-php.md`, dan metadata Composer. Commit `5ba9841`
+      atomik), tes keamanan baru, `docs/api-php.md`, dan metadata Composer. Commit `6897e84`
       membatasi pengecualian CSRF Bearer hanya pada route `/api/*`. Tes dijalankan di mesin
       lokal saat masing-masing commit (regresi, unit baru, Docs, PHPStan, CS-Fixer); detail
       hasil PHPUnit CI belum bisa dibaca tanpa akses admin repo.
 - [x] Aplikasi live `https://smilecore.caklogik.my.id/` sudah memakai paket terbaru dan
-      `VerifyCsrfToken.php` dari `5ba9841` (hash file server sama dengan repo). Endpoint tulis
+      `VerifyCsrfToken.php` dari `6897e84` (hash file server sama dengan repo). Endpoint tulis
       `/api/v1/students` dilindungi Bearer `API_TOKEN`; probe live: `GET /` dan `/students`
       `200`, `GET /api/v1/students` `200`, `POST` tanpa token/token salah `401`, `POST` dengan
       token benar dan body tidak valid `422`. Perubahan middleware, tes, dan dokumentasinya
-      sudah di-commit di `4626b15` dan di-push ke `origin/main`.
+      sudah di-commit di `ba2c186` dan di-push ke `origin/main`.
 - [x] `composer create-project` diuji pada mesin bersih: workflow
       `.github/workflows/create-project-clean.yml` sukses di runner baru pada commit/tag
-      `99d2662` (run `50553247719`).
+      `c65ada3` (run `50553247719`).
 - [x] `UPGRADING.md` punya bagian `0.1.0 → 1.0.0-rc` yang sesuai: rename
       `smilecore/bake` → `smilecore/smile`, `db:backup`, `schedule:run`/`route:cache` tidak
       tersedia, dan `Version::CURRENT` = `1.0.0-rc`. Tidak ada kelas atau method publik yang
