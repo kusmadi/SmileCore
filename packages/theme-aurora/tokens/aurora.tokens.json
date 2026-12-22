@@ -1,7 +1,7 @@
 {
   "$schema": "./aurora.tokens.schema.json",
   "name": "aurora",
-  "version": "1.0.0-rc",
+  "version": "1.0.0-rc2",
   "prefix": "sc",
   "color": {
     "brand": {

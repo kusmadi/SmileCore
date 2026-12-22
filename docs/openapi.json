@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "SmileCore API",
-        "version": "1.0.0-rc",
+        "version": "1.0.0-rc2",
         "description": "REST API SmileCore. Respons sukses: {\"data\": ...}. Respons gagal: {\"error\": {\"code\", \"message\", \"details\", \"request_id\"}}."
     },
     "paths": {

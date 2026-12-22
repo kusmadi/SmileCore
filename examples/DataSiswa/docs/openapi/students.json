@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "SmileCore API — Students",
-        "version": "1.0.0-rc"
+        "version": "1.0.0-rc2"
     },
     "paths": {
         "/api/v1/students": {

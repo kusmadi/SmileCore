@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Periksa repo hasil `tools/split-packages.sh` sebelum di-push ke GitHub.
 #
-#   bash tools/check-split-packages.sh [--split=build/split] [--version=1.0.0-rc]
+#   bash tools/check-split-packages.sh [--split=build/split] [--version=1.0.0-rc2]
 #
 # Skrip hanya membaca repo lokal. Tidak menambah remote dan tidak melakukan push.
 
@@ -14,7 +14,7 @@ export GIT_PAGER=cat
 
 PACKAGES=(framework cli smile auth ui-generator landing-studio theme-aurora)
 SPLIT="$ROOT/build/split"
-VERSION="1.0.0-rc"
+VERSION="1.0.0-rc2"
 
 for arg in "$@"; do
     case "$arg" in

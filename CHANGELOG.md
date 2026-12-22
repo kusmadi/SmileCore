@@ -2,7 +2,37 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan versi mengikuti D18: `0.x` sampai gate ADR-0016 lulus; `1.0.0` hanya setelah gate (PHASE 12 maksimal `1.0.0-rc`).
 
-## [1.0.0-rc] — belum ditandai
+## [1.0.0-rc2] — 22 Desember 2026
+
+Kandidat rilis kedua. Semua package `smilecore/*`, `SmileCore\Foundation\Version::CURRENT`,
+tema Aurora, templat aplikasi, dan OpenAPI yang dihasilkan memakai `1.0.0-rc2`.
+Versi `1.0.0-rc` tetap tersedia di Packagist dan tidak diubah.
+
+### Fixed
+
+- Router `smile serve` tidak lagi menyajikan dotfile di `public/` (misalnya `/.htaccess`
+  dan `/.env`) sebagai file statis; segmen berawalan titik ditolak kecuali `/.well-known`
+  dan request diteruskan ke front controller. Ditemukan lewat DAST lokal (Nuclei) dan
+  diverifikasi dengan curl (`/.htaccess` dan `/.env` sekarang 404).
+- Audit 22 Desember 2026: timestamp UTC yang ditulis dengan `gmdate()` dibaca dengan
+  `strtotime()` lokal di `LoginThrottle`, `TwoFactor`, dan `RememberMe`. Di zona
+  `Asia/Jakarta` (default skeleton), blokir login setelah 5 kegagalan hanya bertahan 1
+  detik, bukan 15 menit, dan masa berlaku token "Ingat saya" bergeser 7 jam. Ketiganya
+  kini mem-parse waktu sebagai UTC; tes regresi mengunci `retryAfter` dan masa berlaku
+  token di zona non-UTC.
+- Token API dengan kolom `abilities` kosong atau rusak tidak lagi dianggap wildcard `*`
+  (gagal tertutup: tanpa ability berarti tidak punya izin). Kode TOTP dan kode pemulihan
+  2FA diklaim secara atomik, jadi dua request bersamaan dengan kode yang sama hanya lolos
+  satu kali.
+
+### Added
+
+- `tools/dast-local.sh` untuk DAST lokal terkunci loopback dengan OWASP ZAP/Nuclei dan
+  `tools/k6-example.js` untuk uji beban endpoint baca aplikasi contoh. Panduan ada di
+  `docs/testing.md` §10–§11; hasil lokal dicatat di
+  `docs/architecture/audits/2026-12-22-audit-perbaikan.md`.
+
+## [1.0.0-rc] — 20 Desember 2026
 
 Kandidat rilis pertama. `0.1.0` tidak pernah dipublikasikan; seluruh entri di bawah ini
 merupakan isi kandidat. `1.0.0` final hanya setelah gate ADR-0016 lulus. Semua package
@@ -337,21 +367,6 @@ merupakan isi kandidat. `1.0.0` final hanya setelah gate ADR-0016 lulus. Semua p
 
 ### Fixed
 
-- Router `smile serve` tidak lagi menyajikan dotfile di `public/` (misalnya `/.htaccess`
-  dan `/.env`) sebagai file statis; segmen berawalan titik ditolak kecuali `/.well-known`
-  dan request diteruskan ke front controller. Ditemukan lewat DAST lokal (Nuclei) dan
-  diverifikasi dengan curl (`/.htaccess` dan `/.env` sekarang 404).
-- Audit 22 Desember 2026: timestamp UTC yang ditulis dengan `gmdate()` dibaca dengan
-  `strtotime()` lokal di `LoginThrottle`, `TwoFactor`, dan `RememberMe`. Di zona
-  `Asia/Jakarta` (default skeleton), blokir login setelah 5 kegagalan hanya bertahan 1
-  detik, bukan 15 menit, dan masa berlaku token "Ingat saya" bergeser 7 jam. Ketiganya
-  kini mem-parse waktu sebagai UTC; tes regresi mengunci `retryAfter` dan masa berlaku
-  token di zona non-UTC.
-- Token API dengan kolom `abilities` kosong atau rusak tidak lagi dianggap wildcard `*`
-  (gagal tertutup: tanpa ability berarti tidak punya izin). Kode TOTP dan kode pemulihan
-  2FA diklaim secara atomik, jadi dua request bersamaan dengan kode yang sama hanya lolos
-  satu kali. Gate 22 Desember 2026 (PHP 8.4.23): PHPUnit `557 tests, 6129 assertions, 4
-  skipped`, PHPStan `[OK] No errors`, PHP-CS-Fixer `0 of 364 files`.
 - `RateLimiter` gagal di-resolve pada aplikasi tanpa `CacheServiceProvider`: `has(Cache::class)` bernilai true karena kelasnya ada, lalu container mencoba autowire `Cache` dan gagal. Binding sekarang memakai `ArrayStore` sebagai fallback, sehingga route `throttle` tetap berjalan.
 - Middleware `throttle` mengembalikan envelope 429 yang berbeda dari kontrak API: `{"error":{"status":429,"message":…}}` tanpa `request_id`. Sekarang memakai `ApiResponse::error()` sehingga `/api/*` menerima `{"error":{"code":"too_many_requests","message":…,"request_id":…}}` seperti yang didokumentasikan di `docs/api.md`, dengan header `Retry-After` dan `X-RateLimit-*` tetap ada.
 - `auth:install` + `migrate` gagal pada proyek hasil `smile new`: migration auth membuat tabel `api_tokens` yang sudah dibuat migration skeleton, sehingga `migrate` berhenti dengan "Table 'api_tokens' already exists" dan migration tidak tercatat. Setiap tabel kini dibuat hanya bila belum ada, jadi migration idempoten dan bisa dijalankan ulang setelah run yang terputus; `down()` tidak lagi menghapus `api_tokens` milik migration API. Fixture E2E tidak lagi menghapus migration skeleton sebagai workaround, dan `AuthMigrationCollisionTest` mengunci skenario ini.

@@ -3,7 +3,7 @@
     "description": "SmileCore Aurora UI design system: tokens, prebuilt assets, application shell, and Svelte 5 components.",
     "type": "library",
     "license": "MIT",
-    "version": "1.0.0-rc",
+    "version": "1.0.0-rc2",
     "homepage": "https://github.com/kusmadi/SmileCore",
     "support": {
         "issues": "https://github.com/kusmadi/SmileCore/issues",

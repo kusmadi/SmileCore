@@ -26,12 +26,12 @@
     ],
     "require": {
         "php": ">=8.4.1",
-        "smilecore/framework": "1.0.0-rc",
-        "smilecore/cli": "1.0.0-rc",
-        "smilecore/auth": "1.0.0-rc",
-        "smilecore/theme-aurora": "1.0.0-rc",
-        "smilecore/ui-generator": "1.0.0-rc",
-        "smilecore/landing-studio": "1.0.0-rc"
+        "smilecore/framework": "1.0.0-rc2",
+        "smilecore/cli": "1.0.0-rc2",
+        "smilecore/auth": "1.0.0-rc2",
+        "smilecore/theme-aurora": "1.0.0-rc2",
+        "smilecore/ui-generator": "1.0.0-rc2",
+        "smilecore/landing-studio": "1.0.0-rc2"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.64",

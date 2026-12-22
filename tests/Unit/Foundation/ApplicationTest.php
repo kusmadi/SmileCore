@@ -35,7 +35,7 @@ final class ApplicationTest extends TestCase
         self::assertSame('Test App', $app->config('app.name'));
         self::assertSame('local', $app->environment());
         self::assertFalse($app->isProduction());
-        self::assertSame('1.0.0-rc', $app->version());
+        self::assertSame('1.0.0-rc2', $app->version());
     }
 
     public function testBootIsIdempotent(): void
