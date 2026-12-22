@@ -110,6 +110,27 @@ final class LoginThrottlePruneTest extends DatabaseTestCase
         self::assertSame(0, (int) $this->connection->table('login_attempts')->where('success', 0)->count());
     }
 
+    public function testRetryAfterStaysInTheFullWindowOutsideUtc(): void
+    {
+        $previous = date_default_timezone_get();
+        date_default_timezone_set('Asia/Jakarta');
+
+        try {
+            $throttle = new LoginThrottle($this->connection, 5, 900, 0);
+
+            for ($attempt = 1; $attempt <= 5; $attempt++) {
+                $throttle->record(self::EMAIL, self::IP, false);
+            }
+
+            $retryAfter = $throttle->retryAfter(self::EMAIL, self::IP);
+
+            self::assertGreaterThan(800, $retryAfter, 'Blokir harus bertahan ~15 menit, bukan 1 detik.');
+            self::assertLessThanOrEqual(900, $retryAfter);
+        } finally {
+            date_default_timezone_set($previous);
+        }
+    }
+
     public function testPruneCadenceZeroLeavesEveryRowAlone(): void
     {
         $this->insertAttempt(self::EMAIL, self::IP, 3600);

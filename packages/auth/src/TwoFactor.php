@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SmileCore\Auth;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use SmileCore\Database\Connection\Connection;
 use SmileCore\Database\Query\QueryBuilder;
 use SmileCore\Exception\SmileException;
@@ -277,12 +279,17 @@ final class TwoFactor
 
             if (hash_equals(self::code($secret, $step * self::PERIOD), $normalized)) {
                 if ($record) {
-                    $this->connection->table(self::TABLE)
-                        ->where('user_id', (int) $user->getKey())
-                        ->update([
-                            'last_used_step' => $step,
-                            'updated_at' => gmdate('Y-m-d H:i:s'),
-                        ]);
+                    // Klaim langkah waktu secara atomik. Dua request bersamaan dengan kode
+                    // yang sama hanya boleh lolos satu kali; yang kalah ditolak.
+                    $claimed = $this->connection->statement(
+                        'update `' . self::TABLE . '` set last_used_step = ?, updated_at = ?'
+                        . ' where user_id = ? and (last_used_step is null or last_used_step < ?)',
+                        [$step, gmdate('Y-m-d H:i:s'), (int) $user->getKey(), $step],
+                    );
+
+                    if ($claimed !== 1) {
+                        return false;
+                    }
                 }
 
                 return true;
@@ -325,15 +332,23 @@ final class TwoFactor
         }
 
         unset($hashes[$matched]);
+        $raw = $row['recovery_codes'] ?? null;
 
-        $this->connection->table(self::TABLE)
+        if (!is_string($raw)) {
+            return false;
+        }
+
+        // Bandingkan dengan nilai lama sebagai syarat update: dua request bersamaan yang
+        // memakai kode pemulihan yang sama tidak bisa sama-sama berhasil.
+        $updated = $this->connection->table(self::TABLE)
             ->where('user_id', (int) $user->getKey())
+            ->where('recovery_codes', $raw)
             ->update([
                 'recovery_codes' => json_encode(array_values($hashes), JSON_THROW_ON_ERROR),
                 'updated_at' => gmdate('Y-m-d H:i:s'),
             ]);
 
-        return true;
+        return $updated === 1;
     }
 
     /**
@@ -486,9 +501,14 @@ final class TwoFactor
             return self::CHALLENGE_DECAY_SECONDS;
         }
 
-        $createdAt = strtotime((string) ($oldest['created_at'] ?? ''));
+        $createdAt = DateTimeImmutable::createFromFormat(
+            'Y-m-d H:i:s',
+            (string) ($oldest['created_at'] ?? ''),
+            new DateTimeZone('UTC'),
+        );
+        $createdTimestamp = $createdAt === false ? time() : $createdAt->getTimestamp();
 
-        return max(1, self::CHALLENGE_DECAY_SECONDS - (time() - (int) $createdAt));
+        return max(1, self::CHALLENGE_DECAY_SECONDS - (time() - $createdTimestamp));
     }
 
     public function recordFailedChallenge(User $user, string $ip): void

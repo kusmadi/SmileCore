@@ -132,7 +132,7 @@ final class OAuthController extends AuthController
 
             $user->setAttribute('status', 'active');
 
-            if ($profile['email_verified']) {
+            if ($emailVerified) {
                 $user->setAttribute('email_verified_at', gmdate('Y-m-d H:i:s'));
             }
 

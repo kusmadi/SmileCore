@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SmileCore\Auth;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use SmileCore\Database\Connection\Connection;
 use SmileCore\Http\Cookie;
 use SmileCore\Session\Session;
@@ -122,8 +124,16 @@ final class RememberMe
             return null;
         }
 
+        // expires_at ditulis dengan gmdate() (UTC); parse sebagai UTC agar masa berlaku
+        // token tidak bergeser mengikuti zona waktu PHP.
+        $expiresAt = DateTimeImmutable::createFromFormat(
+            'Y-m-d H:i:s',
+            (string) ($row['expires_at'] ?? ''),
+            new DateTimeZone('UTC'),
+        );
         $valid = hash_equals((string) ($row['validator_hash'] ?? ''), hash('sha256', $validator))
-            && strtotime((string) ($row['expires_at'] ?? 'now')) > time();
+            && $expiresAt !== false
+            && $expiresAt->getTimestamp() > time();
 
         if (!$valid) {
             $this->connection->table(self::TABLE)->where('selector', $selector)->delete();

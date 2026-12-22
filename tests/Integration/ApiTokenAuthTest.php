@@ -129,6 +129,21 @@ final class ApiTokenAuthTest extends DatabaseTestCase
         self::assertNull($this->store->find($issued->plainText));
     }
 
+    public function testEmptyAbilitiesAreRejectedInsteadOfGrantingWildcard(): void
+    {
+        $this->createUser('Budi', 'budi@example.test');
+        $issued = $this->store->issue(1, 'mobile', ['students.read']);
+
+        $this->connection->table('api_tokens')->where('id', $issued->token->id)->update(['abilities' => '[]']);
+
+        $found = $this->store->find($issued->plainText);
+
+        self::assertNotNull($found);
+        self::assertSame([], $found->abilities);
+        self::assertFalse($found->can('students.read'));
+        self::assertFalse($found->can('*'));
+    }
+
     public function testRevokeIsScopedToTheOwner(): void
     {
         $issued = $this->store->issue(1, 'web');

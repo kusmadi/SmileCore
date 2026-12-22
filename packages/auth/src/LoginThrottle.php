@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SmileCore\Auth;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use SmileCore\Auth\Exception\TooManyAttemptsException;
 use SmileCore\Database\Connection\Connection;
 use SmileCore\Database\Query\QueryBuilder;
@@ -77,9 +79,16 @@ final class LoginThrottle
             return $this->decaySeconds;
         }
 
-        $createdAt = strtotime((string) ($oldest['created_at'] ?? ''));
+        // created_at ditulis dengan gmdate() (UTC); parse sebagai UTC agar jendela
+        // blokir tidak bergeser mengikuti zona waktu PHP (Asia/Jakarta, dll.).
+        $createdAt = DateTimeImmutable::createFromFormat(
+            'Y-m-d H:i:s',
+            (string) ($oldest['created_at'] ?? ''),
+            new DateTimeZone('UTC'),
+        );
+        $createdTimestamp = $createdAt === false ? time() : $createdAt->getTimestamp();
 
-        return max(1, $this->decaySeconds - (time() - (int) $createdAt));
+        return max(1, $this->decaySeconds - (time() - $createdTimestamp));
     }
 
     private function window(string $email, ?string $ip, string $since): QueryBuilder

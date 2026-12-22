@@ -383,6 +383,26 @@ final class AuthSecurityTest extends DatabaseTestCase
         self::assertSame((string) $this->connection->table('users')->where('email', 'budi@example.test')->value('password'), $row['password_hash']);
     }
 
+    public function testRememberTokenExpiryIsReadAsUtcOutsideUtc(): void
+    {
+        $previous = date_default_timezone_get();
+        date_default_timezone_set('Asia/Jakarta');
+
+        try {
+            [, $remember] = $this->loginWithRemember();
+            [$selector] = explode(':', $remember, 2);
+            $this->connection->table('remember_tokens')
+                ->where('selector', $selector)
+                ->update(['expires_at' => gmdate('Y-m-d H:i:s', time() + 3600)]);
+
+            $dashboard = $this->get('/dashboard', '', $remember);
+
+            self::assertSame(200, $dashboard->getStatusCode(), 'Token yang belum kedaluwarsa harus tetap valid.');
+        } finally {
+            date_default_timezone_set($previous);
+        }
+    }
+
     public function testLogoutRevokesTheRememberToken(): void
     {
         [$session, $remember] = $this->loginWithRemember();

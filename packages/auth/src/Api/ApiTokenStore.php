@@ -201,11 +201,13 @@ final class ApiTokenStore
             }
         }
 
+        // Gagal tertutup: ability kosong atau rusak tidak boleh menjadi wildcard `*`.
+        // Token dengan ability kosong tidak dapat memakai route ber-ability.
         return new ApiToken(
             (int) $row['id'],
             (int) $row['user_id'],
             (string) $row['name'],
-            $abilities === [] ? ['*'] : $abilities,
+            $abilities,
             $row['expires_at'] === null ? null : (string) $row['expires_at'],
             $row['last_used_at'] === null ? null : (string) $row['last_used_at'],
         );
