@@ -4,10 +4,13 @@
 <dict>
   <key>Label</key>
   <string>com.xampp.apache</string>
+  <!-- Skrip ada di volume DATA. Saat boot volume itu bisa belum ter-mount, jadi
+       tunggu dulu (sampai 60 menit, cek tiap 5 detik) sebelum menjalankan skrip. -->
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/tools/xampp-php85/autostart-apache.sh</string>
+    <string>-c</string>
+    <string>S=/Volumes/DATA/PROJECTS/SmileCodes/SmileCore/tools/xampp-php85/autostart-apache.sh; for i in $(seq 1 720); do if [ -f "$S" ]; then exec /bin/bash "$S"; fi; sleep 5; done; logger -t com.xampp.apache "autostart-apache.sh tidak ditemukan setelah 60 menit (volume DATA belum ter-mount?)"; exit 1</string>
   </array>
   <key>RunAtLoad</key>
   <true/>

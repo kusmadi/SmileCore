@@ -32,9 +32,10 @@ PHP84_REBUILD_PHP_VERSION="8.4.23"
 PHP84_REBUILD_SPC_VERSION="3.0.0"
 PHP84_REBUILD_SPC_URL="https://dl.static-php.dev/v3/spc-bin/${PHP84_REBUILD_SPC_VERSION}/spc-macos-x86_64"
 
-# Ekstensi = daftar `php -m` binary 8.4.23 yang sekarang. `intl`/`sodium`
-# memang tidak ada (tidak dipakai proyek).
-PHP84_REBUILD_EXTENSIONS="bcmath,bz2,calendar,ctype,curl,dom,exif,fileinfo,filter,ftp,gd,gmp,iconv,xml,mbstring,mbregex,mysqlnd,openssl,pcntl,pdo,pdo_mysql,pdo_pgsql,pdo_sqlite,pgsql,phar,posix,redis,session,simplexml,soap,sockets,sqlite3,tokenizer,xmlwriter,xmlreader,zlib,zip"
+# Ekstensi = daftar `php -m` binary 8.4.23 + `intl` (wajib menurut README
+# proyek; doctor melaporkan WARN bila tidak ada). `sodium` tetap tidak ada
+# (tidak dipakai proyek).
+PHP84_REBUILD_EXTENSIONS="bcmath,bz2,calendar,ctype,curl,dom,exif,fileinfo,filter,ftp,gd,gmp,iconv,xml,mbstring,mbregex,mysqlnd,openssl,pcntl,pdo,pdo_mysql,pdo_pgsql,pdo_sqlite,pgsql,phar,posix,redis,session,simplexml,soap,sockets,sqlite3,tokenizer,xmlwriter,xmlreader,zlib,zip,intl"
 
 # nghttp2 = HTTP/2 (dipakai Composer). brotli/zstd = Accept-Encoding.
 # nghttp3 + ngtcp2 SENGAJA tidak ada: keduanya hanya "suggests" curl, dan

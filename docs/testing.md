@@ -58,8 +58,9 @@ yang disalin ke `/Applications/XAMPP/xamppfiles/php84/bin/php` beserta `etc/php.
 Binary ini mandiri (`otool -L` hanya menautkan dylib sistem), jadi tidak bergantung
 pada Homebrew dan tidak ada salinan PHP 8.4 lain di mesin. Ekstensi yang dibundel
 mencakup yang dibutuhkan gate (`pdo_mysql`, `mbstring`, `dom`, `tokenizer`,
-`fileinfo`, `curl`, `zip`, `gd`, `soap`, `sockets`); `intl` dan `sodium` tidak ada,
-tetapi tidak dipakai proyek (`composer check-platform-reqs` lulus).
+`fileinfo`, `curl`, `zip`, `gd`, `soap`, `sockets`) dan `intl` (ditambahkan lewat
+rebuild 20 Desember 2026, lihat `tools/php84-rebuild/`); `sodium` tidak ada dan
+tidak dipakai proyek (`composer check-platform-reqs` lulus).
 
 Binary ini default `make` dan `./tools/php84`. Gate baseline:
 

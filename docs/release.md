@@ -33,7 +33,8 @@ repo. Ke-8 repo sudah disubmit ke Packagist berurutan (`framework`, `auth`, `smi
 `bash tools/check-packagist.sh --version=1.0.0-rc` lulus untuk kedelapan paket.
 `composer create-project smilecore/app` dengan `COMPOSER_HOME` baru dari Packagist juga lulus:
 `php smile version` (`SmileCore 1.0.0-rc`), `route:list` (5 route), dan `doctor`
-(`8 OK, 2 WARN, 0 FAIL`) berjalan.
+(`10 OK, 0 WARN, 0 FAIL`, dicek ulang 21 Desember 2026 dengan PHP 8.4.23 ber-`intl`
+dan database terhubung) berjalan.
 
 ## 2. Arsip rilis (repositori privat)
 
@@ -267,7 +268,8 @@ Diperiksa 14–19 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       dengan `COMPOSER_HOME` baru lulus (20 Desember 2026). `php smile version` menampilkan
       `SmileCore 1.0.0-rc`, `php smile route:list` menampilkan 5 route, dan `php smile doctor`
       melaporkan `8 OK, 2 WARN, 0 FAIL` (WARN: ekstensi `intl` tidak tersedia dan database
-      belum terhubung).
+      belum terhubung). Setelah reboot PHP 8.4.23 dengan `intl` (21 Desember 2026),
+      `doctor` pada proyek baru melaporkan `10 OK, 0 WARN, 0 FAIL`.
 
 ## 6. Syarat rilis
 

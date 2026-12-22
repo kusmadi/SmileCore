@@ -73,6 +73,8 @@ Rollback: salin kembali file di `backup/` ke path target (perintahnya dicetak
 
 ## Catatan
 
+- Build menyertakan ekstensi `intl` (butuh pustaka `icu`; doctor SmileCore
+  melaporkan WARN bila `intl` tidak ada). `sodium` tetap tidak disertakan.
 - Versi patch sengaja tetap **8.4.23** (sama dengan yang dipakai proyek) supaya
   satu-satunya perubahan adalah hilangnya HTTP/3; ubah
   `PHP84_REBUILD_PHP_VERSION` di `paths.sh` bila ingin patch lebih baru.

@@ -135,6 +135,10 @@ sudo ./test-boot-launchd.sh                       # uji boot supaya yakin
 
 Catatan penting:
 
+- Skrip wrapper ada di volume `DATA`. Karena volume itu bisa belum ter-mount saat
+  boot, plist menunggu dulu (cek tiap 5 detik, maksimal 60 menit) sampai skrip
+  ada, baru menjalankannya. Bila tetap tidak ada, kejadian dicatat ke log sistem
+  (`logger -t com.xampp.apache`) lalu daemon keluar dengan kode 1.
 - Wrapper **tidak dobel start**: kalau `:80`/`:3306` sudah didengar proses lain
   (mis. XAMPP Application Manager), wrapper hanya mencatat dan keluar 0.
   Karena itu, kalau XAMPP di-start manual dari Application Manager, port tetap
