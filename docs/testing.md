@@ -251,3 +251,86 @@ otomatis ke `backup/php-<versi>-<stamp>`, `php.ini` tidak disentuh). Build penuh
 mesin 4 core yang sedang dipakai kerja lain memakan 27.893 detik (sekitar 7 jam 45
 menit); pada mesin idle jauh lebih cepat. Artefak build berada di luar repo; lihat
 README kit.
+
+## 10. DAST lokal (OWASP ZAP / Nuclei)
+
+Skrip `tools/dast-local.sh` menjalankan pemindaian DAST terhadap aplikasi contoh
+`examples/DataSiswa` di `http://127.0.0.1:<port>`. Target dikunci ke `127.0.0.1`;
+skrip menolak host lain. Pemindaian hanya memakai pemeriksaan pasif/non-intrusif
+(ZAP baseline dan template Nuclei yang dipilih) dan bukan pengganti pentest eksternal.
+
+Prasyarat (pilih salah satu atau keduanya):
+
+```bash
+brew install nuclei                  # Nuclei (paling mudah dijalankan lokal)
+nuclei -update-templates             # sekali, butuh internet
+
+# OWASP ZAP (opsional): unduh dari https://www.zaproxy.org/download/
+# atau `brew install --cask zap` untuk aplikasi desktop.
+# Skrip memanggil zap-baseline.py; sebut path-nya lewat --zap-bin=... bila tidak
+# ada di PATH. ZAP baseline resmi tersedia di image Docker
+# ghcr.io/zaproxy/zaproxy:stable, bukan di aplikasi desktop saja.
+```
+
+Jalankan dari root repo:
+
+```bash
+./tools/dast-local.sh                        # mulai contoh + semua alat yang ada
+./tools/dast-local.sh --tool=zap             # ZAP saja, port 8000
+./tools/dast-local.sh --port=8080 --tool=both
+./tools/dast-local.sh --no-server --tool=both  # pakai aplikasi yang sudah jalan di 127.0.0.1:8000
+```
+
+Skrip memulai `php smile serve --host=127.0.0.1 --port=PORT` di `examples/DataSiswa`,
+menunggu sampai siap, menjalankan alat, lalu mematikan server lagi. Folder laporan
+default: `build/dast/<waktu>/` (diabaikan Git).
+
+Cara membaca hasil:
+
+- `summary.txt`: target, status alat, jumlah temuan per tingkat.
+- `zap.html` / `zap.md` / `zap.json`: laporan ZAP. Buka `zap.html` di browser.
+  `High` dan `Medium` diperiksa lebih dulu; `Low`/`Info` untuk header dan konfigurasi.
+  Kode keluar ZAP dicatat di ringkasan; nilai bukan nol berarti ada alert atau
+  pemeriksaan perlu dilihat di laporan.
+- `nuclei.txt` / `nuclei.jsonl`: temuan Nuclei. `nuclei.txt` ringkas; `nuclei.jsonl`
+  berisi detail per baris (`template-id`, `matched-at`, `info.severity`).
+  `info` biasanya hanya informasi teknologi/header, bukan celah.
+- Log mentah: `server.log`, `zap-stdout.log`, `nuclei-stderr.log`.
+
+Temuan harus diverifikasi manual sebelum diperbaiki atau dilaporkan. ZAP/Nuclei bisa
+salah positif dan bisa melewatkan bug. Jangan arahkan skrip ke host selain loopback,
+dan jangan jalankan DAST pada server produksi bersama tanpa izin.
+
+## 11. Uji beban lokal (k6)
+
+Skrip `tools/k6-example.js` menguji endpoint baca utama aplikasi contoh `examples/DataSiswa`
+dengan k6. Skrip hanya memakai GET (tidak mengubah data) dan menolak `BASE_URL` selain
+`http://127.0.0.1` atau `http://localhost`.
+
+Endpoint yang diuji: `/`, `/students`, `/students/create`, `/students/1`,
+`/api/v1/students`, `/api/v1/students/1`. ID siswa bisa diubah lewat `STUDENT_ID`.
+
+Pasang k6 lebih dulu (misalnya `brew install k6`, atau unduh binary resmi dari
+rilis Grafana k6).
+
+Terminal 1 (server contoh):
+
+```bash
+cd examples/DataSiswa && PHP_CLI_SERVER_WORKERS=4 ../../tools/php84 smile serve --host=127.0.0.1 --port=8000
+```
+
+Terminal 2 (k6, dari root repo):
+
+```bash
+k6 run tools/k6-example.js
+BASE_URL=http://127.0.0.1:8000 VUS=10 DURATION=15s k6 run tools/k6-example.js
+k6 run --summary-export=build/loadtest/summary.json tools/k6-example.js
+```
+
+Ambang bawaan: `http_req_failed < 1%`, `http_req_duration p(95) < 500 ms`,
+`checks > 99%`. Hasil menampilkan `http_reqs`, `http_req_failed`, `http_req_duration`
+(`avg`, `med`, `p(90)`, `p(95)`, `max`), serta `latency_<endpoint>` dan
+`errors_<endpoint>` per endpoint. `check` yang gagal menandai error pada endpoint itu.
+
+Uji ini memakai server pengembangan PHP dan satu mesin lokal, jadi angkanya bukan
+kapasitas produksi. Jalankan di server staging untuk hasil yang lebih mewakili.

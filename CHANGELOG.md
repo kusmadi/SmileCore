@@ -337,6 +337,10 @@ merupakan isi kandidat. `1.0.0` final hanya setelah gate ADR-0016 lulus. Semua p
 
 ### Fixed
 
+- Router `smile serve` tidak lagi menyajikan dotfile di `public/` (misalnya `/.htaccess`
+  dan `/.env`) sebagai file statis; segmen berawalan titik ditolak kecuali `/.well-known`
+  dan request diteruskan ke front controller. Ditemukan lewat DAST lokal (Nuclei) dan
+  diverifikasi dengan curl (`/.htaccess` dan `/.env` sekarang 404).
 - Audit 22 Desember 2026: timestamp UTC yang ditulis dengan `gmdate()` dibaca dengan
   `strtotime()` lokal di `LoginThrottle`, `TwoFactor`, dan `RememberMe`. Di zona
   `Asia/Jakarta` (default skeleton), blokir login setelah 5 kegagalan hanya bertahan 1
