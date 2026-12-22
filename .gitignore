@@ -12,6 +12,8 @@
 /.php-cs-fixer.cache
 .phpstan.cache/
 /.spc.cache.php
+tools/php84-rebuild/.spc.cache.php
+/downloads/
 /build/
 /coverage/
 .DS_Store
