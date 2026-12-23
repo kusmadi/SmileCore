@@ -543,6 +543,51 @@ final class PublicApiSurfaceContractTest extends TestCase
         return $codes;
     }
 
+    public function testHelperReadConfigKeysAreDocumented(): void
+    {
+        $documented = array_keys($this->documentedConfigDefaults());
+        $sources = [
+            'packages/cli/src/Command/DbBackupCommand.php' => ['prefix' => 'database.connections.mysql.', 'exact' => true],
+            'packages/framework/src/Notification/NotificationServiceProvider.php' => ['prefix' => 'notification.channels.', 'exact' => false],
+            'packages/framework/src/Queue/QueueServiceProvider.php' => ['prefix' => 'queue.', 'exact' => false],
+        ];
+        $problems = [];
+
+        foreach ($sources as $file => $rule) {
+            $contents = (string) file_get_contents(self::ROOT . '/' . $file);
+            preg_match_all('/->(?:stringValue|intValue)\(\s*\$[A-Za-z_]+\s*,\s*\'([a-z0-9_]+)\'/', $contents, $matches);
+            $keys = $matches[1];
+
+            if ($rule['exact']) {
+                preg_match_all('/\$config\[\'([a-z0-9_]+)\'\]/', $contents, $direct);
+                $keys = array_merge($keys, $direct[1]);
+            }
+
+            foreach (array_unique($keys) as $key) {
+                $found = false;
+
+                foreach ($documented as $documentedKey) {
+                    if (!str_starts_with($documentedKey, $rule['prefix'])) {
+                        continue;
+                    }
+
+                    if ($rule['exact'] ? $documentedKey === $rule['prefix'] . $key : str_ends_with($documentedKey, '.' . $key)) {
+                        $found = true;
+
+                        break;
+                    }
+                }
+
+                if (!$found) {
+                    $problems[] = sprintf('%s membaca `%s` lewat helper, tetapi §2c tidak memuat key di bawah `%s`.', $file, $key, $rule['prefix']);
+                }
+            }
+        }
+
+        sort($problems);
+        self::assertSame([], $problems, "Config key helper belum terdokumentasi:\n- " . implode("\n- ", $problems));
+    }
+
     public function testExitCodeReferenceMatchesConstants(): void
     {
         $documented = $this->documentedExitCodes();

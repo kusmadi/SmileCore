@@ -1852,6 +1852,13 @@ Key bersarang `auth.*` dibaca dari array `auth`, bukan dari key datar terpisah.
 | `cache` | `array` |
 | `database.default` | `"mysql"` |
 | `database.connections` | `array` |
+| `database.connections.mysql.driver` | `"mysql"` |
+| `database.connections.mysql.host` | `"127.0.0.1"` |
+| `database.connections.mysql.port` | `3306` |
+| `database.connections.mysql.database` | `"smilecore"` |
+| `database.connections.mysql.username` | `"root"` |
+| `database.connections.mysql.password` | `""` |
+| `database.connections.mysql.charset` | `"utf8mb4"` |
 | `event.listeners` | `[]` |
 | `event.subscribers` | `[]` |
 | `http.middleware` | `SmileCore\Http\HttpServiceProvider::DEFAULT_MIDDLEWARE` |
@@ -1859,7 +1866,34 @@ Key bersarang `auth.*` dibaca dari array `auth`, bukan dari key datar terpisah.
 | `http.trusted_proxies` | `[]` |
 | `notification.channels` | `array` |
 | `notification.channels.mail.transport` | `"log"` |
+| `notification.channels.mail.path` | `"storage/logs/mail.log"` |
+| `notification.channels.mail.from` | `"no-reply@localhost"` |
+| `notification.channels.mail.from_name` | `"SmileCore"` |
+| `notification.channels.database.driver` | `"database"` |
+| `notification.channels.database.table` | `"notifications"` |
+| `notification.channels.webhook.driver` | `"webhook"` |
+| `notification.channels.webhook.timeout` | `5` |
+| `notification.channels.webhook.secret` | `""` |
+| `notification.channels.webhook.allow_private` | `false` |
+| `notification.channels.fcm.driver` | `"fcm"` |
+| `notification.channels.fcm.project_id` | `""` |
+| `notification.channels.fcm.service_account` | `""` |
+| `notification.channels.fcm.timeout` | `10` |
+| `notification.channels.whatsapp.driver` | `"whatsapp"` |
+| `notification.channels.whatsapp.phone_number_id` | `""` |
+| `notification.channels.whatsapp.token` | `""` |
+| `notification.channels.whatsapp.api_version` | `"v20.0"` |
 | `queue` | `array` |
+| `queue.default` | `"sync"` |
+| `queue.default_queue` | `"default"` |
+| `queue.max_attempts` | `3` |
+| `queue.retry_after` | `60` |
+| `queue.connections.sync.driver` | `"sync"` |
+| `queue.connections.array.driver` | `"array"` |
+| `queue.connections.database.driver` | `"database"` |
+| `queue.connections.database.table` | `"jobs"` |
+| `queue.connections.database.failed_table` | `"failed_jobs"` |
+| `queue.connections.database.stale_after` | `300` |
 | `schedule` | `array` |
 | `schedule.tasks` | `[]` |
 | `security.cors` | `array` |
@@ -2204,6 +2238,8 @@ Anotasi `@deprecated` sudah ditegakkan lewat §2g dan `PublicApiSignatureContrac
 Exit code untuk exception tak tertangani juga diuji: `Application` CLI mengembalikan
 `ExitCode::FAILURE` (1), sesuai tabel di `docs/cli.md`. Urutan method di dalam satu kelas
 juga dibandingkan dengan urutan di kode.
-Yang belum ditegakkan test: path output stub dan key yang dibaca lewat helper package
-(`$this->stringValue($this->config(), 'x')`).
+Key yang dibaca lewat helper package (`$this->stringValue($this->config(), 'x')`) kini
+dicatat eksplisit di §2c dan diperiksa test terhadap file config bawaan serta pemanggil
+helper-nya.
+Yang belum ditegakkan test: path output stub.
 Perubahan itu masih dijaga review, ADR, `CHANGELOG.md`, dan `UPGRADING.md`.
