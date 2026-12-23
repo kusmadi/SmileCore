@@ -40,6 +40,15 @@ Triage temuan run terakhir:
 | User Controllable HTML Element Attribute (Potential XSS) | Info | Hotspot, bukan temuan | Parameter `dir`/`sort` muncul di hidden input `/students`; view contoh memakai `$this->e()` untuk meng-escape nilai. |
 | Timestamp Disclosure - Unix | Low | Data contoh | Timestamp pada data contoh API; tidak sensitif dan tidak muncul di run ulang. |
 
+## Tindak lanjut setelah run
+
+- `ResponseEmitter` kini memanggil `header_remove('X-Powered-By')` sebelum mengirim respons,
+  sehingga header versi PHP tidak bocor meskipun `expose_php = On` (diuji di
+  `tests/Unit/Http/ResponseEmitterTest.php`; cek `curl -sI` pada `smile serve` tidak lagi
+  menampilkan `X-Powered-By`). ZAP tidak dijalankan ulang setelah perubahan ini; temuan
+  High/Low berbasis header versi PHP diharapkan hilang dari deteksi header, tetapi versi PHP
+  tetap harus diperbarui di server.
+
 ## Batas
 
 - Baseline belum memeriksa jalur terautentikasi (admin, API token) dan belum berjalan di

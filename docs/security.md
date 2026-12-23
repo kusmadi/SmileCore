@@ -108,6 +108,9 @@ Header default:
 | `Content-Security-Policy` | lihat di bawah |
 | `Strict-Transport-Security` | hanya pada request HTTPS (termasuk HTTPS dari proxy tepercaya, §1.1) |
 
+`ResponseEmitter` menghapus header bawaan SAPI `X-Powered-By` sebelum mengirim respons.
+Tetap set `expose_php = Off` di server produksi sebagai lapisan tambahan.
+
 CSP default:
 
 ```text
