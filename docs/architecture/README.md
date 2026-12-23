@@ -3,7 +3,7 @@
 | Dokumen | Isi |
 |---|---|
 | [`blueprint.md`](blueprint.md) | Blueprint PHASE 0 lengkap (disetujui 28 Nov 2026): arsitektur, struktur direktori, dependency, spesifikasi CLI/Bake/Auth/Aurora/Landing Studio, security, testing, deployment. |
-| [`decisions.md`](decisions.md) | Daftar keputusan D1–D20 beserta nilai yang disetujui dan ADR terkait. |
+| [`decisions.md`](decisions.md) | Daftar keputusan D1–D23 beserta nilai yang disetujui dan ADR terkait. |
 | [`adr/`](adr/) | Architecture Decision Records. |
 
 ## ADR

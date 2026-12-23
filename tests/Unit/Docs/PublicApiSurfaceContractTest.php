@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace SmileCore\Tests\Unit\Docs;
 
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use SmileCore\Cli\Application;
 use SmileCore\Cli\Support\ExitCode;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Menjaga §2c–§2f `docs/api-php.md` tetap sama dengan kode: nilai default config
@@ -553,6 +558,27 @@ final class PublicApiSurfaceContractTest extends TestCase
         ksort($documented);
 
         self::assertSame($actual, $documented, 'Tabel exit code di docs/cli.md menyimpang dari SmileCore\\Cli\\Support\\ExitCode.');
+    }
+
+    public function testUncaughtExceptionUsesFailureExitCode(): void
+    {
+        $app = new Application();
+        $app->setAutoExit(false);
+        $app->add(new class () extends Command {
+            protected function configure(): void
+            {
+                $this->setName('test:throw');
+            }
+
+            protected function execute(InputInterface $input, OutputInterface $output): int
+            {
+                throw new RuntimeException('boom');
+            }
+        });
+
+        $code = $app->run(new ArrayInput(['command' => 'test:throw']), new BufferedOutput());
+
+        self::assertSame(ExitCode::FAILURE, $code);
     }
 
     /**

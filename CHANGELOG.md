@@ -460,3 +460,5 @@ Sengaja tidak didaftarkan di CLI dan tidak didokumentasikan sebagai fitur:
 - Aurora UI lanjutan: chart interaktif, date picker/rich text/repeater, verifikasi Playwright lintas browser
 - `smile test`, `upgrade:check` (PHASE 2 sisa/12)
 - `smile key:generate` (APP_KEY saat ini dibuat oleh `smile new`)
+- Queue Redis (cache Redis tersedia; queue memakai driver `sync` atau `database`)
+- Edit profil di panel admin UI generator (halaman profil hanya menampilkan data sesi)

@@ -53,7 +53,7 @@ Untuk programmer yang memasang, memperluas, dan mengoperasikan SmileCore.
 | [Deployment](deployment.md) | Shared hosting, `.env`, permission, cron, backup, checklist |
 | [Rilis & publikasi](release.md) | Arsip paket, checksum, publikasi Packagist, `create-project` |
 | [Blueprint](architecture/blueprint.md) | Arsitektur dan aturan pengembangan |
-| [Keputusan](architecture/decisions.md) | Register D1–D21 |
+| [Keputusan](architecture/decisions.md) | Register D1–D23 |
 | [ADR](architecture/adr/) | Catatan keputusan per topik |
 | [Rencana situs dokumentasi](architecture/plans/vitepress-docs-site.md) | Rencana PHASE 12 untuk VitePress dev-only (dilaksanakan 1 Desember 2026; deploy hosting belum dijalankan) |
 

@@ -194,9 +194,10 @@ See [`docs/testing.md`](docs/testing.md) for test environment variables and comm
 ## Project status
 
 SmileCore is at **1.0.0-rc3**. The core API, security model, generators, UI, and deployment
-path are implemented and tested. The final `1.0.0` release follows the completion of the
-public API freeze and public release checklist; see [`CHANGELOG.md`](CHANGELOG.md) and
-[`docs/release.md`](docs/release.md).
+path are implemented and tested. The final `1.0.0` release follows the ADR-0016 framework
+gate and the public release checklist; see [`CHANGELOG.md`](CHANGELOG.md),
+[`docs/release.md`](docs/release.md), and the
+[latest readiness audit](docs/architecture/audits/2026-12-23-gate-adr-0016-readiness.md).
 
 ## Contributing
 

@@ -2201,7 +2201,8 @@ Aturan tambahan:
   placeholder yang tidak ada.
 
 Anotasi `@deprecated` sudah ditegakkan lewat §2g dan `PublicApiSignatureContractTest`.
-Yang belum ditegakkan test: exit code dari exception handler global, path output stub,
-key yang dibaca lewat helper package
+Exit code untuk exception tak tertangani juga diuji: `Application` CLI mengembalikan
+`ExitCode::FAILURE` (1), sesuai tabel di `docs/cli.md`.
+Yang belum ditegakkan test: path output stub, key yang dibaca lewat helper package
 (`$this->stringValue($this->config(), 'x')`), dan urutan method di dalam satu kelas.
 Perubahan itu masih dijaga review, ADR, `CHANGELOG.md`, dan `UPGRADING.md`.
