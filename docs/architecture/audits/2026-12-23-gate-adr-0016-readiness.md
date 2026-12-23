@@ -6,6 +6,18 @@ di kode dan CI, dengan beberapa catatan kecil. Satu bukti lingkungan masih terbu
 ditetapkan; versi tetap `1.0.0-rc3`. Laporan ini baru dan tidak mengubah laporan audit
 tanggal 1–2 Desember 2026 yang sudah dibekukan.
 
+**Tindak lanjut 23 Desember 2026 (setelah audit ini ditulis):**
+- Kerapian dokumen selesai di commit `88e462a`: status `README.md` menyebut gate ADR-0016,
+  rentang keputusan menjadi D1–D23, dan daftar "Belum tersedia" di `CHANGELOG.md` memuat
+  queue Redis serta edit profil UI generator.
+- Celah penjagaan API berkurang: exit code exception CLI tak tertangani dikunci test di
+  commit `88e462a`, dan urutan signature method publik dikunci test di commit `2000d66`.
+  Sisa batas kontrak API: path output stub dan config key lewat helper package.
+- Addendum bukti rc3 dan status laporan Fase 12 ada di
+  [addendum 23 Desember 2026](2026-12-23-rc3-evidence-addendum.md), termasuk benchmark baru.
+- Masih terbuka: uji VPS nyata, uji ulang shared hosting dengan rc3, ZAP/pentest eksternal,
+  bukti email produksi, dan dua batas kontrak API di atas.
+
 ## Status per kriteria gate
 
 | Kriteria ADR-0016 | Status | Bukti |
