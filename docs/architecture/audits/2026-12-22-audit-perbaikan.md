@@ -49,7 +49,7 @@ Targeted test (PHP 8.4.23, 22 Desember 2026): `LoginThrottlePruneTest`,
 `ApiTokenAuthTest`, `TwoFactorTotpTest`, `AuthSecurityTest`, dan `OAuthControllerTest`
 lulus — 84 test, 1006 assertion, 0 gagal. Gate penuh (`make check`: PHP-CS-Fixer,
 PHPStan, PHPUnit) dijalankan ulang setelah perbaikan; hasilnya dicatat di
-[`CHANGELOG.md`](../../../CHANGELOG.md).
+`CHANGELOG.md` di akar repositori.
 
 ### Uji beban lokal (k6) — 22 Desember 2026
 
