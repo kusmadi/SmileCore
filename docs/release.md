@@ -27,10 +27,19 @@ menunjuk `b2f02a6` yang masih melaporkan `SmileCore 1.0.0-rc`. Karena itu identi
 benar diterbitkan sebagai tag baru `1.0.0-rc3`; tag `1.0.0-rc` dan `1.0.0-rc2` tidak
 diubah lagi. Jangan pindahkan tag yang sudah terbaca Packagist; terbitkan versi baru.
 
+Rilis `1.0.0-rc3` (23 Desember 2026) sudah dipublikasikan ke delapan repo split dan
+Packagist. Monorepo commit `fa21fb9` membawa tag anotasi `1.0.0-rc3`. Hash split:
+framework `6e0e22a`, cli `9e6026b`, smile `3ef4322`, auth `b0be96f`, ui-generator
+`81d4c10`, landing-studio `5e40d6e`, theme-aurora `40b254b`, app `c7c93ca`.
+Gate lokal lulus (PHPUnit 557 tests, 6054 assertions, 4 skipped; PHPStan tanpa error;
+PHP-CS-Fixer 0 dari 364 file). `bash tools/check-packagist.sh --version=1.0.0-rc3`
+lulus untuk kedelapan paket, dan versi `1.0.0-rc2` serta `1.0.0-rc` tetap ada di
+Packagist. `composer create-project smilecore/app` dengan `COMPOSER_HOME` baru juga
+lulus: `php smile version` menampilkan `SmileCore 1.0.0-rc3`, `route:list` 5 route, dan
+`doctor` melaporkan `10 OK, 0 WARN, 0 FAIL`.
+
 Catatan rilis sebelumnya (22 Desember 2026): `1.0.0-rc2` dipublikasikan ke delapan repo
-split dan Packagist (`smilecore/*` dan `smilecore/app`) dengan gate lokal lulus
-(PHPUnit 557 tests, 6556 assertions, 4 skipped; PHPStan tanpa error; PHP-CS-Fixer 0 dari 364 file)
-serta run CI Docs `50553247658` dan Clean create-project `50553247719` sukses.
+split dan Packagist (`smilecore/*` dan `smilecore/app`).
 
 ## 2. Arsip rilis (repositori privat)
 
@@ -118,10 +127,13 @@ bash tools/check-split-packages.sh --version=1.0.0-rc3
 
 ```bash
 git --git-dir=build/split/framework.git remote add origin <URL-repo-framework>
-git --git-dir=build/split/framework.git push --mirror origin
+git --git-dir=build/split/framework.git push origin main refs/tags/1.0.0-rc3
 ```
 
-   Ulangi untuk semua paket dan `app`. Pastikan tag `1.0.0-rc3` terlihat di GitHub.
+   Ulangi untuk semua paket dan `app`. Jangan pakai `push --mirror` setelah
+   `split-packages.sh --force`: repo bare hasil split hanya berisi tag versi baru,
+   sehingga `--mirror` akan menghapus tag lama di GitHub dan Packagist ikut menghapus
+   versi lama. Push `main` dan tag versi baru saja. Pastikan tag `1.0.0-rc3` terlihat di GitHub.
 3. Kirim setiap repositori ke Packagist lewat menu **Submit** dengan urutan dependensi:
    `framework`, `auth`, `smile`, `landing-studio`, `theme-aurora`, `ui-generator`, `cli`,
    lalu `app`. Aktifkan auto-update lewat webhook GitHub dan pakai vendor `smilecore`
