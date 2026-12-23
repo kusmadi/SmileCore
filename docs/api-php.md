@@ -2026,96 +2026,97 @@ kiri indeks komposit. Instalasi lama mendapat satu migration `*_add_auth_indexes
 
 ### 2f. File stub dan placeholder
 
-Setiap file di `packages/*/stubs/` adalah API publik pada level nama file dan nama
-placeholder. Placeholder baru bersifat MINOR; mengganti nama placeholder bersifat MAJOR.
-Path output dan bentuk akhir file dijaga test generator, bukan tabel ini.
+Setiap file di `packages/*/stubs/` adalah API publik pada level nama file, nama
+placeholder, dan path output. Placeholder baru bersifat MINOR; mengganti nama placeholder
+atau path output bersifat MAJOR. Path output memakai pola `{Model}`, `{Class}`, `{table}`,
+`{name}`, dan `{timestamp}`; bentuk akhir file dijaga test generator.
 
-| Stub | Placeholder |
-|---|---|
-| `packages/auth/stubs/config.php` | `REGISTRATION` |
-| `packages/auth/stubs/migration-indexes.php` | — |
-| `packages/auth/stubs/migration-login-history.php` | — |
-| `packages/auth/stubs/migration-oauth.php` | — |
-| `packages/auth/stubs/migration-two-factor.php` | — |
-| `packages/auth/stubs/migration.php` | — |
-| `packages/auth/stubs/migration-sessions.php` | — |
-| `packages/auth/stubs/model.php` | — |
-| `packages/auth/stubs/routes.php` | — |
-| `packages/auth/stubs/ui/app-css.stub` | — |
-| `packages/auth/stubs/ui/app.stub` | — |
-| `packages/auth/stubs/ui/index.stub` | — |
-| `packages/auth/stubs/ui/main.stub` | — |
-| `packages/auth/stubs/ui/package.stub` | — |
-| `packages/auth/stubs/ui/vite-config.stub` | — |
-| `packages/auth/stubs/views/auth/forgot.php` | — |
-| `packages/auth/stubs/views/auth/layout.php` | — |
-| `packages/auth/stubs/views/auth/login.php` | — |
-| `packages/auth/stubs/views/auth/login-history.php` | — |
-| `packages/auth/stubs/views/auth/password.php` | — |
-| `packages/auth/stubs/views/auth/profile.php` | — |
-| `packages/auth/stubs/views/auth/svelte.php` | — |
-| `packages/auth/stubs/views/auth/register.php` | — |
-| `packages/auth/stubs/views/auth/sessions.php` | — |
-| `packages/auth/stubs/views/auth/reset.php` | — |
-| `packages/auth/stubs/views/auth/two-factor.php` | — |
-| `packages/auth/stubs/views/auth/two-factor-challenge.php` | — |
-| `packages/auth/stubs/views/auth/two-factor-enroll.php` | — |
-| `packages/smile/stubs/api-controller.stub` | `MODEL` |
-| `packages/smile/stubs/api-resource.stub` | `LABEL`, `MODEL`, `RESOURCE_FIELDS` |
-| `packages/smile/stubs/controller-simple.stub` | `CLASS`, `LABEL` |
-| `packages/smile/stubs/controller.stub` | `MODEL`, `ROUTE`, `VIEW` |
-| `packages/smile/stubs/factory.stub` | `FACTORY_FIELDS`, `MODEL` |
-| `packages/smile/stubs/layout.stub` | — |
-| `packages/smile/stubs/migration.stub` | `MIGRATION_BODY`, `TABLE`, `TIMESTAMPS` |
-| `packages/smile/stubs/model.stub` | `CASTS`, `FILLABLE`, `MODEL`, `TABLE` |
-| `packages/smile/stubs/service.stub` | `DEFAULT_SORT`, `FILTER_QUERY`, `LABEL`, `MODEL`, `NULLABLE`, `RULES`, `SEARCH_QUERY`, `SORTABLE` |
-| `packages/smile/stubs/validation-exception.stub` | — |
-| `packages/smile/stubs/view-create.stub` | `LABEL`, `ROUTE_NAME`, `VIEW` |
-| `packages/smile/stubs/view-edit.stub` | `LABEL`, `ROUTE_NAME`, `VIEW` |
-| `packages/smile/stubs/view-form.stub` | `FORM_FIELDS` |
-| `packages/smile/stubs/view-index.stub` | `COLUMN_HEADERS`, `DEFAULT_SORT`, `FILTER_INPUTS`, `LABEL`, `LABEL_PLURAL`, `ROUTE_NAME`, `ROW_CELLS`, `SEARCH_LABEL` |
-| `packages/smile/stubs/view-show.stub` | `LABEL`, `ROUTE_NAME`, `SHOW_FIELDS` |
-| `packages/cli/stubs/controller.stub` | `CLASS`, `LABEL` |
-| `packages/cli/stubs/factory.stub` | `CLASS` |
-| `packages/cli/stubs/job.stub` | `CLASS` |
-| `packages/cli/stubs/middleware.stub` | `CLASS` |
-| `packages/cli/stubs/migration.create.stub` | `TABLE` |
-| `packages/cli/stubs/migration.stub` | — |
-| `packages/cli/stubs/model.stub` | `CLASS`, `TABLE` |
-| `packages/cli/stubs/request.stub` | `CLASS`, `LABEL` |
-| `packages/cli/stubs/seeder.stub` | `CLASS` |
-| `packages/cli/stubs/service.stub` | `CLASS`, `LABEL` |
-| `packages/ui-generator/stubs/admin/api.stub` | — |
-| `packages/ui-generator/stubs/admin/app-css.stub` | — |
-| `packages/ui-generator/stubs/admin/app.stub` | — |
-| `packages/ui-generator/stubs/admin/bootstrap.stub` | — |
-| `packages/ui-generator/stubs/admin/controller.stub` | `THEME`, `TITLE` |
-| `packages/ui-generator/stubs/admin/dashboard-config.stub` | `TITLE` |
-| `packages/ui-generator/stubs/admin/dashboard-controller.stub` | — |
-| `packages/ui-generator/stubs/admin/gitignore.stub` | — |
-| `packages/ui-generator/stubs/admin/index.stub` | `TITLE` |
-| `packages/ui-generator/stubs/admin/main.stub` | `THEME` |
-| `packages/ui-generator/stubs/admin/navigation.stub` | — |
-| `packages/ui-generator/stubs/admin/package.stub` | `AURORA_PATH`, `PACKAGE_NAME` |
-| `packages/ui-generator/stubs/admin/pages/dashboard.stub` | — |
-| `packages/ui-generator/stubs/admin/pages/not-found.stub` | — |
-| `packages/ui-generator/stubs/admin/pages/notifications.stub` | — |
-| `packages/ui-generator/stubs/admin/pages/profile.stub` | — |
-| `packages/ui-generator/stubs/admin/pages/settings.stub` | — |
-| `packages/ui-generator/stubs/admin/readme.stub` | — |
-| `packages/ui-generator/stubs/admin/routes.stub` | — |
-| `packages/ui-generator/stubs/admin/routing.stub` | — |
-| `packages/ui-generator/stubs/admin/tsconfig.stub` | `ASSET_BASE` |
-| `packages/ui-generator/stubs/admin/view.stub` | `JS_DIR` |
-| `packages/ui-generator/stubs/admin/vite-config.stub` | `ASSET_BASE` |
-| `packages/ui-generator/stubs/crud/detail.stub` | `DETAIL_ROWS`, `LABEL`, `ROUTE`, `TABLE` |
-| `packages/ui-generator/stubs/crud/form.stub` | `AURORA_EXTRA_IMPORTS`, `EXTRA_IMPORTS`, `FORM_ASSIGN`, `FORM_FIELDS`, `FORM_STATE`, `HELPERS`, `LABEL`, `LOAD_OPTIONS`, `PRIMARY`, `RELATION_ALERT`, `ROUTE`, `SUBMIT_BODY`, `TABLE`, `UPLOADING_OR` |
-| `packages/ui-generator/stubs/crud/list.stub` | `COLUMNS`, `LABEL`, `LABEL_PLURAL`, `PRIMARY`, `ROUTE`, `TABLE` |
-| `packages/ui-generator/stubs/crud/navigation.stub` | `LABEL_PLURAL`, `ROUTE`, `TABLE` |
-| `packages/ui-generator/stubs/crud/options-controller.stub` | `LABEL_PLURAL`, `MODEL`, `RELATIONS` |
-| `packages/ui-generator/stubs/crud/route-file.stub` | `LABEL_PLURAL`, `MODEL`, `OPTION_ROUTE`, `ROUTE`, `ROUTE_NAME`, `TABLE`, `UPLOAD_ROUTE` |
-| `packages/ui-generator/stubs/crud/routes.stub` | `LABEL_PLURAL`, `MODEL`, `ROUTE` |
-| `packages/ui-generator/stubs/crud/upload-controller.stub` | `LABEL_PLURAL`, `MODEL`, `TABLE` |
+| Stub | Placeholder | Path output |
+|---|---|---|
+| `packages/auth/stubs/config.php` | `REGISTRATION` | `config/auth.php` |
+| `packages/auth/stubs/migration-indexes.php` | — | `database/migrations/{timestamp}_add_auth_indexes.php` |
+| `packages/auth/stubs/migration-login-history.php` | — | `database/migrations/{timestamp}_add_auth_login_history.php` |
+| `packages/auth/stubs/migration-oauth.php` | — | `database/migrations/{timestamp}_add_auth_oauth.php` |
+| `packages/auth/stubs/migration-two-factor.php` | — | `database/migrations/{timestamp}_add_auth_two_factor.php` |
+| `packages/auth/stubs/migration.php` | — | `database/migrations/{timestamp}_create_auth_tables.php` |
+| `packages/auth/stubs/migration-sessions.php` | — | `database/migrations/{timestamp}_add_auth_sessions.php` |
+| `packages/auth/stubs/model.php` | — | `app/Models/User.php` |
+| `packages/auth/stubs/routes.php` | — | `routes/auth.php` |
+| `packages/auth/stubs/ui/app-css.stub` | — | `resources/js/auth/src/app.css` |
+| `packages/auth/stubs/ui/app.stub` | — | `resources/js/auth/src/App.svelte` |
+| `packages/auth/stubs/ui/index.stub` | — | `resources/js/auth/index.html` |
+| `packages/auth/stubs/ui/main.stub` | — | `resources/js/auth/src/main.ts` |
+| `packages/auth/stubs/ui/package.stub` | — | `resources/js/auth/package.json` |
+| `packages/auth/stubs/ui/vite-config.stub` | — | `resources/js/auth/vite.config.ts` |
+| `packages/auth/stubs/views/auth/forgot.php` | — | `resources/views/auth/forgot.php` |
+| `packages/auth/stubs/views/auth/layout.php` | — | `resources/views/auth/layout.php` |
+| `packages/auth/stubs/views/auth/login.php` | — | `resources/views/auth/login.php` |
+| `packages/auth/stubs/views/auth/login-history.php` | — | `resources/views/auth/login-history.php` |
+| `packages/auth/stubs/views/auth/password.php` | — | `resources/views/auth/password.php` |
+| `packages/auth/stubs/views/auth/profile.php` | — | `resources/views/auth/profile.php` |
+| `packages/auth/stubs/views/auth/svelte.php` | — | `resources/views/auth/svelte.php` |
+| `packages/auth/stubs/views/auth/register.php` | — | `resources/views/auth/register.php` |
+| `packages/auth/stubs/views/auth/sessions.php` | — | `resources/views/auth/sessions.php` |
+| `packages/auth/stubs/views/auth/reset.php` | — | `resources/views/auth/reset.php` |
+| `packages/auth/stubs/views/auth/two-factor.php` | — | `resources/views/auth/two-factor.php` |
+| `packages/auth/stubs/views/auth/two-factor-challenge.php` | — | `resources/views/auth/two-factor-challenge.php` |
+| `packages/auth/stubs/views/auth/two-factor-enroll.php` | — | `resources/views/auth/two-factor-enroll.php` |
+| `packages/smile/stubs/api-controller.stub` | `MODEL` | `app/Http/Api/V1/{Model}Controller.php` |
+| `packages/smile/stubs/api-resource.stub` | `LABEL`, `MODEL`, `RESOURCE_FIELDS` | `app/Http/Api/V1/{Model}Resource.php` |
+| `packages/smile/stubs/controller-simple.stub` | `CLASS`, `LABEL` | `app/Controllers/{Class}.php` |
+| `packages/smile/stubs/controller.stub` | `MODEL`, `ROUTE`, `VIEW` | `app/Controllers/{Model}Controller.php` |
+| `packages/smile/stubs/factory.stub` | `FACTORY_FIELDS`, `MODEL` | `database/factories/{Model}Factory.php` |
+| `packages/smile/stubs/layout.stub` | — | `resources/views/layouts/app.php` |
+| `packages/smile/stubs/migration.stub` | `MIGRATION_BODY`, `TABLE`, `TIMESTAMPS` | `database/migrations/{timestamp}_{name}.php` atau `{timestamp}_create_{table}_table.php` |
+| `packages/smile/stubs/model.stub` | `CASTS`, `FILLABLE`, `MODEL`, `TABLE` | `app/Models/{Model}.php` |
+| `packages/smile/stubs/service.stub` | `DEFAULT_SORT`, `FILTER_QUERY`, `LABEL`, `MODEL`, `NULLABLE`, `RULES`, `SEARCH_QUERY`, `SORTABLE` | `app/Services/{Model}Service.php` |
+| `packages/smile/stubs/validation-exception.stub` | — | `app/Exceptions/ValidationException.php` |
+| `packages/smile/stubs/view-create.stub` | `LABEL`, `ROUTE_NAME`, `VIEW` | `resources/views/{table}/create.php` |
+| `packages/smile/stubs/view-edit.stub` | `LABEL`, `ROUTE_NAME`, `VIEW` | `resources/views/{table}/edit.php` |
+| `packages/smile/stubs/view-form.stub` | `FORM_FIELDS` | `resources/views/{table}/_form.php` |
+| `packages/smile/stubs/view-index.stub` | `COLUMN_HEADERS`, `DEFAULT_SORT`, `FILTER_INPUTS`, `LABEL`, `LABEL_PLURAL`, `ROUTE_NAME`, `ROW_CELLS`, `SEARCH_LABEL` | `resources/views/{table}/index.php` |
+| `packages/smile/stubs/view-show.stub` | `LABEL`, `ROUTE_NAME`, `SHOW_FIELDS` | `resources/views/{table}/show.php` |
+| `packages/cli/stubs/controller.stub` | `CLASS`, `LABEL` | `app/Controllers/{Class}.php` |
+| `packages/cli/stubs/factory.stub` | `CLASS` | `database/factories/{Class}.php` |
+| `packages/cli/stubs/job.stub` | `CLASS` | `app/Jobs/{Class}.php` |
+| `packages/cli/stubs/middleware.stub` | `CLASS` | `app/Middleware/{Class}.php` |
+| `packages/cli/stubs/migration.create.stub` | `TABLE` | `database/migrations/{timestamp}_{name}.php` |
+| `packages/cli/stubs/migration.stub` | — | `database/migrations/{timestamp}_{name}.php` |
+| `packages/cli/stubs/model.stub` | `CLASS`, `TABLE` | `app/Models/{Class}.php` |
+| `packages/cli/stubs/request.stub` | `CLASS`, `LABEL` | `app/Requests/{Class}.php` |
+| `packages/cli/stubs/seeder.stub` | `CLASS` | `database/seeders/{Class}.php` |
+| `packages/cli/stubs/service.stub` | `CLASS`, `LABEL` | `app/Services/{Class}.php` |
+| `packages/ui-generator/stubs/admin/api.stub` | — | `resources/js/admin/src/api.ts` |
+| `packages/ui-generator/stubs/admin/app-css.stub` | — | `resources/js/admin/src/app.css` |
+| `packages/ui-generator/stubs/admin/app.stub` | — | `resources/js/admin/src/App.svelte` |
+| `packages/ui-generator/stubs/admin/bootstrap.stub` | — | `resources/js/admin/src/bootstrap.ts` |
+| `packages/ui-generator/stubs/admin/controller.stub` | `THEME`, `TITLE` | `app/Controllers/AdminController.php` |
+| `packages/ui-generator/stubs/admin/dashboard-config.stub` | `TITLE` | `config/dashboard.php` |
+| `packages/ui-generator/stubs/admin/dashboard-controller.stub` | — | `app/Http/Api/V1/DashboardController.php` |
+| `packages/ui-generator/stubs/admin/gitignore.stub` | — | `resources/js/admin/.gitignore` |
+| `packages/ui-generator/stubs/admin/index.stub` | `TITLE` | `resources/js/admin/index.html` |
+| `packages/ui-generator/stubs/admin/main.stub` | `THEME` | `resources/js/admin/src/main.ts` |
+| `packages/ui-generator/stubs/admin/navigation.stub` | — | `resources/js/admin/src/navigation.ts` |
+| `packages/ui-generator/stubs/admin/package.stub` | `AURORA_PATH`, `PACKAGE_NAME` | `resources/js/admin/package.json` |
+| `packages/ui-generator/stubs/admin/pages/dashboard.stub` | — | `resources/js/admin/src/pages/Dashboard.svelte` |
+| `packages/ui-generator/stubs/admin/pages/not-found.stub` | — | `resources/js/admin/src/pages/NotFound.svelte` |
+| `packages/ui-generator/stubs/admin/pages/notifications.stub` | — | `resources/js/admin/src/pages/Notifications.svelte` |
+| `packages/ui-generator/stubs/admin/pages/profile.stub` | — | `resources/js/admin/src/pages/Profile.svelte` |
+| `packages/ui-generator/stubs/admin/pages/settings.stub` | — | `resources/js/admin/src/pages/Settings.svelte` |
+| `packages/ui-generator/stubs/admin/readme.stub` | — | `resources/js/admin/README.md` |
+| `packages/ui-generator/stubs/admin/routes.stub` | — | `routes/admin.php` |
+| `packages/ui-generator/stubs/admin/routing.stub` | — | `resources/js/admin/src/routing.ts` |
+| `packages/ui-generator/stubs/admin/tsconfig.stub` | `ASSET_BASE` | `resources/js/admin/tsconfig.json` |
+| `packages/ui-generator/stubs/admin/view.stub` | `JS_DIR` | `resources/views/admin.php` |
+| `packages/ui-generator/stubs/admin/vite-config.stub` | `ASSET_BASE` | `resources/js/admin/vite.config.ts` |
+| `packages/ui-generator/stubs/crud/detail.stub` | `DETAIL_ROWS`, `LABEL`, `ROUTE`, `TABLE` | `resources/js/admin/src/pages/{Model}Detail.svelte` |
+| `packages/ui-generator/stubs/crud/form.stub` | `AURORA_EXTRA_IMPORTS`, `EXTRA_IMPORTS`, `FORM_ASSIGN`, `FORM_FIELDS`, `FORM_STATE`, `HELPERS`, `LABEL`, `LOAD_OPTIONS`, `PRIMARY`, `RELATION_ALERT`, `ROUTE`, `SUBMIT_BODY`, `TABLE`, `UPLOADING_OR` | `resources/js/admin/src/pages/{Model}Form.svelte` |
+| `packages/ui-generator/stubs/crud/list.stub` | `COLUMNS`, `LABEL`, `LABEL_PLURAL`, `PRIMARY`, `ROUTE`, `TABLE` | `resources/js/admin/src/pages/{Model}List.svelte` |
+| `packages/ui-generator/stubs/crud/navigation.stub` | `LABEL_PLURAL`, `ROUTE`, `TABLE` | `resources/js/admin/src/navigation/{table}.ts` |
+| `packages/ui-generator/stubs/crud/options-controller.stub` | `LABEL_PLURAL`, `MODEL`, `RELATIONS` | `app/Http/Api/V1/{Model}OptionsController.php` |
+| `packages/ui-generator/stubs/crud/route-file.stub` | `LABEL_PLURAL`, `MODEL`, `OPTION_ROUTE`, `ROUTE`, `ROUTE_NAME`, `TABLE`, `UPLOAD_ROUTE` | `routes/admin/{table}.php` |
+| `packages/ui-generator/stubs/crud/routes.stub` | `LABEL_PLURAL`, `MODEL`, `ROUTE` | `resources/js/admin/src/pages/{Model}.routes.ts` |
+| `packages/ui-generator/stubs/crud/upload-controller.stub` | `LABEL_PLURAL`, `MODEL`, `TABLE` | `app/Http/Api/V1/{Model}UploadController.php` |
 
 ### 2g. API publik yang deprecated
 
@@ -2231,8 +2232,9 @@ Aturan tambahan:
 - §2e wajib sama dengan migration stub auth: nama tabel, nama kolom, tipe, panjang, index,
   unique, default, dan nullable;
 - §2f wajib memuat setiap file di `packages/*/stubs/` beserta placeholder (kurung
-  kurawal ganda berisi nama huruf besar) yang dipakai file itu, dan tidak boleh memuat
-  placeholder yang tidak ada.
+  kurawal ganda berisi nama huruf besar) yang dipakai file itu, tidak boleh memuat
+  placeholder yang tidak ada, dan setiap stub wajib punya path output relatif dengan pola
+  `{Model}`, `{Class}`, `{table}`, `{name}`, atau `{timestamp}`.
 
 Anotasi `@deprecated` sudah ditegakkan lewat §2g dan `PublicApiSignatureContractTest`.
 Exit code untuk exception tak tertangani juga diuji: `Application` CLI mengembalikan
@@ -2241,5 +2243,7 @@ juga dibandingkan dengan urutan di kode.
 Key yang dibaca lewat helper package (`$this->stringValue($this->config(), 'x')`) kini
 dicatat eksplisit di §2c dan diperiksa test terhadap file config bawaan serta pemanggil
 helper-nya.
-Yang belum ditegakkan test: path output stub.
+Path output stub kini dicatat di kolom ketiga §2f dan kelengkapannya diperiksa test kontrak;
+path nyata yang ditulis generator diuji test integrasi generator (`BakeGeneratorTest`,
+`BakeCrudTest`, `UiGeneratorTest`, `AuthInstallTest`).
 Perubahan itu masih dijaga review, ADR, `CHANGELOG.md`, dan `UPGRADING.md`.

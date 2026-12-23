@@ -152,6 +152,40 @@ final class PublicApiSurfaceContractTest extends TestCase
         self::assertSame([], $problems, "§2d menyimpang dari definisi command:\n- " . implode("\n- ", $problems));
     }
 
+    public function testStubOutputPathsAreDocumentedAndValid(): void
+    {
+        $outputs = $this->documentedStubOutputs();
+        $problems = [];
+
+        foreach ($this->documentedStubs() as $path => $placeholders) {
+            $output = $outputs[$path] ?? '';
+
+            if ($output === '') {
+                $problems[] = sprintf('§2f: stub `%s` belum punya path output.', $path);
+
+                continue;
+            }
+
+            if (str_starts_with($output, '/') || str_contains($output, '..') || str_contains($output, '\\')) {
+                $problems[] = sprintf('§2f: path output `%s` untuk `%s` harus relatif dan memakai `/`.', $output, $path);
+            }
+
+            preg_match_all('/\{([^}]+)\}/', $output, $tokens);
+
+            foreach ($tokens[1] as $token) {
+                if (!in_array($token, ['Model', 'Class', 'table', 'name', 'timestamp'], true)) {
+                    $problems[] = sprintf('§2f: token `{%s}` di path output `%s` tidak dikenal.', $token, $path);
+                }
+            }
+        }
+
+        foreach (array_diff_key($outputs, $this->documentedStubs()) as $path => $output) {
+            $problems[] = sprintf('§2f: path output untuk stub tak terdokumentasi `%s`.', $path);
+        }
+
+        self::assertSame([], $problems, "§2f path output menyimpang:\n- " . implode("\n- ", $problems));
+    }
+
     public function testAuthSchemaMatchesMigrationStub(): void
     {
         $documented = $this->documentedAuthSchema();
@@ -322,6 +356,38 @@ final class PublicApiSurfaceContractTest extends TestCase
         }
 
         self::assertNotSame([], $rows, '§2f tidak memuat tabel stub.');
+
+        return $rows;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function documentedStubOutputs(): array
+    {
+        $rows = [];
+
+        foreach ($this->sectionLines('### 2f.', "\n## 3.") as $line) {
+            if (!str_starts_with($line, '|')) {
+                continue;
+            }
+
+            $cells = explode('|', $line);
+
+            if (preg_match('/^`(packages\/[^`]+)`$/', trim($cells[1] ?? ''), $match) !== 1) {
+                continue;
+            }
+
+            $output = trim($cells[3] ?? '');
+
+            if (str_starts_with($output, '`') && str_ends_with($output, '`')) {
+                $output = substr($output, 1, -1);
+            }
+
+            $rows[$match[1]] = $output;
+        }
+
+        self::assertNotSame([], $rows, '§2f tidak memuat path output stub.');
 
         return $rows;
     }
