@@ -13,11 +13,14 @@ tanggal 1–2 Desember 2026 yang sudah dibekukan.
 - Celah penjagaan API berkurang: exit code exception CLI tak tertangani dikunci test di
   commit `88e462a`, urutan signature method publik dikunci test di commit `2000d66`, dan
   key config yang dibaca lewat helper package kini tercatat di §2c `docs/api-php.md` serta
-  diperiksa test di commit `ed7a9ee`. Sisa batas kontrak API: path output stub.
+  diperiksa test di commit `ed7a9ee`. Path output tiap stub kini tercatat di kolom ketiga
+  §2f dan kelengkapannya diperiksa test di commit `0289f2c`; path nyata yang ditulis
+  generator diuji test integrasi generator. Tidak ada batas kontrak API yang masih terbuka
+  di audit ini.
 - Addendum bukti rc3 dan status laporan Fase 12 ada di
   [addendum 23 Desember 2026](2026-12-23-rc3-evidence-addendum.md), termasuk benchmark baru.
 - Masih terbuka: uji VPS nyata, uji ulang shared hosting dengan rc3, ZAP/pentest eksternal,
-  bukti email produksi, dan batas kontrak API path output stub di atas.
+  dan bukti email produksi.
 
 ## Status per kriteria gate
 
