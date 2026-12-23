@@ -33,7 +33,7 @@ pencarian pola berisiko, dan gate lokal.
 - Editor Landing Studio: token per run, cek `Sec-Fetch-Site`, tolak `..` pada preview.
 - Backup: password lewat `MYSQL_PWD`; file `0600`; direktori `0700`.
 
-## Sisa risiko yang diterima untuk `1.0.0-rc`
+## Sisa risiko yang diterima untuk `1.0.0-rc` sampai `1.0.0-rc3`
 
 - Pentest eksternal belum ada. Uji beban lokal dan DAST lokal sudah dijalankan
   (lihat bagian Bukti); hasilnya bukan jaminan kapasitas produksi dan bukan pengganti
