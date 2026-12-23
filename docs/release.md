@@ -18,8 +18,7 @@ split di akun `kusmadi` (`smilecore-framework`, `smilecore-auth`, `smilecore-smi
 `smilecore-landing-studio`, `smilecore-theme-aurora`, `smilecore-ui-generator`,
 `smilecore-cli`, `smilecore-app`) sudah aktif di Packagist dan memakai webhook GitHub.
 
-Versi saat ini `1.0.0-rc3` (kandidat rilis ketiga). Rilis `1.0.0-rc3` menyamakan
-`Version::CURRENT` dengan identitas versi di Packagist. Tag `1.0.0-rc2` di repo split
+Rilis `1.0.0-rc3` menyamakan `Version::CURRENT` dengan identitas versi di Packagist. Tag `1.0.0-rc2` di repo split
 `smilecore-framework` sempat dipindah ke commit yang benar (`f3af9ea`), tetapi Packagist
 menolak perubahan referensi tag yang sudah dipublikasikan (lihat
 <https://packagist.org/about/version-immutability>): versi `1.0.0-rc2` di Packagist tetap
@@ -278,6 +277,10 @@ Diperiksa 14–19 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       melaporkan `8 OK, 2 WARN, 0 FAIL` (WARN: ekstensi `intl` tidak tersedia dan database
       belum terhubung). Setelah reboot PHP 8.4.23 dengan `intl` (21 Desember 2026),
       `doctor` pada proyek baru melaporkan `10 OK, 0 WARN, 0 FAIL`.
+- [x] Rilis `1.0.0-rc3` (23 Desember 2026): CI (`51282967317`) dan Clean create-project
+      (`51282967667`) sukses di commit tag `fa21fb9`. Workflow Docs di tag itu gagal karena
+      tautan audit keluar dari folder `docs`; tautan diperbaiki di commit `854ab4b`, lalu
+      Docs (`51286446701`) dan CI (`51286446663`) sukses.
 
 ## 6. Syarat rilis
 
