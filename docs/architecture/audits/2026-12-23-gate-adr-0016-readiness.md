@@ -26,8 +26,9 @@ tanggal 1–2 Desember 2026 yang sudah dibekukan.
   (`X-Content-Type-Options` pada aset statis) sudah diperbaiki di router `smile serve` dan
   contoh Nginx; sisanya lingkungan (`expose_php`/versi PHP), trade-off CSP yang
   terdokumentasi, dan hotspot/informasi. Run ulang: 1 High, 1 Medium, 1 Low, 2 Info.
-  Setelah itu `ResponseEmitter` menghapus `X-Powered-By` sebelum mengirim respons (diuji di
-  `tests/Unit/Http/ResponseEmitterTest.php`), sehingga header versi PHP tidak bocor; versi
+  Setelah itu `ResponseEmitter` dan router `smile serve` menghapus `X-Powered-By` sebelum
+  mengirim respons (diuji di `tests/Unit/Http/ResponseEmitterTest.php` dan
+  `VersionServeCommandTest`); run ZAP ulang menjadi 0 High, 1 Medium, 0 Low, 2 Info. Versi
   PHP di server tetap harus memakai rilis patch terbaru.
 - Masih terbuka: uji VPS nyata, uji ulang shared hosting dengan rc3, bukti email produksi,
   dan keputusan pentest eksternal.

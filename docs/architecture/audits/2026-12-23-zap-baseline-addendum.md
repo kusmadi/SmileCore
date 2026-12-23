@@ -26,15 +26,16 @@ tools/dast-local.sh --port=8000 --tool=zap \
 | Run | Hasil | Catatan |
 |---|---|---|
 | Sebelum perbaikan | 1 High, 1 Medium, 3 Low, 2 Info (exit 2) | Menemukan `X-Content-Type-Options` hilang pada aset CSS statis |
-| Sesudah perbaikan | 1 High, 1 Medium, 1 Low, 2 Info (exit 2) | Temuan header aset statis hilang |
+| Sesudah perbaikan header statis | 1 High, 1 Medium, 1 Low, 2 Info (exit 2) | Temuan header aset statis hilang |
+| Sesudah penghapusan `X-Powered-By` | 0 High, 1 Medium, 0 Low, 2 Info (exit 2) | Temuan versi PHP dan `X-Powered-By` hilang |
 
 Triage temuan run terakhir:
 
 | Temuan | Risiko | Status | Catatan |
 |---|---|---|---|
-| PHP Version with Known Vulnerabilities | High | Lingkungan | PHP lokal 8.4.23 mengirim `X-Powered-By: PHP/8.4.23`; database ZAP mencatat CVE untuk versi itu. Bukan kode framework. Produksi harus memakai rilis patch PHP terbaru dan `expose_php = Off` (lihat [Deployment](../../deployment.md)). |
+| PHP Version with Known Vulnerabilities | High | Ditutup di header | PHP lokal 8.4.23 mengirim `X-Powered-By: PHP/8.4.23`; database ZAP mencatat CVE untuk versi itu. `ResponseEmitter` dan router `smile serve` kini menghapus header tersebut, jadi run 3 tidak lagi mendeteksinya. Versi PHP server tetap harus memakai rilis patch terbaru dan `expose_php = Off` (lihat [Deployment](../../deployment.md)). |
 | CSP: `style-src unsafe-inline` | Medium | Trade-off terdokumentasi | Disengaja untuk style inline; script tetap memakai nonce. Lihat [Keamanan §2](../../security.md). Bisa dihapus lewat `csp.directives.style-src` bila aplikasi tidak memakai style inline. |
-| Server Leaks Information via `X-Powered-By` | Low | Lingkungan | Sumber sama dengan temuan High; hilang saat `expose_php = Off`. |
+| Server Leaks Information via `X-Powered-By` | Low | Ditutup | Header dihapus di `ResponseEmitter` dan router `smile serve`; run 3 tidak lagi menemukannya. |
 | `X-Content-Type-Options` Header Missing pada `/assets/aurora/aurora.css` | Low | **Diperbaiki** | Router `smile serve` kini mengirim `X-Content-Type-Options: nosniff` untuk berkas statis; contoh Nginx di [Deployment](../../deployment.md) dan [Uji VPS](../../vps-test.md) ditambah blok aset statis dengan header yang sama. Run ulang tidak lagi menemukan temuan ini. |
 | Session Management Response Identified | Info | Informasi | Cookie `smile_session` dikenali ZAP; atribut `Secure`, `HttpOnly`, `SameSite=Lax` sudah diperiksa di test dan live. |
 | User Controllable HTML Element Attribute (Potential XSS) | Info | Hotspot, bukan temuan | Parameter `dir`/`sort` muncul di hidden input `/students`; view contoh memakai `$this->e()` untuk meng-escape nilai. |
@@ -42,19 +43,18 @@ Triage temuan run terakhir:
 
 ## Tindak lanjut setelah run
 
-- `ResponseEmitter` kini memanggil `header_remove('X-Powered-By')` sebelum mengirim respons,
-  sehingga header versi PHP tidak bocor meskipun `expose_php = On` (diuji di
-  `tests/Unit/Http/ResponseEmitterTest.php`; cek `curl -sI` pada `smile serve` tidak lagi
-  menampilkan `X-Powered-By`). ZAP tidak dijalankan ulang setelah perubahan ini; temuan
-  High/Low berbasis header versi PHP diharapkan hilang dari deteksi header, tetapi versi PHP
-  tetap harus diperbarui di server.
+- `ResponseEmitter` dan router `smile serve` memanggil `header_remove('X-Powered-By')`
+  sebelum mengirim respons, sehingga header versi PHP tidak bocor meskipun
+  `expose_php = On` (diuji di `tests/Unit/Http/ResponseEmitterTest.php` dan
+  `VersionServeCommandTest`; cek `curl -sI` pada respons dinamis dan aset statis tidak lagi
+  menampilkan `X-Powered-By`). Run ZAP ulang mengonfirmasi hasil 0 High dan 0 Low.
 
 ## Batas
 
 - Baseline belum memeriksa jalur terautentikasi (admin, API token) dan belum berjalan di
   balik TLS/Nginx VPS.
-- Temuan lingkungan (versi PHP dan `X-Powered-By`) baru bisa ditutup di server nyata dengan
-  PHP terbaru dan `expose_php = Off`; langkah verifikasinya sudah ada di
+- Header versi PHP sudah ditutup di aplikasi. Versi PHP server tetap harus memakai rilis
+  patch terbaru dan `expose_php = Off`; langkah verifikasinya ada di
   [Uji VPS](../../vps-test.md).
 - Pentest eksternal independen belum dilakukan; keputusan menjalankan atau menerima risiko
   secara tertulis tetap terbuka.

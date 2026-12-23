@@ -106,6 +106,7 @@ final class VersionServeCommandTest extends TestCase
         $router = (string) file_get_contents(dirname(__DIR__, 2) . '/packages/cli/resources/dev-router.php');
 
         self::assertStringContainsString("header('X-Content-Type-Options: nosniff');", $router);
+        self::assertStringContainsString("header_remove('X-Powered-By');", $router);
         self::assertStringContainsString("header('Cache-Control: no-store", $router);
     }
 
