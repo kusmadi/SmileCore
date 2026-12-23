@@ -84,6 +84,11 @@ location / {
     try_files $uri $uri/ /index.php?$query_string;
 }
 
+location ~* \.(?:css|js|mjs|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|map)$ {
+    try_files $uri =404;
+    add_header X-Content-Type-Options nosniff always;
+}
+
 location ~ \.php$ {
     include fastcgi_params;
     fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
@@ -93,6 +98,10 @@ location ~ \.php$ {
 
 location ~ /\.(env|git) { deny all; }
 ```
+
+Blok aset statis diperlukan karena berkas yang dilayani langsung Nginx tidak melewati
+middleware aplikasi; tanpa blok itu respons CSS/JS tidak memuat `X-Content-Type-Options`.
+Pada Apache, `.htaccess` proyek sudah menambahkan header tersebut.
 
 Socket PHP-FPM berbeda antar distro/versi (mis. `php8.4-fpm.sock`); periksa
 `php-fpm -t` atau konfigurasi pool sebelum memakai contoh di atas.
@@ -160,6 +169,8 @@ QUEUE_CONNECTION=database
 - `APP_KEY` minimal 32 karakter; 64 karakter hex adalah pilihan yang disarankan. Buat
 dengan `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` lalu simpan; jangan commit.
 - `APP_DEBUG=false` wajib di produksi agar trace tidak bocor.
+- Set `expose_php = Off` di `php.ini` (atau pool PHP-FPM) agar `X-Powered-By` tidak
+  membocorkan versi PHP; tetap pakai rilis patch PHP terbaru.
 - Permission `.env`: `0600` bila memungkinkan.
 
 ### 3.3 Permission dan direktori

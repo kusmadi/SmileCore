@@ -21,8 +21,13 @@ tanggal 1–2 Desember 2026 yang sudah dibekukan.
   4 skipped`; PHPStan tanpa error; PHP-CS-Fixer `0 of 364 files`.
 - Addendum bukti rc3 dan status laporan Fase 12 ada di
   [addendum 23 Desember 2026](2026-12-23-rc3-evidence-addendum.md), termasuk benchmark baru.
-- Masih terbuka: uji VPS nyata, uji ulang shared hosting dengan rc3, ZAP/pentest eksternal,
-  dan bukti email produksi.
+- DAST ZAP baseline 23 Desember 2026 sudah dijalankan:
+  [addendum ZAP baseline](2026-12-23-zap-baseline-addendum.md). Temuan kode
+  (`X-Content-Type-Options` pada aset statis) sudah diperbaiki di router `smile serve` dan
+  contoh Nginx; sisanya lingkungan (`expose_php`/versi PHP), trade-off CSP yang
+  terdokumentasi, dan hotspot/informasi. Run ulang: 1 High, 1 Medium, 1 Low, 2 Info.
+- Masih terbuka: uji VPS nyata, uji ulang shared hosting dengan rc3, bukti email produksi,
+  dan keputusan pentest eksternal.
 
 ## Status per kriteria gate
 

@@ -101,6 +101,14 @@ final class VersionServeCommandTest extends TestCase
         }
     }
 
+    public function testDevRouterSetsNosniffForStaticFiles(): void
+    {
+        $router = (string) file_get_contents(dirname(__DIR__, 2) . '/packages/cli/resources/dev-router.php');
+
+        self::assertStringContainsString("header('X-Content-Type-Options: nosniff');", $router);
+        self::assertStringContainsString("header('Cache-Control: no-store", $router);
+    }
+
     public function testServeFailsOutsideAProjectAndRejectsInvalidOptions(): void
     {
         $outside = new CommandTester(new ServeCommand());

@@ -75,6 +75,11 @@ server {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
+    location ~* \.(?:css|js|mjs|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|map)$ {
+        try_files $uri =404;
+        add_header X-Content-Type-Options nosniff always;
+    }
+
     location ~ \.php$ {
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
@@ -98,7 +103,8 @@ sudo find /var/www/smilecore/storage /var/www/smilecore/bootstrap/cache -type f 
 sudo chmod 600 /var/www/smilecore/.env
 ```
 
-Aktifkan OPcache di pool FPM (`opcache.enable=1`, `memory_consumption` sesuai RAM).
+Aktifkan OPcache di pool FPM (`opcache.enable=1`, `memory_consumption` sesuai RAM) dan
+set `expose_php = Off` di `php.ini` agar `X-Powered-By` tidak membocorkan versi PHP.
 Restart Nginx dan PHP-FPM, lalu cek konfigurasi: `sudo nginx -t` dan `sudo systemctl reload nginx`
 + `sudo systemctl restart php8.4-fpm`.
 
@@ -129,7 +135,8 @@ langsung lewat cron. Setelah mengubah `.env`, jalankan `config:clear` lalu `conf
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' https://contoh.test/
-curl -sI https://contoh.test/ | grep -iE 'strict-transport-security|content-security-policy|x-request-id'
+curl -sI https://contoh.test/ | grep -iE 'strict-transport-security|content-security-policy|x-request-id|x-powered-by'
+curl -sI https://contoh.test/assets/aurora/aurora.css | grep -i '^x-content-type-options'
 curl -sI https://contoh.test/students | grep -i '^set-cookie'
 curl -s -o /dev/null -w '%{http_code}\n' https://contoh.test/.env
 curl -s -o /dev/null -w '%{http_code}\n' https://contoh.test/tidak-ada
@@ -142,6 +149,7 @@ Yang harus terlihat:
       `migrate --force` menjawab "Tidak ada migration baru."
 - [ ] `https://contoh.test/` → 200 dengan HSTS, CSP, dan `X-Request-ID`.
 - [ ] Cookie sesi memuat `Secure`, `HttpOnly`, `SameSite=Lax`.
+- [ ] Tidak ada header `X-Powered-By`; aset statis punya `X-Content-Type-Options: nosniff`.
 - [ ] `http://` dialihkan ke `https://` (301/302).
 - [ ] `/.env`, `/composer.json`, `/storage/logs/app.log` → 404; halaman tidak ada → 404
       aplikasi tanpa trace (`APP_DEBUG=false`).
