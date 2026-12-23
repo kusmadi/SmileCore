@@ -62,6 +62,7 @@ export const developerSidebar = [
       { text: 'Testing', link: '/testing.html' },
       { text: 'Deployment', link: '/deployment.html' },
       { text: 'Uji shared hosting', link: '/shared-hosting-test.html' },
+      { text: 'Uji VPS (Nginx + PHP-FPM)', link: '/vps-test.html' },
       { text: 'Rilis & publikasi', link: '/release.html' }
     ]
   }

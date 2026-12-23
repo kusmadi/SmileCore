@@ -46,7 +46,8 @@ tanggal 1–2 Desember 2026 yang sudah dibekukan.
 
 1. **Uji VPS nyata** — pasang proyek di Nginx + PHP-FPM, jalankan `doctor`, `migrate`,
    `serve` lewat FPM, header keamanan, `config:cache`, cron `log:rotate`/`db:backup`,
-   `php smile serve` bukan bagian VPS. Catat hasil di laporan bertanggal baru.
+   `php smile serve` bukan bagian VPS. Catat hasil di laporan bertanggal baru. Prosedur
+   siap pakai ada di [Uji VPS (Nginx + PHP-FPM)](../../vps-test.md).
 2. **Uji ulang shared hosting dengan kode `1.0.0-rc3`** — hostinger/live saat ini belum
    membuktikan kode rc3. Jalankan `doctor`, `migrate:status`, request log untuk respons
    galat, dan cek versi framework. Sisa dari uji 12–15 Desember yang belum ditutup:

@@ -51,6 +51,7 @@ Untuk programmer yang memasang, memperluas, dan mengoperasikan SmileCore.
 | [Security & Performance](security.md) | Middleware, CSP/CORS, rate limit, upload, audit, benchmark |
 | [Testing](testing.md) | Suite PHPUnit, database test, OpenAPI, dokumentasi, Aurora, E2E, CI |
 | [Deployment](deployment.md) | Shared hosting, `.env`, permission, cron, backup, checklist |
+| [Uji VPS (Nginx + PHP-FPM)](vps-test.md) | Verifikasi VPS nyata: FPM, HTTPS, cron, backup, benchmark |
 | [Rilis & publikasi](release.md) | Arsip paket, checksum, publikasi Packagist, `create-project` |
 | [Blueprint](architecture/blueprint.md) | Arsitektur dan aturan pengembangan |
 | [Keputusan](architecture/decisions.md) | Register D1–D23 |

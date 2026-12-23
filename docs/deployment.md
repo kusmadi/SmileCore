@@ -235,7 +235,8 @@ Backup database harian dengan retensi otomatis (simpan 14 file terbaru):
 
 Setelah upload dan `.env` siap, jalankan prosedur verifikasi 20 menit dari Terminal cPanel:
 [Uji shared hosting (cPanel)](shared-hosting-test.md). Prosedur itu memeriksa `doctor`,
-`migrate`, request log opt-in, dan HTTPS, lalu mencatat hasilnya.
+`migrate`, request log opt-in, dan HTTPS, lalu mencatat hasilnya. Untuk VPS dengan Nginx
++ PHP-FPM, pakai [Uji VPS (Nginx + PHP-FPM)](vps-test.md).
 
 ### 3.7 Backup
 
