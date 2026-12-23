@@ -280,6 +280,10 @@ Diperiksa 14–23 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       (`51282967667`) sukses di commit tag `fa21fb9`. Workflow Docs di tag itu gagal karena
       tautan audit keluar dari folder `docs`; tautan diperbaiki di commit `854ab4b`, lalu
       Docs (`51286446701`) dan CI (`51286446663`) sukses.
+- [x] Verifikasi rc3 tambahan (23 Desember 2026): `composer audit` pada proyek baru bersih;
+      `php smile migrate` menjalankan 5 migration, `migrate:status` lulus, dan
+      `php smile serve` menjawab HTTP 200 di `/`; `php tools/build-release.php` menghasilkan
+      7 arsip `1.0.0-rc3` dan `shasum -a 256 -c SHA256SUMS` OK.
 
 ## 6. Syarat rilis
 
