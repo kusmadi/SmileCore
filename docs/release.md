@@ -1,7 +1,7 @@
 # Rilis & publikasi paket
 
 Panduan ini menjelaskan cara membuat arsip rilis setiap paket `smilecore/*` dan cara
-membuat `composer create-project smilecore/app` berfungsi. Versi saat ini `1.0.0-rc2` (kandidat rilis kedua). `1.0.0` final hanya setelah gate ADR-0016 lulus.
+membuat `composer create-project smilecore/app` berfungsi. Versi saat ini `1.0.0-rc3` (kandidat rilis ketiga). `1.0.0` final hanya setelah gate ADR-0016 lulus.
 SmileCore berfokus pada shared hosting. Syarat rilis ada di §6.
 
 ## 1. Prasyarat
@@ -13,29 +13,24 @@ SmileCore berfokus pada shared hosting. Syarat rilis ada di §6.
 | Akun Packagist | Akun Packagist + akses ke organisasi `smilecore` |
 | Akses webhook | Packagist butuh webhook GitHub/GitLab agar tag baru terbaca |
 
-Repositori kerja sudah punya remote `https://github.com/kusmadi/SmileCore.git` dan branch
-`main` sudah di-push sampai commit `558afb3` (22 Desember 2026); commit itu menjadi HEAD
-`main` terbaru dan membawa tag anotasi `1.0.0-rc2`. Tag `1.0.0-rc` lama tetap menunjuk
-`c65ada3`. Rilis `1.0.0-rc2` juga dipublikasikan ke delapan repo split dan Packagist
-(`smilecore/*` dan `smilecore/app`). Status terakhir (22 Desember 2026): gate lokal lulus
-(PHPUnit 557 tests, 6556 assertions, 4 skipped; PHPStan tanpa error; PHP-CS-Fixer 0 dari 364 file).
-(PHP 8.4/8.5/8.6 × MySQL 8.0/MariaDB 10.6, Static analysis/OpenAPI, Browser E2E); run Docs
-`50553247658` dan Clean create-project `50553247719` juga sukses. Kegagalan PHPUnit sebelumnya
-(sejak `2d351ac`) disebabkan 3 warning dari `rmdir` pada symlink `public/storage` di
-`tests/Support/TempProject.php`; commit `9862460` memperbaikinya.
-`tools/split-packages.sh --version=1.0.0-rc2 --force` sudah dijalankan dan lulus; `build/split`
-berisi 8 repo bare, dan `tools/check-split-packages.sh --version=1.0.0-rc` lulus untuk 8 repo.
-Delapan repo GitHub publik sudah dibuat di akun `kusmadi` (`smilecore-framework`,
-`smilecore-auth`, `smilecore-smile`, `smilecore-landing-studio`, `smilecore-theme-aurora`,
-`smilecore-ui-generator`, `smilecore-cli`, `smilecore-app`) dan `push --mirror` dari
-`build/split` sudah dijalankan untuk semuanya; branch `main` dan tag `1.0.0-rc` ada di tiap
-repo. Ke-8 repo sudah disubmit ke Packagist berurutan (`framework`, `auth`, `smile`,
-`landing-studio`, `theme-aurora`, `ui-generator`, `cli`, `app`) dengan status sukses.
-`bash tools/check-packagist.sh --version=1.0.0-rc` lulus untuk kedelapan paket.
-`composer create-project smilecore/app` dengan `COMPOSER_HOME` baru dari Packagist juga lulus:
-`php smile version` (`SmileCore 1.0.0-rc`), `route:list` (5 route), dan `doctor`
-(`10 OK, 0 WARN, 0 FAIL`, dicek ulang 21 Desember 2026 dengan PHP 8.4.23 ber-`intl`
-dan database terhubung) berjalan.
+Repositori kerja punya remote `https://github.com/kusmadi/SmileCore.git`. Delapan repo
+split di akun `kusmadi` (`smilecore-framework`, `smilecore-auth`, `smilecore-smile`,
+`smilecore-landing-studio`, `smilecore-theme-aurora`, `smilecore-ui-generator`,
+`smilecore-cli`, `smilecore-app`) sudah aktif di Packagist dan memakai webhook GitHub.
+
+Versi saat ini `1.0.0-rc3` (kandidat rilis ketiga). Rilis `1.0.0-rc3` menyamakan
+`Version::CURRENT` dengan identitas versi di Packagist. Tag `1.0.0-rc2` di repo split
+`smilecore-framework` sempat dipindah ke commit yang benar (`f3af9ea`), tetapi Packagist
+menolak perubahan referensi tag yang sudah dipublikasikan (lihat
+<https://packagist.org/about/version-immutability>): versi `1.0.0-rc2` di Packagist tetap
+menunjuk `b2f02a6` yang masih melaporkan `SmileCore 1.0.0-rc`. Karena itu identitas yang
+benar diterbitkan sebagai tag baru `1.0.0-rc3`; tag `1.0.0-rc` dan `1.0.0-rc2` tidak
+diubah lagi. Jangan pindahkan tag yang sudah terbaca Packagist; terbitkan versi baru.
+
+Catatan rilis sebelumnya (22 Desember 2026): `1.0.0-rc2` dipublikasikan ke delapan repo
+split dan Packagist (`smilecore/*` dan `smilecore/app`) dengan gate lokal lulus
+(PHPUnit 557 tests, 6556 assertions, 4 skipped; PHPStan tanpa error; PHP-CS-Fixer 0 dari 364 file)
+serta run CI Docs `50553247658` dan Clean create-project `50553247719` sukses.
 
 ## 2. Arsip rilis (repositori privat)
 
@@ -94,8 +89,8 @@ salah satu paket berbeda. Hasil build:
 1. Siapkan repo lokal siap-push tanpa remote, push jaringan, atau publikasi:
 
 ```bash
-bash tools/split-packages.sh --version=1.0.0-rc2
-bash tools/split-packages.sh --output=/tmp/smilecore-split --version=1.0.0-rc2 --force
+bash tools/split-packages.sh --version=1.0.0-rc3
+bash tools/split-packages.sh --output=/tmp/smilecore-split --version=1.0.0-rc3 --force
 ```
 
    Skrip menjalankan `git subtree split` untuk tujuh paket `smilecore/*`, membangun
@@ -107,10 +102,10 @@ bash tools/split-packages.sh --output=/tmp/smilecore-split --version=1.0.0-rc2 -
    Periksa hasil split sebelum push:
 
 ```bash
-bash tools/check-split-packages.sh --version=1.0.0-rc2
+bash tools/check-split-packages.sh --version=1.0.0-rc3
 ```
 
-   Skrip memeriksa branch `main`, tag anotasi `1.0.0-rc`, `composer.json` (nama, versi,
+   Skrip memeriksa branch `main`, tag anotasi `1.0.0-rc3`, `composer.json` (nama, versi,
    lisensi, deskripsi, dependensi `smilecore/*`), `README.md`, tidak adanya remote, dan
    bahwa templat `app` memakai `type: project`, tanpa `repositories`, serta siap dengan
    `post-create-project-cmd`.
@@ -126,7 +121,7 @@ git --git-dir=build/split/framework.git remote add origin <URL-repo-framework>
 git --git-dir=build/split/framework.git push --mirror origin
 ```
 
-   Ulangi untuk semua paket dan `app`. Pastikan tag `1.0.0-rc` terlihat di GitHub.
+   Ulangi untuk semua paket dan `app`. Pastikan tag `1.0.0-rc3` terlihat di GitHub.
 3. Kirim setiap repositori ke Packagist lewat menu **Submit** dengan urutan dependensi:
    `framework`, `auth`, `smile`, `landing-studio`, `theme-aurora`, `ui-generator`, `cli`,
    lalu `app`. Aktifkan auto-update lewat webhook GitHub dan pakai vendor `smilecore`
@@ -135,19 +130,19 @@ git --git-dir=build/split/framework.git push --mirror origin
 
 ### Checklist verifikasi setelah publikasi
 
-- [ ] `bash tools/check-packagist.sh --version=1.0.0-rc` melaporkan `OK` untuk kedelapan
+- [ ] `bash tools/check-packagist.sh --version=1.0.0-rc3` melaporkan `OK` untuk kedelapan
       paket (`framework`, `auth`, `smile`, `landing-studio`, `theme-aurora`,
       `ui-generator`, `cli`, `app`).
-- [ ] Halaman Packagist tiap paket menampilkan `1.0.0-rc`; webhook GitHub aktif untuk
+- [ ] Halaman Packagist tiap paket menampilkan `1.0.0-rc3`; webhook GitHub aktif untuk
       auto-update; nama paket tetap `smilecore/*` dan `smilecore/app`.
 - [ ] Di mesin bersih (atau runner GitHub baru) dengan `COMPOSER_HOME` baru, tanpa
       repositori `path`:
 
 ```bash
 export COMPOSER_HOME="$(mktemp -d)"
-composer create-project smilecore/app demo-app 1.0.0-rc --stability=RC --no-interaction
+composer create-project smilecore/app demo-app 1.0.0-rc3 --stability=RC --no-interaction
 cd demo-app
-php smile version          # SmileCore 1.0.0-rc
+php smile version          # SmileCore 1.0.0-rc3
 php smile route:list
 php smile doctor
 composer audit
@@ -157,14 +152,14 @@ composer audit
       heksadesimal, direktori `storage/` dan `bootstrap/cache/` siap.
 - [ ] Dengan database MySQL/MariaDB kosong: `php smile migrate` lalu `php smile migrate:status`
       lulus, dan `php smile serve` menjawab HTTP 200 di `/`.
-- [ ] `composer audit` bersih dan `php smile version` tetap `1.0.0-rc`.
+- [ ] `composer audit` bersih dan `php smile version` tetap `1.0.0-rc3`.
 - [ ] Bila gagal, periksa versi/tag di repo GitHub, status webhook Packagist, dan
       `composer show smilecore/app --all`; perbaiki lalu ulangi dari langkah 1.
 
 Berikut perintah uji pemasangan bersih sebagai referensi:
 
 ```bash
-composer create-project smilecore/app demo-app 1.0.0-rc
+composer create-project smilecore/app demo-app 1.0.0-rc3 --stability=RC
 cd demo-app
 php smile doctor
 php smile migrate
@@ -187,7 +182,7 @@ for p in framework cli auth smile ui-generator landing-studio theme-aurora; do
     "{\"type\":\"path\",\"url\":\"$ROOT/packages/$p\",\"options\":{\"symlink\":false}}"
 done
 cd /tmp/smilesrc
-composer create-project smilecore/app sekolah-demo 1.0.0-rc --stability=RC --no-interaction
+composer create-project smilecore/app sekolah-demo 1.0.0-rc3 --stability=RC --no-interaction
 cd sekolah-demo && php smile route:list && php smile version
 ```
 
@@ -276,7 +271,7 @@ Diperiksa 14–19 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
 
 Syarat rilis SmileCore:
 
-1. CI GitHub Actions hijau pada commit yang sama dengan tag `1.0.0-rc` (§5).
+1. CI GitHub Actions hijau pada commit yang sama dengan tag `1.0.0-rc3` (§5).
 2. `composer create-project smilecore/app` lulus di mesin bersih (§4).
 3. Pemilik proyek menyetujui publikasi ke Packagist (§4).
 

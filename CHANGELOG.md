@@ -2,6 +2,21 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan versi mengikuti D18: `0.x` sampai gate ADR-0016 lulus; `1.0.0` hanya setelah gate (PHASE 12 maksimal `1.0.0-rc`).
 
+## [1.0.0-rc3] — 23 Desember 2026
+
+Kandidat rilis ketiga. Semua package `smilecore/*`, `SmileCore\Foundation\Version::CURRENT`,
+tema Aurora, templat aplikasi, dan OpenAPI yang dihasilkan memakai `1.0.0-rc3`.
+`1.0.0-rc` dan `1.0.0-rc2` tetap tersedia di Packagist dan tidak diubah.
+
+### Fixed
+
+- Paket `smilecore/framework` versi `1.0.0-rc2` di Packagist masih menunjuk commit
+  sebelum `Version::CURRENT` dinaikkan, sehingga aplikasi baru melaporkan
+  `SmileCore 1.0.0-rc`. Packagist menolak perubahan referensi tag yang sudah
+  dipublikasikan (versi dari tag bersifat immutable), jadi identitas versi yang benar
+  diterbitkan ulang sebagai `1.0.0-rc3` untuk semua paket. Tidak ada perubahan
+  perilaku lain dibanding `1.0.0-rc2`.
+
 ## [1.0.0-rc2] — 22 Desember 2026
 
 Kandidat rilis kedua. Semua package `smilecore/*`, `SmileCore\Foundation\Version::CURRENT`,

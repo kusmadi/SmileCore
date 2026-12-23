@@ -1,10 +1,10 @@
 # Panduan upgrade SmileCore
 
 Dokumen ini mencatat langkah yang harus dilakukan aplikasi saat naik versi. Versi
-mengikuti D18: `0.x` sampai gate ADR-0016 lulus, `1.0.0-rc2` disiapkan pada PHASE 12, dan
+mengikuti D18: `0.x` sampai gate ADR-0016 lulus, `1.0.0-rc3` disiapkan pada PHASE 12, dan
 `1.0.0` final hanya setelah gate lulus.
 
-## 0.1.0 → 1.0.0-rc2
+## 0.1.0 → 1.0.0-rc3
 
 **Status:** release candidate. `0.1.0` tidak pernah dipublikasikan; semua aplikasi yang
 ada dibangun dari source monorepo sebelum rilis ini. Karena itu tidak ada langkah migrasi
@@ -20,7 +20,7 @@ data dari rilis publik sebelumnya.
 | Skema database inti | Tidak berubah. Migration auth (`users`, `password_reset_tokens`, `api_tokens`, `login_attempts`, `roles`, `permissions`, `role_permission`, `user_role`) tetap sama. |
 | Config | Default `app.name`, `app.url`, `api.middleware`, `api.versions`, `auth.model`, dan `security.*` didokumentasikan ulang sesuai file config bawaan; tidak ada key yang dihapus. |
 | Dokumentasi | `docs/testing.md`, `docs/deployment.md`, laporan security/performance/compatibility Fase 12. |
-| Versioning | `SmileCore\Foundation\Version::CURRENT` = `1.0.0-rc2`; seluruh package `smilecore/*` (termasuk `theme-aurora`), OpenAPI hasil `bake`/`api:docs`, dan `docs/openapi.json` memakai nomor yang sama. `1.0.0` final belum ditetapkan. |
+| Versioning | `SmileCore\Foundation\Version::CURRENT` = `1.0.0-rc3`; seluruh package `smilecore/*` (termasuk `theme-aurora`), OpenAPI hasil `bake`/`api:docs`, dan `docs/openapi.json` memakai nomor yang sama. `1.0.0` final belum ditetapkan. |
 
 ### Langkah upgrade
 
@@ -29,8 +29,8 @@ data dari rilis publik sebelumnya.
    ```json
    {
        "require": {
-           "smilecore/framework": "1.0.0-rc2",
-           "smilecore/cli": "1.0.0-rc2"
+           "smilecore/framework": "1.0.0-rc3",
+           "smilecore/cli": "1.0.0-rc3"
        }
    }
    ```
@@ -42,7 +42,7 @@ data dari rilis publik sebelumnya.
 
 2. Jalankan `composer update smilecore/framework smilecore/cli` (tambahkan paket fitur
    yang dipakai aplikasi). Karena rilis ini kandidat, gunakan constraint persis
-   `1.0.0-rc2`, bukan `^1.0.0`.
+   `1.0.0-rc3`, bukan `^1.0.0`.
 
 3. Tidak ada migration baru untuk tabel inti. Tetap jalankan (di produksi `migrate`
    menolak tanpa `--force`):
@@ -78,7 +78,7 @@ data dari rilis publik sebelumnya.
 
 ### Perubahan yang membutuhkan perhatian
 
-- **PHP minimum:** `1.0.0-rc2` membutuhkan **PHP ≥ 8.4.1** ([ADR-0018](docs/architecture/adr/0018-php-baseline-8.4.md),
+- **PHP minimum:** `1.0.0-rc3` membutuhkan **PHP ≥ 8.4.1** ([ADR-0018](docs/architecture/adr/0018-php-baseline-8.4.md),
   menggantikan ADR-0017/ADR-0001). `composer.json` (root, delapan package, skeleton)
   memakai `>=8.4.1`, `Application::MINIMUM_PHP` = `8.4.1`, dan `php smile doctor`
   menampilkan `PHP >= 8.4.1`. PHP 8.3 tetap tidak bisa memasang paket karena dependency

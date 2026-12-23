@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Builds the installable `smilecore/app` template from `packages/appskeleton`.
  *
  * Usage (from the repository root):
- *   php tools/build-app-template.php [--output=build/app-template] [--version=1.0.0-rc2]
+ *   php tools/build-app-template.php [--output=build/app-template] [--version=1.0.0-rc3]
  *
  * Unlike the monorepo skeleton, this output is ready for a Composer repository:
  *
@@ -58,7 +58,7 @@ function buildVersion(string $root, ?string $requested): string
     $version = $requested ?? ($framework['version'] ?? null);
 
     if (!is_string($version) || preg_match('/^\d+\.\d+\.\d+(-[a-z0-9.]+)?$/', $version) !== 1) {
-        throw new RuntimeException('Versi template tidak valid; gunakan --version=1.0.0-rc2.');
+        throw new RuntimeException('Versi template tidak valid; gunakan --version=1.0.0-rc3.');
     }
 
     // Every published package must ship the same version, or create-project resolves a

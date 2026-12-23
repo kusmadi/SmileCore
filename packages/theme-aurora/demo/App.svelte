@@ -176,7 +176,7 @@
   pageTitle="Dasbor"
   pageSubtitle="Ringkasan operasional sekolah · semester genap 2026/2027"
   breadcrumbs={[{ label: 'Beranda', href: '/' }, { label: 'Dasbor' }]}
-  footerText="SmileCore Aurora UI 1.0.0-rc2 · demo komponen"
+  footerText="SmileCore Aurora UI 1.0.0-rc3 · demo komponen"
   can={(permission) => permission !== 'audit.view'}
   searchPlaceholder="Cari siswa, kelas, laporan…"
 >

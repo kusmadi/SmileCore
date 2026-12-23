@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Siapkan repositori Git lokal untuk publikasi Packagist.
 #
-#   bash tools/split-packages.sh [--output=build/split] [--version=1.0.0-rc2] [--force]
+#   bash tools/split-packages.sh [--output=build/split] [--version=1.0.0-rc3] [--force]
 #
 # Skrip menjalankan `git subtree split` untuk tujuh paket `smilecore/*`, membangun
 # templat `smilecore/app` lewat `tools/build-app-template.php`, lalu membuat repo bare
@@ -41,7 +41,7 @@ if [ -z "$VERSION" ]; then
 fi
 
 if [ -z "$VERSION" ]; then
-    echo "Versi tidak diketahui. Beri --version=1.0.0-rc2 atau jalankan dari commit bertag." >&2
+    echo "Versi tidak diketahui. Beri --version=1.0.0-rc3 atau jalankan dari commit bertag." >&2
     exit 1
 fi
 
