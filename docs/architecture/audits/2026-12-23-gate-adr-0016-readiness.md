@@ -17,8 +17,8 @@ tanggal 1–2 Desember 2026 yang sudah dibekukan.
   §2f dan kelengkapannya diperiksa test di commit `0289f2c`; path nyata yang ditulis
   generator diuji test integrasi generator. Tidak ada batas kontrak API yang masih terbuka
   di audit ini.
-- Gate lokal 23 Desember 2026 pada commit `bf2f93c`: PHPUnit `561 tests, 6976 assertions,
-  4 skipped`; PHPStan tanpa error; PHP-CS-Fixer `0 of 364 files`.
+- Gate lokal 23 Desember 2026 pada commit `889938b`: PHPUnit `563 tests, 4 skipped`;
+  PHPStan tanpa error; PHP-CS-Fixer `0 of 365 files`.
 - Addendum bukti rc3 dan status laporan Fase 12 ada di
   [addendum 23 Desember 2026](2026-12-23-rc3-evidence-addendum.md), termasuk benchmark baru.
 - DAST ZAP baseline 23 Desember 2026 sudah dijalankan:
