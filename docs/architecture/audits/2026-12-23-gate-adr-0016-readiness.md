@@ -17,6 +17,8 @@ tanggal 1–2 Desember 2026 yang sudah dibekukan.
   §2f dan kelengkapannya diperiksa test di commit `0289f2c`; path nyata yang ditulis
   generator diuji test integrasi generator. Tidak ada batas kontrak API yang masih terbuka
   di audit ini.
+- Gate lokal 23 Desember 2026 pada commit `bf2f93c`: PHPUnit `561 tests, 6976 assertions,
+  4 skipped`; PHPStan tanpa error; PHP-CS-Fixer `0 of 364 files`.
 - Addendum bukti rc3 dan status laporan Fase 12 ada di
   [addendum 23 Desember 2026](2026-12-23-rc3-evidence-addendum.md), termasuk benchmark baru.
 - Masih terbuka: uji VPS nyata, uji ulang shared hosting dengan rc3, ZAP/pentest eksternal,
