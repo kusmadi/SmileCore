@@ -117,12 +117,11 @@ bash tools/check-split-packages.sh --version=1.0.0-rc3
    lisensi, deskripsi, dependensi `smilecore/*`), `README.md`, tidak adanya remote, dan
    bahwa templat `app` memakai `type: project`, tanpa `repositories`, serta siap dengan
    `post-create-project-cmd`.
-2. Buat delapan repositori kosong di GitHub (mis. `kusmadi/smilecore-framework`,
+2. Delapan repositori GitHub sudah ada (`kusmadi/smilecore-framework`,
    `kusmadi/smilecore-cli`, `kusmadi/smilecore-smile`, `kusmadi/smilecore-auth`,
    `kusmadi/smilecore-ui-generator`, `kusmadi/smilecore-landing-studio`,
-   `kusmadi/smilecore-theme-aurora`, `kusmadi/smilecore-app`). Langkah ini dan perintah
-   `push --mirror` di bawah sudah disiapkan, tetapi belum dijalankan sampai pemilik proyek
-   menyetujui publikasi. Untuk setiap repo bare, tambah remote dan push branch + tag:
+   `kusmadi/smilecore-theme-aurora`, `kusmadi/smilecore-app`). Untuk setiap repo bare,
+   tambah remote (cukup sekali) lalu push branch dan tag versi baru:
 
 ```bash
 git --git-dir=build/split/framework.git remote add origin <URL-repo-framework>
@@ -133,10 +132,10 @@ git --git-dir=build/split/framework.git push origin main refs/tags/1.0.0-rc3
    `split-packages.sh --force`: repo bare hasil split hanya berisi tag versi baru,
    sehingga `--mirror` akan menghapus tag lama di GitHub dan Packagist ikut menghapus
    versi lama. Push `main` dan tag versi baru saja. Pastikan tag `1.0.0-rc3` terlihat di GitHub.
-3. Kirim setiap repositori ke Packagist lewat menu **Submit** dengan urutan dependensi:
-   `framework`, `auth`, `smile`, `landing-studio`, `theme-aurora`, `ui-generator`, `cli`,
-   lalu `app`. Aktifkan auto-update lewat webhook GitHub dan pakai vendor `smilecore`
-   untuk semua paket. Publikasikan paket `smilecore/*` lebih dulu, templat terakhir.
+3. Packagist membaca tag baru lewat webhook GitHub secara otomatis. Bila versi belum
+   muncul setelah beberapa menit, buka halaman paket di Packagist lalu klik **Update**
+   (atau panggil API `update-package` dengan token Packagist). Jangan memindahkan tag
+   yang sudah terbaca Packagist; terbitkan versi baru.
 4. Tunggu Packagist selesai membaca tag, lalu verifikasi dengan checklist di bawah.
 
 ### Checklist verifikasi setelah publikasi
@@ -204,7 +203,7 @@ karakter heksadesimal.
 
 ## 5. Checklist rilis
 
-Diperiksa 14–19 Desember 2026. `[x]` berarti sudah dijalankan pada mesin pengembangan ini.
+Diperiksa 14–23 Desember 2026. `[x]` berarti sudah dijalankan pada mesin pengembangan ini.
 
 - [x] `make check` lulus: `470 tests, 4861 assertions, 4 skipped`, PHPStan `[OK] No errors`,
       PHP-CS-Fixer bersih. `make e2e` lulus: 3 passed (Chromium, 2,0 menit). Empat test
