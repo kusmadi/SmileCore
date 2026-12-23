@@ -60,6 +60,33 @@ final class PublicApiSignatureContractTest extends TestCase
         self::assertSame([], $problems, "§2b menyimpang dari kode:\n- " . implode("\n- ", $problems));
     }
 
+    public function testDocumentedSignatureOrderMatchesCode(): void
+    {
+        [$actual] = $this->actualSignatures();
+        $documented = $this->documentedSignatures();
+        $problems = [];
+
+        foreach ($documented as $class => $lines) {
+            if (!isset($actual[$class])) {
+                continue;
+            }
+
+            $documentedOrder = array_values(array_intersect($lines, $actual[$class]));
+            $actualOrder = array_values(array_intersect($actual[$class], $lines));
+
+            if ($documentedOrder !== $actualOrder) {
+                $problems[] = sprintf(
+                    '§2b: urutan signature `%s` di dokumen %s, di kode %s.',
+                    $class,
+                    implode(', ', $documentedOrder),
+                    implode(', ', $actualOrder),
+                );
+            }
+        }
+
+        self::assertSame([], $problems, "§2b: urutan signature menyimpang dari kode:\n- " . implode("\n- ", $problems));
+    }
+
     public function testPublicSignaturesDoNotExposeInternalTypes(): void
     {
         $internal = [];
