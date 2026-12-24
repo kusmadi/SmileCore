@@ -14,7 +14,7 @@ dan bukan uji beban produksi.
   MySQL 8.0+ atau MariaDB 10.6+.
 - Ekstensi PHP wajib: `pdo_mysql`, `mbstring`, `fileinfo`, `intl`, `curl`, `dom`, `xml`,
   `tokenizer` (opsional: `gd`, `zip`).
-- Proyek SmileCore `1.0.0-rc3` atau lebih baru, dengan `vendor/` dari
+- Proyek SmileCore `1.0.0-rc4` atau lebih baru, dengan `vendor/` dari
   `composer install --no-dev -o` (Node dan Composer tidak diperlukan saat runtime).
 - Domain dan sertifikat TLS (mis. Let's Encrypt) atau proxy TLS yang jelas.
 

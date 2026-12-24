@@ -2,6 +2,29 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan versi mengikuti D18: `0.x` sampai gate ADR-0016 lulus; `1.0.0` hanya setelah gate (PHASE 12 maksimal `1.0.0-rc`).
 
+## [1.0.0-rc4] — 24 Desember 2026
+
+Kandidat rilis keempat. Semua package `smilecore/*`, `SmileCore\Foundation\Version::CURRENT`,
+tema Aurora, templat aplikasi, dan OpenAPI yang dihasilkan memakai `1.0.0-rc4`.
+Versi `1.0.0-rc`, `1.0.0-rc2`, dan `1.0.0-rc3` tetap tersedia di Packagist dan tidak diubah.
+Tidak ada perubahan API publik, skema database, atau migration.
+
+### Fixed
+
+- `ResponseEmitter` dan router `smile serve` menghapus header `X-Powered-By` sebelum
+  mengirim respons, baik respons dinamis maupun aset statis. Versi PHP tidak lagi bocor
+  walau `expose_php = On`. Ditemukan lewat DAST ZAP baseline; run ulang ZAP menjadi
+  0 High, 1 Medium, 0 Low, 2 Info (Medium: trade-off CSP yang terdokumentasi).
+- Router `smile serve` mengirim `X-Content-Type-Options: nosniff` untuk aset statis.
+  Contoh Nginx di `docs/deployment.md` dan `docs/vps-test.md` menambah blok aset statis
+  dengan header yang sama serta saran `expose_php = Off`.
+
+### Added
+
+- Prosedur uji VPS Nginx + PHP-FPM di `docs/vps-test.md` (checklist, templat hasil, batas).
+- Kontrak API publik diperketat: config key lewat helper package dan path output stub
+  dicatat di `docs/api-php.md` serta diperiksa test kontrak.
+
 ## [1.0.0-rc3] — 23 Desember 2026
 
 Kandidat rilis ketiga. Semua package `smilecore/*`, `SmileCore\Foundation\Version::CURRENT`,

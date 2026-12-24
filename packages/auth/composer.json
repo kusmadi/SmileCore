@@ -3,7 +3,7 @@
     "description": "SmileCore authentication: sessions, password reset, email verification, 2FA, OAuth, RBAC, and API tokens.",
     "type": "library",
     "license": "MIT",
-    "version": "1.0.0-rc3",
+    "version": "1.0.0-rc4",
     "homepage": "https://github.com/kusmadi/SmileCore",
     "support": {
         "issues": "https://github.com/kusmadi/SmileCore/issues",
@@ -24,7 +24,7 @@
     ],
     "require": {
         "php": ">=8.4.1",
-        "smilecore/framework": "1.0.0-rc3"
+        "smilecore/framework": "1.0.0-rc4"
     },
     "suggest": {
         "smilecore/cli": "Untuk perintah auth:install dan make:role"

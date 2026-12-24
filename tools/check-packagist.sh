@@ -2,7 +2,7 @@
 # Periksa apakah paket smilecore/* dan smilecore/app sudah terbaca Packagist
 # dengan versi tertentu. Jalankan SETELAH publikasi. Skrip tidak menerbitkan apa pun.
 #
-#   bash tools/check-packagist.sh [--version=1.0.0-rc3]
+#   bash tools/check-packagist.sh [--version=1.0.0-rc4]
 
 set -euo pipefail
 
@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 PACKAGES=(framework auth smile landing-studio theme-aurora ui-generator cli app)
-VERSION="1.0.0-rc3"
+VERSION="1.0.0-rc4"
 
 for arg in "$@"; do
     case "$arg" in

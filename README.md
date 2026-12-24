@@ -15,7 +15,7 @@ standard PHP and MySQL/MariaDB, with no mandatory daemon, Redis server, or Node.
 in production.
 
 Built by [SmileCodes Teknologi Indonesia](https://github.com/kusmadi/SmileCore). Current
-version: **1.0.0-rc3**.
+version: **1.0.0-rc4**.
 
 ## Why SmileCore
 
@@ -193,7 +193,7 @@ See [`docs/testing.md`](docs/testing.md) for test environment variables and comm
 
 ## Project status
 
-SmileCore is at **1.0.0-rc3**. The core API, security model, generators, UI, and deployment
+SmileCore is at **1.0.0-rc4**. The core API, security model, generators, UI, and deployment
 path are implemented and tested. The final `1.0.0` release follows the ADR-0016 framework
 gate and the public release checklist; see [`CHANGELOG.md`](CHANGELOG.md),
 [`docs/release.md`](docs/release.md), and the

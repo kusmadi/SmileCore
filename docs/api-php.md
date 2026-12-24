@@ -4,7 +4,7 @@ Dokumen ini membekukan permukaan API PHP package inti SmileCore: kelas, interfac
 config, command, skema database, dan bentuk output stub. Daftar ini menjadi rujukan
 review perubahan sejak 2 Desember 2026. Gate ADR-0016 belum lulus, jadi versi tetap `0.x`
 dan `1.0.0` baru boleh ditetapkan setelah gate; kebijakan di bawah tetap berlaku untuk
-setiap rilis `0.x` dan `1.0.0-rc3`.
+setiap rilis `0.x` dan `1.0.0-rc4`.
 
 REST API (envelope, versi, OpenAPI) dibahas terpisah di [`api.md`](api.md).
 
@@ -2120,7 +2120,7 @@ atau path output bersifat MAJOR. Path output memakai pola `{Model}`, `{Class}`, 
 
 ### 2g. API publik yang deprecated
 
-Belum ada API publik SmileCore yang ditandai `@deprecated` pada `1.0.0-rc3`. Bila suatu
+Belum ada API publik SmileCore yang ditandai `@deprecated` pada `1.0.0-rc4`. Bila suatu
 saat ada, setiap anotasi wajib dicatat di tabel ini (kelas atau `Kelas::method`) beserta
 pengganti dan versi sejak dinyatakan deprecated. Runtime deprecation trigger bersifat
 opsional dan tidak boleh menghapus perilaku sebelum rilis MAJOR berikutnya.
@@ -2171,7 +2171,7 @@ Satu nomor `SmileCore\Foundation\Version::CURRENT` dipakai oleh:
 - `docs/openapi.json` dan `examples/DataSiswa/docs/openapi/students.json`.
 
 Versi rilis aplikasi yang dibangun dengan SmileCore tetap milik aplikasi. Sampai `1.0.0`
-final ditetapkan, seluruh permukaan di atas memakai `1.0.0-rc3`.
+final ditetapkan, seluruh permukaan di atas memakai `1.0.0-rc4`.
 
 Aturan tambahan:
 

@@ -5,9 +5,9 @@
     "license": "proprietary",
     "require": {
         "php": ">=8.4.1",
-        "smilecore/cli": "1.0.0-rc3",
-        "smilecore/framework": "1.0.0-rc3",
-        "smilecore/theme-aurora": "1.0.0-rc3"
+        "smilecore/cli": "1.0.0-rc4",
+        "smilecore/framework": "1.0.0-rc4",
+        "smilecore/theme-aurora": "1.0.0-rc4"
     },
     "repositories": [
         {
