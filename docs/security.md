@@ -453,6 +453,10 @@ setiap request mengompilasi ulang seluruh framework.
   (lihat §1.1), bukan `REMOTE_ADDR`; daftarkan proxy tepercaya agar alamatnya benar.
 - `config:cache` tidak mendeteksi perubahan `.env`; deployment harus menjalankannya ulang.
 - Benchmark adalah pengukuran mikro, bukan load test konkuren.
+- Session baru hanya disimpan dan diberi cookie bila benar-benar dipakai (ada data,
+  token CSRF, atau flash). Request anonim tanpa pemakaian session — misalnya API GET atau
+  bot — tidak membuat file session. Ini menahan pertumbuhan file session oleh request
+  tanpa cookie.
 - Pemangkasan `login_attempts` dan sapuan file session berjalan dengan kadens yang dapat
   diatur (`LoginThrottle::$pruneEvery`, `SessionManager::$gcEvery`): `0` mematikan, `1`
   menjalankan setiap kali (dipakai tes), `N > 1` berarti kira-kira 1 dari N. Pada setelan

@@ -2,6 +2,17 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan versi mengikuti D18: `0.x` sampai gate ADR-0016 lulus; `1.0.0` hanya setelah gate (PHASE 12 maksimal `1.0.0-rc`).
 
+## [Unreleased]
+
+### Fixed
+
+- `SessionManager` tidak lagi menyimpan file session dan mengirim cookie untuk request
+  anonim yang tidak memakai session sama sekali (tanpa data, token CSRF, atau flash).
+  Sebelumnya setiap request tanpa cookie membuat satu file session baru di
+  `storage/framework/sessions`, sehingga bot atau penyerang dapat menumpuk file dan inode
+  hanya dengan GET berulang. Route yang memakai session (form dengan token CSRF, login,
+  flash) tetap mendapat cookie dan file seperti biasa.
+
 ## [1.0.0-rc4] — 24 Desember 2026
 
 Kandidat rilis keempat. Semua package `smilecore/*`, `SmileCore\Foundation\Version::CURRENT`,

@@ -57,6 +57,13 @@ final class SessionManager
 
     public function commit(Session $session, ResponseInterface $response): ResponseInterface
     {
+        // A visitor who never touched the session (no data, no CSRF token, no flash)
+        // gets neither a file nor a cookie. Bots and API clients would otherwise create
+        // one session file per anonymous request.
+        if ($session->isNew() && !$session->isDirty()) {
+            return $response;
+        }
+
         $expiresAt = time() + $this->lifetime();
 
         if ($session->isNew() || $session->isDirty()) {

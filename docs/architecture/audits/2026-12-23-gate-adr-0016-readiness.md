@@ -34,6 +34,12 @@ tanggal 1–2 Desember 2026 yang sudah dibekukan.
   repo split dan Packagist; bukti ada di
   [addendum rilis rc4](2026-12-24-rc4-release-addendum.md). Gate `1.0.0` final tetap
   menunggu bukti eksternal.
+- Cek SuperSMA dan uji ulang performa/keamanan 24 Desember 2026: folder SuperSMA baru
+  berisi master prompt tanpa kode aplikasi; `tests/Security` lulus 69 test, `composer audit`
+  bersih. Satu celah ditutup: request anonim yang tidak memakai session tidak lagi
+  membuat file session atau cookie (sebelumnya 200 file untuk 200 request benchmark).
+  Detail dan angka ada di
+  [addendum cek SuperSMA](2026-12-24-supersma-test-perf-security.md).
 - Masih terbuka: uji VPS nyata, uji ulang shared hosting dengan rc4, bukti email produksi,
   dan keputusan pentest eksternal.
 

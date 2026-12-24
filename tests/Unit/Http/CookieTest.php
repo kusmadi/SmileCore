@@ -50,6 +50,7 @@ final class CookieTest extends TestCase
     {
         $manager = new SessionManager(new ArraySessionStorage(), ['name' => 'smile_session', 'lifetime' => 60]);
         $session = $manager->start(new ServerRequest('GET', 'https://example.test/'));
+        $session->set('user_id', 7);
 
         $response = $manager->commit($session, Response::text('ok'));
         $header = $response->getHeaderLine('Set-Cookie');
@@ -59,10 +60,23 @@ final class CookieTest extends TestCase
         self::assertStringContainsString('HttpOnly', $header);
     }
 
+    public function testUntouchedNewSessionIsNotPersistedAndSendsNoCookie(): void
+    {
+        $storage = new ArraySessionStorage();
+        $manager = new SessionManager($storage, ['name' => 'smile_session']);
+        $session = $manager->start(new ServerRequest('GET', 'http://example.test/'));
+
+        $response = $manager->commit($session, Response::text('ok'));
+
+        self::assertFalse($response->hasHeader('Set-Cookie'));
+        self::assertNull($storage->read($session->id()));
+    }
+
     public function testSessionManagerDoesNotMarkHttpSessionsSecure(): void
     {
         $manager = new SessionManager(new ArraySessionStorage(), ['name' => 'smile_session']);
         $session = $manager->start(new ServerRequest('GET', 'http://example.test/'));
+        $session->set('user_id', 7);
 
         $header = $manager->commit($session, Response::text('ok'))->getHeaderLine('Set-Cookie');
 
