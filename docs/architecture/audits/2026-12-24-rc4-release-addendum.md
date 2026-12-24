@@ -49,7 +49,7 @@ Perbedaan dari `1.0.0-rc3` (lihat `CHANGELOG.md` di akar repo):
 | `create-project` bersih | `composer create-project smilecore/app ... 1.0.0-rc4 --stability=RC` dengan `COMPOSER_HOME` baru lulus; `php smile version` → `SmileCore 1.0.0-rc4`; `route:list` 5 route; `doctor` `10 OK, 0 WARN, 0 FAIL`; `.env` mode `0600`, `APP_NAME="rc4 demo"`, `APP_KEY` 64 karakter; `composer audit` tanpa advisory. |
 | Database dan server | Database sementara `smilecore_rc4_test`: `migrate` menjalankan 5 migration, `migrate:status` semua `ran`; `php smile serve` menjawab `GET /` → 200 dengan CSP, `X-Request-ID`, `X-Content-Type-Options: nosniff`, tanpa `X-Powered-By`; aset statis 404 juga membawa `nosniff` tanpa `X-Powered-By`. Database sementara dihapus setelah uji. |
 | Arsip rilis | `php tools/build-release.php` menghasilkan 7 arsip `1.0.0-rc4`; `shasum -a 256 -c SHA256SUMS` OK. |
-| CI pada tag | Diperiksa terpisah setelah push; lihat [checklist rilis](../../release.md) §5. |
+| CI pada tag | CI run `52`, Docs run `50`, dan Clean create-project run `6` sukses pada commit `49bb6b9` (tag `1.0.0-rc4`). |
 
 ## Batas
 

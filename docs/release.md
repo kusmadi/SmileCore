@@ -295,7 +295,8 @@ Diperiksa 14–23 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       monorepo `49bb6b9` dan delapan repo split di-push, `check-packagist.sh
       --version=1.0.0-rc4` lulus, uji `create-project` bersih lulus (`version`, `route:list`,
       `doctor` 10 OK, `migrate` 5 migration, `serve` HTTP 200, `composer audit` bersih), dan
-      7 arsip rilis `1.0.0-rc4` + `SHA256SUMS` valid.
+      7 arsip rilis `1.0.0-rc4` + `SHA256SUMS` valid. CI run `52`, Docs run `50`, dan
+      Clean create-project run `6` sukses pada commit `49bb6b9`.
 - [x] Rilis `1.0.0-rc3` (23 Desember 2026): CI (`51282967317`) dan Clean create-project
       (`51282967667`) sukses di commit tag `fa21fb9`. Workflow Docs di tag itu gagal karena
       tautan audit keluar dari folder `docs`; tautan diperbaiki di commit `854ab4b`, lalu
