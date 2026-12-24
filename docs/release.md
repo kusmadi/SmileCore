@@ -26,6 +26,20 @@ menunjuk `b2f02a6` yang masih melaporkan `SmileCore 1.0.0-rc`. Karena itu identi
 benar diterbitkan sebagai tag baru `1.0.0-rc3`; tag `1.0.0-rc` dan `1.0.0-rc2` tidak
 diubah lagi. Jangan pindahkan tag yang sudah terbaca Packagist; terbitkan versi baru.
 
+Rilis `1.0.0-rc4` (24 Desember 2026) sudah dipublikasikan ke delapan repo split dan
+Packagist. Monorepo commit `49bb6b9` membawa tag anotasi `1.0.0-rc4`. Hash split:
+framework `e8b64d2`, cli `2d94c35`, smile `bceeb92`, auth `adaaa97`, ui-generator
+`ceba85d`, landing-studio `3aed340`, theme-aurora `532c560`, app `e94f5e5`.
+Gate lokal lulus (PHPUnit 563 tests, 7039 assertions, 4 skipped; PHPStan tanpa error;
+PHP-CS-Fixer 0 dari 365 file). `bash tools/check-packagist.sh --version=1.0.0-rc4`
+lulus untuk kedelapan paket, dan versi `1.0.0-rc3`, `1.0.0-rc2`, serta `1.0.0-rc` tetap
+ada di Packagist. `composer create-project smilecore/app` dengan `COMPOSER_HOME` baru juga
+lulus: `php smile version` menampilkan `SmileCore 1.0.0-rc4`, `route:list` 5 route,
+`doctor` melaporkan `10 OK, 0 WARN, 0 FAIL`, `migrate` menjalankan 5 migration,
+`serve` menjawab HTTP 200 tanpa header `X-Powered-By`, dan `composer audit` bersih.
+Push `main` repo `app` memakai `--force` karena templat dibangun ulang sebagai riwayat
+baru; tag versi lama tidak dihapus. Perubahan dibanding rc3 ada di `CHANGELOG.md`.
+
 Rilis `1.0.0-rc3` (23 Desember 2026) sudah dipublikasikan ke delapan repo split dan
 Packagist. Monorepo commit `fa21fb9` membawa tag anotasi `1.0.0-rc3`. Hash split:
 framework `6e0e22a`, cli `9e6026b`, smile `3ef4322`, auth `b0be96f`, ui-generator
@@ -276,6 +290,12 @@ Diperiksa 14–23 Desember 2026. `[x]` berarti sudah dijalankan pada mesin penge
       melaporkan `8 OK, 2 WARN, 0 FAIL` (WARN: ekstensi `intl` tidak tersedia dan database
       belum terhubung). Setelah reboot PHP 8.4.23 dengan `intl` (21 Desember 2026),
       `doctor` pada proyek baru melaporkan `10 OK, 0 WARN, 0 FAIL`.
+- [x] Rilis `1.0.0-rc4` (24 Desember 2026): gate lokal lulus (`563 tests, 7039 assertions,
+      4 skipped`; PHPStan tanpa error; PHP-CS-Fixer `0 of 365 files`), tag `1.0.0-rc4` di
+      monorepo `49bb6b9` dan delapan repo split di-push, `check-packagist.sh
+      --version=1.0.0-rc4` lulus, uji `create-project` bersih lulus (`version`, `route:list`,
+      `doctor` 10 OK, `migrate` 5 migration, `serve` HTTP 200, `composer audit` bersih), dan
+      7 arsip rilis `1.0.0-rc4` + `SHA256SUMS` valid.
 - [x] Rilis `1.0.0-rc3` (23 Desember 2026): CI (`51282967317`) dan Clean create-project
       (`51282967667`) sukses di commit tag `fa21fb9`. Workflow Docs di tag itu gagal karena
       tautan audit keluar dari folder `docs`; tautan diperbaiki di commit `854ab4b`, lalu

@@ -30,7 +30,11 @@ tanggal 1–2 Desember 2026 yang sudah dibekukan.
   mengirim respons (diuji di `tests/Unit/Http/ResponseEmitterTest.php` dan
   `VersionServeCommandTest`); run ZAP ulang menjadi 0 High, 1 Medium, 0 Low, 2 Info. Versi
   PHP di server tetap harus memakai rilis patch terbaru.
-- Masih terbuka: uji VPS nyata, uji ulang shared hosting dengan rc3, bukti email produksi,
+- Rilis `1.0.0-rc4` (24 Desember 2026) menerbitkan perbaikan header pasca rc3 ke delapan
+  repo split dan Packagist; bukti ada di
+  [addendum rilis rc4](2026-12-24-rc4-release-addendum.md). Gate `1.0.0` final tetap
+  menunggu bukti eksternal.
+- Masih terbuka: uji VPS nyata, uji ulang shared hosting dengan rc4, bukti email produksi,
   dan keputusan pentest eksternal.
 
 ## Status per kriteria gate
